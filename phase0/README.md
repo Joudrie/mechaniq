@@ -1,0 +1,62 @@
+# Accuracy test: how to collect a test car
+
+The goal is to find out how often the AI names the right problem on cars where **we already know the answer**. About 20 cars is enough.
+
+## 1. Pick the cars
+
+Choose cars where the fix is already confirmed: the job is done, or the cause is certain. Get a mix:
+
+- brakes
+- won't start / charging
+- leaks
+- suspension and steering
+- belts and hoses
+- check-engine codes
+- electrical
+
+## 2. Photos (1–3 per car)
+
+- Turn on the flashlight. Get as much light on the area as you can.
+- Circle the problem area in **red** with the phone's built-in Markup or Edit tool.
+- iPhone: set **Settings → Camera → Formats → Most Compatible** first, so photos save as JPEG. HEIC photos are refused.
+- A car with no photos is still useful. It only gets the text-only test.
+
+## 3. Notes
+
+Make a folder per car, named `case-01`, `case-02`, and so on. Put the photos in it, plus a copy of [`cases/_example/case.json`](cases/_example/case.json) filled in:
+
+| Field | What to write |
+|---|---|
+| `vin` | The VIN, or `null` |
+| `year`, `make`, `model` | Only needed if there's no VIN or it won't decode, otherwise `null` |
+| `mileage` | A number, or `null` |
+| `symptom` | The problem the way it was **first** described, before anyone knew the fix. E.g. "Grinding noise from front when braking" |
+| `codes` | Scanner codes, e.g. `["P0301"]`, or `[]` |
+| `actualFix` | What was actually wrong and replaced. The AI never sees this. |
+
+Don't write customer names anywhere. The case folders stay off GitHub (they're git-ignored).
+
+## 4. Run it
+
+```bash
+npm install
+npm run diagnose      # each car with photos and text-only; skips cars already done
+npm run sheet         # writes phase0/results/grading.csv
+```
+
+Open `phase0/results/grading.csv`. For each row, compare the AI's causes with `actual_fix` and fill in:
+
+- `top1_correct`: `y` if `cause_1` is the real problem, otherwise `n`
+- `top3_correct`: `y` if the real problem is anywhere in `cause_1`–`cause_3`, otherwise `n`
+
+Rows with `status` = `failed` count as wrong; leave them blank.
+
+```bash
+npm run report        # pass/fail, cost per diagnosis, monthly estimate
+```
+
+**Pass** = the right cause is in the top 3 for at least 80% of cars with photos, and the AI was never "high" confidence while wrong.
+
+Re-running `npm run diagnose` only does new cars. `npm run diagnose -- --force` redoes everything, and each car costs money again. Re-running `npm run sheet` keeps the marks you've entered.
+
+The diagnosis needs an Anthropic API key in `ANTHROPIC_API_KEY`.
