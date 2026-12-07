@@ -27,21 +27,22 @@ Applies to every screen we build. It's based on the owner's anti-vibe-coded refe
 
 ### Typography
 - **[rule]** One type family plus one monospace, a fixed type ramp, and no improvised sizes.
-- **[rule]** Body text at least 17 px on phones. Line height 1.4–1.5 for body.
+- **[rule]** Owner's choice (Dec 2026): black, bold, small text. Body 15 px at weight 500–700, labels 13 px bold, form fields 16 px (so iPhones don't zoom). Line height 1.4–1.5 for body.
 - **[rule]** Prices, hours and totals use tabular (fixed-width) numbers so columns line up.
 - **[rule]** VINs and scanner codes are set in monospace, so 0/O and 1/I can't be confused.
-- **[proposed]** IBM Plex Sans + IBM Plex Mono. Industrial and engineered, with strong numerals and tabular figures. Alternatives to look at: `ubuwaits/beautiful-web-type`.
+- **[rule]** IBM Plex Sans + IBM Plex Mono. Industrial and engineered, with strong numerals and tabular figures. Alternatives to look at: `ubuwaits/beautiful-web-type`.
 
 ### Color
 - **[rule]** No purple, no gradients, no glows, no neon.
 - **[rule]** Small palette: ink, paper, one accent, and three status colors (good / caution / problem).
 - **[rule]** Body text contrast at least 7:1 (WCAG AAA) because of glare. Generate the palette by target contrast with `adobe/leonardo`.
 - **[rule]** Color never carries meaning alone. Confidence always shows the word ("High", "Medium", "Low") next to its color.
-- **[proposed]** Accent: one strong, workshop-like color (e.g. safety orange or signal yellow on ink). To be picked in the design pass. Dark mode is considered for dim bays.
+- **[rule]** Owner's choice (Dec 2026): shop yellow `#FFD400` ground, black `#0b0b0b` ink and bars, white fields and cards. Always light: the phone's dark mode doesn't change it.
+- **[rule]** The photo mark is a thick, see-through red highlighter (`rgba(255,0,0,.45)`), never a thin line.
 
 ### Components
 - **[rule]** One corner radius for all controls, cards, inputs, sheets and photos: **8 px**. Pills and circles are not used.
-- **[rule]** One elevation style: a 1 px border. A single soft shadow only on sheets that float over content.
+- **[rule]** One elevation style: a 2 px black border. A single soft shadow only on sheets that float over content.
 - **[rule]** Icons come only from **Lucide** (`lucide-icons/lucide`): 24 px, same stroke weight everywhere. Icons sit next to text, never bigger than the text they label. **No emoji anywhere in the UI.**
 - **[rule]** Every component has a defined state for each case that applies: default, pressed, disabled, loading, error, empty.
 

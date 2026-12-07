@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#15171a">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="color-scheme" content="light">
 <title>Mechaniq</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -11,111 +12,118 @@
 <meta name="apple-mobile-web-app-title" content="Mechaniq">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE a shop tool: plain words like a good foreman, exact numbers, nothing decorative
-   IDEA a repair order on a clipboard: car, problem, photo, then the priced ticket for the owner
-   PICTURE the mechanic's own photo with their red circle, full width, is the centre of the screen
-   COLOUR white paper, near-black ink, safety orange only for focus and progress; green/amber/red always with a word
-   TYPE IBM Plex Sans 17px body + IBM Plex Mono for VINs, codes and money
-   LAYOUT one column at phone width, primary action full width at the bottom */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101214);--ink:light-dark(#15171a,#eceef0);--muted:light-dark(#474d55,#a9afb6);--line:light-dark(#cfd3d9,#33383e);--panel:light-dark(#f3f4f6,#181b1e);--orange:#f05a00;--oink:light-dark(#a83b00,#ff8a45);--good:light-dark(#17703d,#5fd08f);--warn:light-dark(#7a4a00,#f2b65a);--bad:light-dark(#a8221b,#ff8a80)}
+/* VOICE a shop tool: short bold words like a good foreman, exact numbers, nothing decorative
+   IDEA a service-centre repair ticket: black ink on shop yellow, white boxed fields
+   PICTURE the mechanic's own photo with a thick red highlighter mark, full width
+   COLOUR shop yellow ground, black ink and bars, white fields; green/amber/red only with a word
+   TYPE IBM Plex Sans bold, small (15px body, 16px fields so iPhones don't zoom) + Plex Mono for VINs, codes, money
+   LAYOUT one column of white cards on yellow, primary action full width at the bottom */
+:root{color-scheme:light;--y:#FFD400;--ink:#0b0b0b;--paper:#ffffff;--muted:#3d3d3d;--rule:rgba(11,11,11,.2);--good:#0a6b2b;--warn:#8a4b00;--bad:#b3001b}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--y);color:var(--ink);font:500 15px/1.45 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
 .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
-.num{font-variant-numeric:tabular-nums;font-family:"IBM Plex Mono",ui-monospace,monospace}
+.num{font-variant-numeric:tabular-nums;font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600}
 h1,h2,h3{margin:0;line-height:1.15}
-h2{font-size:22px;margin-bottom:16px}
-h3{font-size:17px}
+h2{font-size:17px;font-weight:700;margin-bottom:16px}
+h3{font-size:15px;font-weight:700}
 p{margin:0 0 8px}
-a{color:var(--oink)}
+a{color:var(--ink);font-weight:700}
 .muted{color:var(--muted)}
-.small{font-size:15px}
-svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.top .in{max-width:960px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:16px;justify-content:space-between}
-.brand{font-weight:700;font-size:19px;display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none}
-.brand i{width:12px;height:12px;background:var(--orange);border-radius:2px;display:block}
+.small{font-size:13px}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* top bar */
+.top{position:sticky;top:0;z-index:5;background:var(--ink)}
+.top .in{max-width:720px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.brand{font-weight:700;font-size:18px;color:var(--y);text-decoration:none;text-transform:uppercase}
 .tabs{display:flex;gap:8px}
-.tabs a{min-height:48px;display:inline-flex;align-items:center;padding:0 16px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;border:1px solid var(--line)}
-.tabs a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-main{padding:24px 16px 64px}
+.tabs a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:8px;color:var(--y);text-decoration:none;font-weight:700;border:2px solid var(--y)}
+.tabs a[aria-current=page]{background:var(--y);color:var(--ink)}
+main{padding:16px 16px 64px}
 .col{max-width:640px;margin:0 auto}
-.blk{margin-bottom:32px}
-.banner{border:1px solid var(--ink);border-radius:8px;padding:16px;margin-bottom:24px}
-.banner p{margin:0 0 8px}
-label{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
-.hint{font-weight:400;color:var(--muted)}
+.card{background:var(--paper);border:2px solid var(--ink);border-radius:8px;padding:16px;margin-bottom:16px}
+.proto{display:flex;gap:8px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px;font-size:13px;font-weight:600}
+.tag{display:inline-block;background:var(--ink);color:var(--y);font-weight:700;font-size:12px;padding:2px 8px;border-radius:8px;text-transform:uppercase}
+/* fields */
+label{display:block;font-weight:700;font-size:13px;margin-bottom:4px}
+.hint{font-weight:500;color:var(--muted)}
 .f{margin-bottom:16px}
-input,textarea{width:100%;font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;min-height:48px}
-textarea{min-height:96px;resize:vertical}
-input.mono{text-transform:uppercase;letter-spacing:.02em}
-input.key{text-transform:none}
-:is(input,textarea,button,a,summary,canvas):focus-visible{outline:3px solid var(--orange);outline-offset:2px}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:0 16px}
-.btn{min-height:48px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:transparent;color:var(--ink);font:600 17px "IBM Plex Sans",system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-decoration:none}
+.f:last-child{margin-bottom:0}
+input,textarea,select{width:100%;font:600 16px "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:8px;padding:10px 12px;min-height:48px}
+textarea{min-height:88px;resize:vertical;line-height:1.4}
+select{appearance:none;-webkit-appearance:none;padding-right:40px;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%230b0b0b' stroke-width='2.5'/%3E%3C/svg%3E") no-repeat right 14px center}
+select:disabled,input:disabled{opacity:.45}
+::placeholder{color:#8a8a8a;font-weight:500}
+input.mono{text-transform:uppercase}
+:is(input,textarea,select,button,a,summary,canvas):focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:0 8px}
+.note{font-size:13px;font-weight:600;margin-top:4px}
+.note.bad{color:var(--bad)}
+/* buttons */
+.btn{min-height:48px;padding:0 16px;border-radius:8px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:700 16px "IBM Plex Sans",system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-decoration:none}
 .btn:active{transform:translateY(1px)}
-.btn.pri{background:var(--ink);color:var(--bg);width:100%}
-.btn.ghost{border-color:var(--line)}
+.btn.pri{background:var(--ink);color:var(--y);width:100%}
 .btn:disabled{opacity:.45;cursor:default;transform:none}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
-.btns .btn{flex:1 1 150px}
-.err{color:var(--bad);font-weight:600;font-size:15px;margin-top:8px}
-.ok{color:var(--good);font-weight:600;font-size:15px;margin-top:8px}
-.ed{border-radius:8px;overflow:hidden;background:#1b1d20;margin-bottom:8px}
+.btns .btn{flex:1 1 140px}
+.linkbtn{background:none;border:0;padding:0;font:700 13px "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);text-decoration:underline;cursor:pointer;min-height:32px}
+.err{color:var(--bad);font-weight:700;font-size:13px;margin-top:8px}
+.ok{color:var(--good);font-weight:700;font-size:13px;margin-top:8px}
+/* recalls */
+.recalls{margin-top:12px;border-top:1px solid var(--rule);padding-top:12px;font-size:13px}
+.recalls summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}
+.recalls ul{list-style:none;margin:8px 0 0;padding:0}
+.recalls li{padding:8px 0;border-top:1px solid var(--rule)}
+/* photos */
+.ed{border-radius:8px;overflow:hidden;background:#1b1d20;margin-bottom:8px;border:2px solid var(--ink)}
 .ed canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
-.nophoto{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:24px 16px;color:var(--muted);margin-bottom:8px}
+.nophoto{border:2px dashed var(--ink);border-radius:8px;padding:20px 16px;color:var(--muted);font-weight:600;margin-bottom:8px;font-size:13px}
 .thumbs{display:flex;gap:8px;margin:8px 0}
-.thumb{width:64px;height:64px;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel);cursor:pointer}
+.thumb{width:56px;height:56px;padding:0;border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:var(--paper);cursor:pointer}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.thumb[aria-pressed=true]{outline:3px solid var(--orange);outline-offset:1px}
-.act{position:sticky;bottom:0;background:var(--bg);padding:16px 0;border-top:1px solid var(--line);z-index:3}
-.steps{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
-.steps li{display:grid;grid-template-columns:20px 1fr;gap:8px;align-items:center;color:var(--muted);font-size:15px}
-.steps li::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--line);justify-self:center}
-.steps li.on{color:var(--ink);font-weight:600}
-.steps li.on::before{border-color:var(--orange);background:var(--orange)}
-.steps li.done::before{border-color:var(--ink);background:var(--ink)}
-.conf{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;border:1px solid var(--line);border-radius:8px;padding:4px 12px}
-.conf b{width:10px;height:10px;border-radius:50%;display:block}
-.c-high{color:var(--good)}.c-high b{background:var(--good)}
-.c-medium{color:var(--warn)}.c-medium b{background:var(--warn)}
-.c-low{color:var(--bad)}.c-low b{background:var(--bad)}
-.box{border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
-.box.panel{background:var(--panel)}
-.seen{list-style:none;margin:0;padding:0}
-.seen li{padding:8px 0;border-top:1px solid var(--line)}
-.seen li:first-child{border-top:0;padding-top:0}
-.cause{border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:8px}
-.cause.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.thumb[aria-pressed=true]{outline:3px solid var(--bad);outline-offset:1px}
+/* action bar + progress */
+.act{position:sticky;bottom:0;background:var(--y);padding:12px 0 16px;z-index:3}
+.steps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:4px;font-size:13px;font-weight:600}
+.steps li{display:grid;grid-template-columns:18px 1fr;gap:8px;align-items:center;color:var(--muted)}
+.steps li::before{content:"";width:10px;height:10px;border:2px solid var(--ink);justify-self:center}
+.steps li.on{color:var(--ink);font-weight:700}
+.steps li.on::before,.steps li.done::before{background:var(--ink)}
+/* result */
+.conf{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13px;border:2px solid var(--ink);border-radius:8px;padding:2px 10px;background:var(--paper)}
+.conf b{width:10px;height:10px;display:block}
+.c-high b{background:var(--good)}.c-medium b{background:var(--warn)}.c-low b{background:var(--bad)}
+.cause{border:2px solid var(--rule);border-radius:8px;padding:12px;margin-top:8px}
+.cause.sel{border-color:var(--ink)}
 .cause h3{display:flex;gap:8px;margin-bottom:4px}
-.cause h3 span{font-family:"IBM Plex Mono",monospace;color:var(--muted)}
-.cause .chk{margin:8px 0;padding:8px 12px;background:var(--panel);border-radius:8px}
-.cause .foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}
-.cause a{font-weight:600}
-.rates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px}
+.cause h3 span{font-family:"IBM Plex Mono",monospace}
+.cause p{font-size:13px;color:var(--muted);font-weight:600}
+.cause .chk{margin:8px 0;padding:8px 10px;background:var(--y);border-radius:8px;font-size:13px;font-weight:600}
+.cause .foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:8px;font-size:13px}
+.cause .foot .btn{min-height:40px;font-size:14px}
+.cause .btn[aria-pressed=true]{background:var(--ink);color:var(--y)}
+.panel{background:var(--y);border-radius:8px;padding:10px 12px;font-size:13px;font-weight:600;margin-top:12px}
+/* estimate */
+.rates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .rates .loc{grid-column:1/-1}
-.line{display:grid;grid-template-columns:88px minmax(0,1fr) 48px;gap:8px;align-items:end;padding:8px 0;border-top:1px solid var(--line)}
+.line{display:grid;grid-template-columns:84px minmax(0,1fr) 48px;gap:8px;align-items:end;padding:8px 0;border-top:1px solid var(--rule)}
 .line .nm{grid-column:1/-1}
-.line .amt{grid-column:1/-1;display:flex;justify-content:space-between;font-size:15px;color:var(--muted)}
+.line .amt{grid-column:1/-1;display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-weight:600}
 .line .amt b{color:var(--ink)}
-.line label{font-size:13px;font-weight:600;color:var(--muted)}
-.iconbtn{width:48px;height:48px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-.tot{margin-top:16px;border-top:2px solid var(--ink)}
-.tot div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}
+.iconbtn{width:48px;height:48px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.tot{margin-top:16px;border-top:3px solid var(--ink)}
+.tot div{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:1px solid var(--rule);font-weight:600}
 .tot div span:last-child{white-space:nowrap}
-.tot .big{font-size:22px;font-weight:700;border-bottom:0}
-.rule{font-size:15px;color:var(--muted);margin-top:8px}
-textarea.copy{font:14px/1.45 "IBM Plex Mono",monospace;min-height:220px}
-.job{border:1px solid var(--line);border-radius:8px;margin-bottom:8px;padding:16px}
+.tot .big{font-size:19px;font-weight:700;border-bottom:0}
+.rule{font-size:13px;color:var(--muted);font-weight:600;margin-top:8px}
+textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
 .job .row{display:flex;justify-content:space-between;gap:16px}
 .job .t{font-weight:700}
-.job .m{font:600 19px "IBM Plex Mono",monospace;white-space:nowrap}
-.job .p{color:var(--muted);font-size:15px}
-.foot-note{margin-top:48px;font-size:15px;color:var(--muted)}
-@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.rates{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:480px){.brand span{display:none}.tabs a{padding:0 12px;font-size:16px}.top .in{gap:8px}}
+.job .m{font:600 17px "IBM Plex Mono",monospace;white-space:nowrap}
+.job .p{color:var(--muted);font-size:13px;font-weight:600}
+@media(max-width:600px){.rates{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.btn:active{transform:none}}
 </style>
 </head>
@@ -131,47 +139,51 @@ textarea.copy{font:14px/1.45 "IBM Plex Mono",monospace;min-height:220px}
 </svg>
 
 <header class="top"><div class="in">
-  <a class="brand" href="#new" aria-label="Mechaniq, new job"><i></i><span>Mechaniq</span></a>
-  <nav class="tabs" aria-label="Views"><a href="#new">New job</a><a href="#recent">Recent</a><a href="#settings">Settings</a></nav>
+  <a class="brand" href="#new">Mechaniq</a>
+  <nav class="tabs" aria-label="Views"><a href="#new">New job</a><a href="#recent">Recent</a></nav>
 </div></header>
 
 <main>
-<!-- NEW JOB -->
 <div data-view="new" class="col">
-  <div class="banner" id="needKey" hidden>
-    <p><b>One-time setup on this phone:</b> add the shop's Claude key.</p>
-    <a class="btn" href="#settings">Open Settings</a>
-  </div>
+  <div class="proto"><span id="modeTxt"></span><span class="btns" style="gap:16px"><button class="linkbtn" id="aiOff" type="button" hidden>Turn AI off</button><button class="linkbtn" id="example" type="button">Fill in an example</button></span></div>
 
-  <section class="blk" aria-labelledby="h-car">
+  <section class="card" aria-labelledby="h-car">
     <h2 id="h-car">Car</h2>
-    <div class="f"><label for="car">Year, make, model <span class="hint">(engine if you know it)</span></label><input id="car" autocomplete="off" placeholder="2010 Toyota Yaris 1.5L"></div>
-    <div class="two">
-      <div class="f"><label for="miles">Mileage</label><input id="miles" class="num" inputmode="numeric" autocomplete="off" placeholder="142300"></div>
-      <div class="f"><label for="vin">VIN <span class="hint">(optional)</span></label><input id="vin" class="mono" maxlength="17" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+    <div class="g2">
+      <div class="f"><label for="year">Year</label><select id="year"><option value="">Year</option></select></div>
+      <div class="f"><label for="make">Make</label><select id="make"><option value="">Make</option></select></div>
     </div>
+    <div class="f"><label for="model">Model</label><select id="model" disabled><option value="">Pick year and make first</option></select>
+      <input id="modelTxt" placeholder="Type the model" autocomplete="off" hidden style="margin-top:8px"><p class="note" id="modelNote" hidden></p></div>
+    <div class="g2">
+      <div class="f"><label for="miles">Mileage</label><input id="miles" class="num" inputmode="numeric" autocomplete="off" placeholder="142300"></div>
+      <div class="f"><label for="engine">Engine <span class="hint">(optional)</span></label><input id="engine" autocomplete="off" placeholder="1.5L 4-cyl"></div>
+    </div>
+    <div class="f"><label for="vin">VIN <span class="hint">(optional, fills in the car)</span></label><input id="vin" class="mono" maxlength="17" autocomplete="off" autocapitalize="characters" spellcheck="false"><p class="note" id="vinNote" hidden></p></div>
+    <div class="recalls" id="recalls" hidden></div>
   </section>
 
-  <section class="blk" aria-labelledby="h-prob">
+  <section class="card" aria-labelledby="h-prob">
     <h2 id="h-prob">Problem</h2>
+    <div class="f"><label for="area">Area</label><select id="area"><option value="">Pick the area</option></select></div>
     <div class="f"><label for="prob">What's wrong, as it was first described</label><textarea id="prob" placeholder="Grinding from the front when braking, worse when cold"></textarea></div>
     <div class="f"><label for="codes">Scanner codes <span class="hint">(if read)</span></label><input id="codes" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="P0301 P0420"></div>
   </section>
 
-  <section class="blk" aria-labelledby="h-photo">
+  <section class="card" aria-labelledby="h-photo">
     <h2 id="h-photo">Photos <span class="hint" id="photoCount"></span></h2>
-    <p class="muted small">Flashlight on. Take the photo, then draw a circle around the problem with your finger.</p>
-    <div class="nophoto" id="noPhoto">No photo yet. You can also diagnose from the description alone.</div>
-    <div class="ed" id="edWrap" hidden><canvas id="ed" aria-label="Selected photo. Draw on it with your finger to circle the problem."></canvas></div>
+    <p class="muted small" style="font-weight:600">Flashlight on. Take the photo, then highlight the problem with your finger.</p>
+    <div class="nophoto" id="noPhoto">No photo yet.</div>
+    <div class="ed" id="edWrap" hidden><canvas id="ed" aria-label="Selected photo. Draw on it with your finger to highlight the problem."></canvas></div>
     <div class="thumbs" id="thumbs"></div>
     <div class="btns">
       <button class="btn" id="take" type="button"><svg class="i"><use href="#i-camera"/></svg>Take photo</button>
-      <button class="btn ghost" id="lib" type="button"><svg class="i"><use href="#i-image"/></svg>From library</button>
+      <button class="btn" id="lib" type="button"><svg class="i"><use href="#i-image"/></svg>From library</button>
     </div>
     <div class="btns" id="editBtns" style="margin-top:8px" hidden>
-      <button class="btn ghost" id="clearC" type="button"><svg class="i"><use href="#i-undo"/></svg>Clear circle</button>
-      <button class="btn ghost" id="retake" type="button"><svg class="i"><use href="#i-camera"/></svg>Retake</button>
-      <button class="btn ghost" id="rmPhoto" type="button"><svg class="i"><use href="#i-x"/></svg>Remove</button>
+      <button class="btn" id="clearC" type="button"><svg class="i"><use href="#i-undo"/></svg>Clear</button>
+      <button class="btn" id="retake" type="button"><svg class="i"><use href="#i-camera"/></svg>Retake</button>
+      <button class="btn" id="rmPhoto" type="button"><svg class="i"><use href="#i-x"/></svg>Remove</button>
     </div>
     <p class="err" id="photoErr" hidden></p>
     <input type="file" id="fTake" accept="image/*" capture="environment" hidden>
@@ -180,85 +192,60 @@ textarea.copy{font:14px/1.45 "IBM Plex Mono",monospace;min-height:220px}
 
   <div class="act">
     <button class="btn pri" id="go" type="button">Diagnose</button>
-    <ol class="steps" id="steps" hidden>
-      <li data-s="1">Preparing photos</li>
-      <li data-s="2">Claude is looking it over <span class="num" id="secs"></span></li>
-      <li data-s="3">Reading the answer</li>
-    </ol>
-    <p class="muted small" id="keepOpen" hidden style="margin:8px 0 0">Keep this screen open. It usually takes under a minute.</p>
-    <div class="btns" id="stopRow" style="margin-top:8px" hidden><button class="btn ghost" id="stop" type="button">Stop</button></div>
+    <ol class="steps" id="steps" hidden></ol>
+    <p class="small" id="keepOpen" hidden style="font-weight:600;margin:8px 0 0">Keep this screen open. Claude usually takes 20 to 60 seconds.</p>
+    <button class="linkbtn" id="stop" type="button" hidden>Stop</button>
     <p class="err" id="goErr" hidden></p>
   </div>
 
-  <section class="blk" id="result" hidden aria-labelledby="h-dx" style="margin-top:24px">
-    <h2 id="h-dx">Diagnosis</h2>
+  <section class="card" id="result" hidden aria-labelledby="h-dx">
+    <h2 id="h-dx">Likely causes <span class="tag" id="sampleTag" hidden>Sample</span></h2>
     <div id="dx"></div>
   </section>
 
-  <section class="blk" id="estimate" hidden aria-labelledby="h-est">
+  <section class="card" id="estimate" hidden aria-labelledby="h-est">
     <h2 id="h-est">Estimate for the owner</h2>
-    <p class="muted small" id="estFor"></p>
-    <div class="box">
-      <div class="rates">
-        <div class="loc"><label for="rLoc">Location</label><input id="rLoc" list="locs" autocomplete="off" placeholder="Shop location"><datalist id="locs"></datalist></div>
-        <div><label for="rRate">Labor $/hr</label><input id="rRate" class="num" inputmode="decimal"></div>
-        <div><label for="rMark">Parts markup %</label><input id="rMark" class="num" inputmode="decimal"></div>
-        <div><label for="rSup">Shop supplies %</label><input id="rSup" class="num" inputmode="decimal"></div>
-        <div><label for="rTaxP">Tax on parts %</label><input id="rTaxP" class="num" inputmode="decimal"></div>
-        <div><label for="rTaxL">Tax on labor %</label><input id="rTaxL" class="num" inputmode="decimal"></div>
-      </div>
-      <p class="muted small" id="rateNote" style="margin:8px 0 0"></p>
+    <p class="muted small" id="estFor" style="font-weight:600"></p>
+    <div class="rates">
+      <div class="loc"><label for="rLoc">Location</label><input id="rLoc" list="locs" autocomplete="off" placeholder="Shop location"><datalist id="locs"></datalist></div>
+      <div><label for="rRate">Labor $/hr</label><input id="rRate" class="num" inputmode="decimal"></div>
+      <div><label for="rMark">Parts markup %</label><input id="rMark" class="num" inputmode="decimal"></div>
+      <div><label for="rSup">Shop supplies %</label><input id="rSup" class="num" inputmode="decimal"></div>
+      <div><label for="rTaxP">Tax on parts %</label><input id="rTaxP" class="num" inputmode="decimal"></div>
+      <div><label for="rTaxL">Tax on labor %</label><input id="rTaxL" class="num" inputmode="decimal"></div>
     </div>
-    <h3 style="margin-bottom:8px">Parts</h3>
+    <p class="muted small" id="rateNote" style="margin:8px 0 16px;font-weight:600"></p>
+    <h3 style="margin-bottom:4px">Parts</h3>
     <div id="lines"></div>
-    <button class="btn ghost" id="addLine" type="button" style="margin-top:8px"><svg class="i"><use href="#i-plus"/></svg>Add part</button>
-    <div class="f" style="margin-top:16px;max-width:200px"><label for="hours">Labor hours</label><input id="hours" class="num" inputmode="decimal"></div>
+    <button class="btn" id="addLine" type="button" style="margin-top:8px"><svg class="i"><use href="#i-plus"/></svg>Add part</button>
+    <div class="f" style="margin-top:16px;max-width:180px"><label for="hours">Labor hours</label><input id="hours" class="num" inputmode="decimal"></div>
     <div class="tot" id="tot"></div>
-    <p class="rule">Recommendation only. Prices and hours marked "AI estimate" need checking. The owner sets the price; nobody quotes the customer from this.</p>
-
-    <div class="btns" style="margin-top:24px">
-      <a class="btn pri" id="sms" href="#"><svg class="i"><use href="#i-msg"/></svg>Text it to the owner</a>
+    <p class="rule">Recommendation only. The owner sets the price; nobody quotes the customer from this.</p>
+    <div class="g2" style="margin-top:16px">
+      <div class="f"><label for="who">Your name</label><input id="who" autocomplete="name"></div>
+      <div class="f"><label for="owner">Owner's cell</label><input id="owner" type="tel" inputmode="tel" autocomplete="off" placeholder="603 555 0142"></div>
     </div>
+    <a class="btn pri" id="sms" href="#"><svg class="i"><use href="#i-msg"/></svg>Text it to the owner</a>
     <div class="btns" style="margin-top:8px">
       <button class="btn" id="copy" type="button"><svg class="i"><use href="#i-copy"/></svg>Copy</button>
-      <button class="btn ghost" id="newJob" type="button">Start a new job</button>
+      <button class="btn" id="newJob" type="button">New job</button>
     </div>
     <p class="ok" id="sendOk" hidden></p>
     <div id="copyBox" hidden style="margin-top:16px"><label for="copyTxt">Select all and copy</label><textarea id="copyTxt" class="copy" readonly></textarea></div>
   </section>
 
-  <p class="foot-note">New here? <a href="about.html">What Mechaniq is and how the test works</a></p>
+  <p class="small" style="font-weight:600;margin-top:24px"><a href="about.html">What Mechaniq is and how the test works</a></p>
 </div>
 
-<!-- RECENT -->
 <div data-view="recent" class="col" hidden>
   <h2>Recent jobs on this phone</h2>
-  <p class="muted" id="recentNote"></p>
+  <p class="muted small" id="recentNote" style="font-weight:600"></p>
   <div id="recent"></div>
-</div>
-
-<!-- SETTINGS -->
-<div data-view="settings" class="col" hidden>
-  <h2>Settings</h2>
-  <p class="muted">Saved on this phone only.</p>
-  <section class="blk">
-    <div class="f">
-      <label for="key">Shop's Claude key</label>
-      <div class="btns"><input id="key" class="mono key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" style="flex:1 1 220px"><button class="btn ghost" id="showKey" type="button" style="flex:0 0 auto">Show</button></div>
-      <p class="muted small" style="margin-top:8px">Get it from the owner. Don't text it to anyone outside the shop.</p>
-    </div>
-    <div class="f"><label for="owner">Owner's cell number <span class="hint">(for "Text it to the owner")</span></label><input id="owner" type="tel" inputmode="tel" autocomplete="off" placeholder="603 555 0142"></div>
-    <div class="f"><label for="who">Your name</label><input id="who" autocomplete="name"></div>
-    <button class="btn pri" id="saveSet" type="button">Save</button>
-    <p class="ok" id="setOk" hidden></p>
-  </section>
 </div>
 </main>
 
 <script>
 {
-const MODEL = 'claude-opus-5-5';
-const PRICE = { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 }; // USD per million tokens
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
@@ -269,40 +256,149 @@ const local = {
   set(k, v) { try { localStorage.setItem('mq.' + k, JSON.stringify(v)); } catch {} }
 };
 const show = (el, txt) => { el.textContent = txt || ''; el.hidden = !txt; };
+const title = s => String(s || '').toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase());
 
-let shopRates = [];
-const S = { photos: [], sel: -1, replaceAt: null, result: null, chosen: 0, lines: [], hours: 0, ctl: null, input: null, cost: 0, jobId: null };
-
-/* ---------- views ---------- */
-function route() {
-  const v = ['#recent', '#settings'].includes(location.hash) ? location.hash.slice(1) : 'new';
-  for (const el of document.querySelectorAll('[data-view]')) el.hidden = el.dataset.view !== v;
-  for (const a of document.querySelectorAll('.tabs a')) a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false');
-  if (v === 'recent') renderRecent();
-  if (v === 'new') $('#needKey').hidden = !!local.get('key', '');
-}
-addEventListener('hashchange', route);
-
-/* ---------- settings ---------- */
-$('#showKey').onclick = () => { const k = $('#key'); const hid = k.type === 'password'; k.type = hid ? 'text' : 'password'; $('#showKey').textContent = hid ? 'Hide' : 'Show'; };
-$('#saveSet').onclick = () => {
-  local.set('key', $('#key').value.trim()); local.set('owner', $('#owner').value.trim()); local.set('who', $('#who').value.trim());
-  show($('#setOk'), 'Saved on this phone.');
+/* ---------- reference data ---------- */
+const MAKES = ['Acura','Alfa Romeo','Audi','BMW','Buick','Cadillac','Chevrolet','Chrysler','Dodge','Fiat','Ford','Genesis','GMC','Honda','Hyundai','Infiniti','Jaguar','Jeep','Kia','Land Rover','Lexus','Lincoln','Mazda','Mercedes-Benz','Mercury','Mini','Mitsubishi','Nissan','Pontiac','Porsche','Ram','Saab','Saturn','Scion','Subaru','Suzuki','Tesla','Toyota','Volkswagen','Volvo'];
+const AREAS = [['brakes','Brakes'],['engine','Engine / check engine light'],['starting','Battery, starting, charging'],['cooling','Cooling / overheating'],['transmission','Transmission'],['steering','Steering & suspension'],['noise','Noise or vibration'],['leak','Fluid leak'],['hvac','Heat & A/C'],['exhaust','Exhaust'],['electrical','Electrical / lights'],['other','Something else']];
+// Sample causes per area for the prototype. Prices are rough US retail ranges per part.
+const P = (name, qty, low, high) => ({ name, qty, low, high });
+const C = (title, reason, quickCheck, parts, laborHours) => ({ title, reason, quickCheck, parts, laborHours });
+const SAMPLES = {
+  brakes: [C('Worn brake pads', 'Grinding or squeal when braking usually means the lining is gone.', 'Measure pad lining. Under 3 mm means replace.', [P('Brake pad set', 1, 35, 60), P('Brake rotor', 2, 40, 70)], 1.6),
+    C('Scored or warped rotors', 'Pulsing pedal or grooves on the rotor face.', 'Run a fingernail across the rotor; feel for pulsing in the pedal.', [P('Brake rotor', 2, 40, 70), P('Brake pad set', 1, 35, 60)], 1.4),
+    C('Sticking caliper or slide pin', 'One side wears faster or the car pulls when braking.', 'Spin the wheel by hand; heavy drag on one side points to the caliper.', [P('Brake caliper', 1, 60, 120)], 1.0)],
+  engine: [C('Misfire: spark plug or ignition coil', 'Rough idle, shaking, or a P030x code.', 'Swap the coil to another cylinder and see if the misfire code follows it.', [P('Spark plug', 4, 8, 15), P('Ignition coil', 1, 40, 90)], 1.0),
+    C('Vacuum leak', 'High or rough idle and lean codes like P0171.', 'Listen for hissing at idle; smoke test the intake.', [P('Vacuum hose', 1, 10, 30)], 0.8),
+    C('Dirty mass air flow sensor', 'Hesitation and lean running.', 'Check MAF grams/sec at idle against spec.', [P('MAF sensor cleaner', 1, 8, 12)], 0.3)],
+  starting: [C('Weak battery', 'Slow crank or clicking, worse in the cold.', 'Resting voltage under 12.4 V or a failed load test.', [P('Battery', 1, 150, 220)], 0.4),
+    C('Failing alternator', 'Battery light on or dim lights while running.', 'Under 13.5 V at the battery with the engine running.', [P('Alternator', 1, 180, 350)], 1.5),
+    C('Corroded terminals or bad ground cable', 'Intermittent no-start or flickering.', 'Measure voltage drop across the cables while cranking.', [P('Battery terminal', 2, 8, 15)], 0.3)],
+  cooling: [C('Leaking water pump', 'Coolant smell or drip near the front of the engine.', 'Look for coolant at the pump weep hole; pressure test the system.', [P('Water pump', 1, 60, 150), P('Coolant (gallon)', 1, 20, 30)], 2.5),
+    C('Stuck thermostat', 'Runs hot or never warms up.', 'Feel the upper radiator hose; it should get hot when the gauge reads normal.', [P('Thermostat', 1, 20, 50)], 1.0),
+    C('Radiator or hose leak', 'Low coolant with a visible leak.', 'Pressure test and look for drips or crust at the seams.', [P('Radiator', 1, 120, 250)], 1.5)],
+  transmission: [C('Low or burnt fluid', 'Slipping or late shifts.', 'Check level and smell; dark and burnt means service.', [P('Transmission fluid (qt)', 5, 8, 14)], 1.0),
+    C('Shift solenoid', 'Harsh or stuck shifts with P07xx codes.', 'Read codes and check solenoid resistance.', [P('Shift solenoid', 1, 60, 150)], 1.5),
+    C('Worn engine or transmission mount', 'Clunk when shifting into gear.', 'Watch the engine move while a helper shifts between drive and reverse.', [P('Transmission mount', 1, 50, 120)], 1.0)],
+  steering: [C('Worn sway bar links', 'Clunk over bumps.', 'Grab the link and check for play.', [P('Sway bar link', 2, 20, 45)], 0.8),
+    C('Worn ball joint', 'Clunk and wandering steering.', 'Rock the wheel at 12 and 6 o\'clock and look for play.', [P('Ball joint', 1, 40, 90)], 1.5),
+    C('Worn struts or shocks', 'Bouncing and nose dive when braking.', 'Bounce test each corner; look for oil on the strut.', [P('Strut assembly', 2, 90, 180)], 2.0)],
+  noise: [C('Wheel bearing', 'Hum or growl that changes with speed and when turning.', 'Spin the wheel by hand and feel for roughness; check play.', [P('Hub and bearing', 1, 60, 150)], 1.2),
+    C('Tire out of balance', 'Vibration at highway speed.', 'Check for missing weights and uneven wear.', [P('Wheel balance', 4, 15, 25)], 0.5),
+    C('Worn CV axle', 'Clicking when turning.', 'Check the CV boot for tears and grease.', [P('CV axle', 1, 70, 150)], 1.2)],
+  leak: [C('Valve cover gasket', 'Oil on top or sides of the engine.', 'Clean the area, run it, and look for fresh oil at the gasket.', [P('Valve cover gasket', 1, 20, 60)], 1.2),
+    C('Oil pan gasket or drain plug', 'Drips under the engine.', 'Check the drain plug washer and pan edges.', [P('Oil pan gasket', 1, 20, 45)], 1.5),
+    C('Rear main seal', 'Oil between engine and transmission.', 'Look for oil at the bellhousing with a mirror.', [P('Rear main seal', 1, 20, 45)], 6.0)],
+  hvac: [C('Low refrigerant', 'A/C blows warm.', 'Check high and low side pressures.', [P('Refrigerant recharge', 1, 50, 100)], 1.0),
+    C('A/C compressor clutch', 'Clutch not engaging.', 'Check for power at the clutch connector.', [P('A/C compressor', 1, 150, 400)], 2.5),
+    C('Blend door actuator', 'Clicking behind the dash or wrong temperature.', 'Listen behind the dash while changing temperature.', [P('Blend door actuator', 1, 30, 80)], 1.0)],
+  exhaust: [C('Exhaust leak', 'Ticking or loud exhaust.', 'Listen at the manifold and flex pipe with the engine cold.', [P('Flex pipe or gasket', 1, 40, 150)], 1.5),
+    C('Failing catalytic converter', 'P0420 or rattling underneath.', 'Compare upstream and downstream O2 readings.', [P('Catalytic converter', 1, 300, 1200)], 1.5),
+    C('Broken exhaust hanger', 'Rattle or clunk underneath.', 'Look for a hanging pipe and torn rubber.', [P('Exhaust hanger', 1, 10, 25)], 0.3)],
+  electrical: [C('Blown fuse or bad relay', 'One circuit dead.', 'Check the fuse and swap the relay with a matching one.', [P('Fuse or relay', 1, 5, 25)], 0.4),
+    C('Bad ground', 'Several things act up at once.', 'Measure voltage drop on the ground straps.', [P('Ground strap', 1, 10, 25)], 0.6),
+    C('Failed bulb or socket', 'Light out.', 'Swap the bulb; check the socket for corrosion.', [P('Bulb', 1, 5, 20)], 0.3)],
+  other: [C('Needs a closer look', 'Pick a problem area or add scanner codes to narrow it down.', 'Read codes and road test with the customer\'s description in mind.', [], 1.0)]
 };
+const RECALL_WORDS = { brakes: ['BRAKE'], engine: ['ENGINE', 'FUEL', 'POWER TRAIN'], starting: ['ELECTRICAL'], cooling: ['COOLING'], transmission: ['POWER TRAIN'], steering: ['STEERING', 'SUSPENSION'], noise: ['WHEEL', 'SUSPENSION', 'TIRE'], leak: ['FUEL SYSTEM', 'ENGINE'], hvac: ['AIR CONDITIONING'], exhaust: ['EXHAUST'], electrical: ['ELECTRICAL', 'LIGHTING'], other: [] };
+function areaFromCodes(codes) {
+  const s = codes.join(' ');
+  if (/P03\d\d|P017[1-4]/.test(s)) return 'engine';
+  if (/P04[23]0/.test(s)) return 'exhaust';
+  if (/P07\d\d/.test(s)) return 'transmission';
+  if (/P0(11|12|21)\d/.test(s)) return 'cooling';
+  return 'other';
+}
 
-/* ---------- photos ---------- */
-const MAX_PHOTOS = 3;
+/* ---------- car pickers ---------- */
+const yearSel = $('#year'), makeSel = $('#make'), modelSel = $('#model');
+const thisYear = new Date().getFullYear();
+for (let y = thisYear + 1; y >= 1985; y--) yearSel.add(new Option(y, y));
+for (const m of MAKES) makeSel.add(new Option(m, m));
+for (const [k, v] of AREAS) $('#area').add(new Option(v, k));
+let modelReq = 0, recalls = [], recallKey = '';
+function carText() {
+  const model = modelSel.value === '__other' ? $('#modelTxt').value.trim() : modelSel.value;
+  return [yearSel.value, makeSel.value, model].filter(Boolean).join(' ');
+}
+async function loadModels(pick) {
+  const y = yearSel.value, mk = makeSel.value, id = ++modelReq;
+  modelSel.innerHTML = ''; show($('#modelNote'));
+  if (!y || !mk) { modelSel.add(new Option('Pick year and make first', '')); modelSel.disabled = true; $('#modelTxt').hidden = true; return; }
+  modelSel.add(new Option('Loading models…', '')); modelSel.disabled = true;
+  let names = [];
+  try {
+    const r = await fetch(`https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMakeYear/make/${encodeURIComponent(mk)}/modelyear/${y}?format=json`);
+    const d = await r.json();
+    names = [...new Set((d.Results || []).map(x => String(x.Model_Name || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  } catch {}
+  if (id !== modelReq) return;
+  modelSel.innerHTML = '';
+  modelSel.add(new Option(names.length ? 'Pick the model' : 'No list found, type it below', ''));
+  for (const n of names) modelSel.add(new Option(n, n));
+  modelSel.add(new Option('Other (type it)', '__other'));
+  modelSel.disabled = false;
+  if (!names.length) { show($('#modelNote'), "Couldn't load models. Type the model below."); modelSel.value = '__other'; }
+  if (pick) {
+    const hit = names.find(n => n.toLowerCase() === pick.toLowerCase());
+    if (hit) modelSel.value = hit; else { modelSel.value = '__other'; $('#modelTxt').value = pick; }
+  }
+  $('#modelTxt').hidden = modelSel.value !== '__other';
+  loadRecalls();
+}
+yearSel.onchange = () => loadModels(); makeSel.onchange = () => loadModels();
+modelSel.onchange = () => { $('#modelTxt').hidden = modelSel.value !== '__other'; if (!$('#modelTxt').hidden) $('#modelTxt').focus(); loadRecalls(); };
+$('#modelTxt').addEventListener('change', loadRecalls);
+async function loadRecalls() {
+  const y = yearSel.value, mk = makeSel.value, md = modelSel.value === '__other' ? $('#modelTxt').value.trim() : modelSel.value;
+  const box = $('#recalls'), key = [y, mk, md].join('|');
+  if (!y || !mk || !md) { recalls = []; recallKey = ''; box.hidden = true; return; }
+  if (key === recallKey) return;
+  recallKey = key; box.hidden = false; box.innerHTML = '<p class="small" style="margin:0;font-weight:600">Checking open recalls with NHTSA…</p>';
+  try {
+    const r = await fetch(`https://api.nhtsa.gov/recalls/recallsByVehicle?make=${encodeURIComponent(mk)}&model=${encodeURIComponent(md)}&modelYear=${y}`);
+    const d = await r.json();
+    if (key !== recallKey) return;
+    recalls = (d.results || []).map(x => ({ campaign: String(x.NHTSACampaignNumber || ''), component: String(x.Component || ''), summary: String(x.Summary || '') }));
+    box.innerHTML = recalls.length
+      ? `<details><summary>${recalls.length} recall${recalls.length > 1 ? 's' : ''} on record for this model (NHTSA)</summary><ul>${recalls.map(x => `<li><span class="mono">${esc(x.campaign)}</span> · <b>${esc(title(x.component))}</b><br><span class="muted">${esc(x.summary.slice(0, 240))}${x.summary.length > 240 ? '…' : ''}</span></li>`).join('')}</ul></details>`
+      : '<p class="small" style="margin:0;font-weight:600">No recalls on record for this model (NHTSA).</p>';
+  } catch {
+    if (key !== recallKey) return;
+    recalls = []; box.innerHTML = '<p class="small" style="margin:0;font-weight:600">Couldn\'t reach NHTSA for recalls right now.</p>';
+  }
+}
+$('#vin').addEventListener('input', async () => {
+  const v = $('#vin').value.trim().toUpperCase(); show($('#vinNote')); $('#vinNote').classList.remove('bad');
+  if (v.length < 17) return;
+  if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(v)) { $('#vinNote').classList.add('bad'); show($('#vinNote'), 'That VIN has a letter it can\'t have (I, O or Q) or a typo.'); return; }
+  show($('#vinNote'), 'Looking up VIN…');
+  try {
+    const d = (await (await fetch(`https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/${v}?format=json`)).json()).Results?.[0] || {};
+    const y = String(d.ModelYear || ''), mk = String(d.Make || ''), md = String(d.Model || '');
+    if (!y || !mk) throw 0;
+    if (![...yearSel.options].some(o => o.value === y)) yearSel.add(new Option(y, y));
+    yearSel.value = y;
+    let opt = [...makeSel.options].find(o => o.value.toLowerCase() === mk.toLowerCase());
+    if (!opt) { opt = new Option(title(mk), title(mk)); makeSel.add(opt); }
+    makeSel.value = opt.value;
+    const disp = Number(d.DisplacementL), cyl = d.EngineCylinders;
+    if (disp) $('#engine').value = `${disp.toFixed(1)}L${cyl ? ' ' + cyl + '-cyl' : ''}`;
+    await loadModels(md);
+    show($('#vinNote'), `Filled in from the VIN: ${y} ${title(mk)} ${md}`.trim());
+  } catch { $('#vinNote').classList.add('bad'); show($('#vinNote'), "Couldn't read that VIN. Pick the car above."); }
+});
+
+/* ---------- photos with highlighter ---------- */
+const MAX_PHOTOS = 3, HL = 'rgba(255, 0, 0, 0.45)';
 const cv = $('#ed'), cx = cv.getContext('2d');
 const fTake = $('#fTake'), fLib = $('#fLib');
+const S = { photos: [], sel: -1, replaceAt: null, result: null, chosen: 0, lines: [], hours: 0, input: null, jobId: null };
 $('#take').onclick = () => { S.replaceAt = null; fTake.click(); };
 $('#lib').onclick = () => { S.replaceAt = null; fLib.click(); };
 $('#retake').onclick = () => { S.replaceAt = S.sel; fTake.click(); };
 $('#clearC').onclick = () => { const p = S.photos[S.sel]; if (p) { p.strokes = []; drawEd(); } };
-$('#rmPhoto').onclick = () => {
-  const p = S.photos[S.sel]; if (!p) return;
-  URL.revokeObjectURL(p.url); S.photos.splice(S.sel, 1);
-  S.sel = Math.min(S.sel, S.photos.length - 1); renderPhotos();
-};
+$('#rmPhoto').onclick = () => { const p = S.photos[S.sel]; if (!p) return; URL.revokeObjectURL(p.url); S.photos.splice(S.sel, 1); S.sel = Math.min(S.sel, S.photos.length - 1); renderPhotos(); };
 for (const f of [fTake, fLib]) f.addEventListener('change', async () => {
   const files = [...f.files]; f.value = ''; show($('#photoErr'));
   for (const file of files) {
@@ -320,18 +416,18 @@ async function addPhoto(file) {
   else { S.photos.push(p); S.sel = S.photos.length - 1; }
   S.replaceAt = null; renderPhotos();
 }
-const penWidth = p => Math.max(6, Math.round(Math.max(p.w, p.h) / 110));
+const penWidth = p => Math.max(18, Math.round(Math.max(p.w, p.h) / 24));
 function paint(c, p) {
   c.drawImage(p.img, 0, 0, p.w, p.h);
-  c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = '#e3241b'; c.lineWidth = penWidth(p);
+  c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = HL; c.lineWidth = penWidth(p);
   for (const s of p.strokes) {
-    if (s.length < 2) continue;
     c.beginPath(); c.moveTo(s[0][0], s[0][1]);
+    if (s.length === 1) c.lineTo(s[0][0] + 0.1, s[0][1]);
     for (let i = 1; i < s.length; i++) c.lineTo(s[i][0], s[i][1]);
     c.stroke();
   }
 }
-function drawEd() { const p = S.photos[S.sel]; if (!p) return; cv.width = p.w; cv.height = p.h; paint(cx, p); }
+function drawEd() { const p = S.photos[S.sel]; if (!p) return; if (cv.width !== p.w || cv.height !== p.h) { cv.width = p.w; cv.height = p.h; } paint(cx, p); }
 function renderPhotos() {
   const n = S.photos.length;
   $('#noPhoto').hidden = n > 0; $('#edWrap').hidden = n === 0; $('#editBtns').hidden = n === 0;
@@ -341,32 +437,44 @@ function renderPhotos() {
   drawEd();
 }
 $('#thumbs').onclick = e => { const b = e.target.closest('.thumb'); if (b) { S.sel = +b.dataset.i; renderPhotos(); } };
-let cur = null;
+let cur = null, frame = 0;
 const pt = e => { const r = cv.getBoundingClientRect(), p = S.photos[S.sel]; return [(e.clientX - r.left) * p.w / r.width, (e.clientY - r.top) * p.h / r.height]; };
-cv.addEventListener('pointerdown', e => {
-  if (S.sel < 0) return; e.preventDefault();
-  try { cv.setPointerCapture(e.pointerId); } catch {}
-  cur = [pt(e)]; S.photos[S.sel].strokes.push(cur);
-});
-cv.addEventListener('pointermove', e => {
-  if (!cur) return;
-  const a = cur[cur.length - 1], b = pt(e); cur.push(b);
-  cx.lineCap = 'round'; cx.strokeStyle = '#e3241b'; cx.lineWidth = penWidth(S.photos[S.sel]);
-  cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke();
-});
-const endStroke = () => { cur = null; };
+const redraw = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; drawEd(); }); };
+cv.addEventListener('pointerdown', e => { if (S.sel < 0) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch {} cur = [pt(e)]; S.photos[S.sel].strokes.push(cur); redraw(); });
+cv.addEventListener('pointermove', e => { if (!cur) return; cur.push(pt(e)); redraw(); });
+const endStroke = () => { cur = null; redraw(); };
 cv.addEventListener('pointerup', endStroke); cv.addEventListener('pointercancel', endStroke);
-const toB64 = p => {
-  const c = document.createElement('canvas'); c.width = p.w; c.height = p.h; paint(c.getContext('2d'), p);
-  return c.toDataURL('image/jpeg', 0.85).split(',')[1];
-};
 
-/* ---------- Claude ---------- */
+/* ---------- diagnose: Claude when this phone has the shop key, samples otherwise ---------- */
+const MODEL = 'claude-opus-5-5', PRICE = { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 };
+const aiOn = () => !!local.get('key', '');
+function renderMode() {
+  $('#modeTxt').innerHTML = aiOn() ? '<span class="tag">AI on</span>&nbsp; Claude reads the photo. About 10 to 20 cents a check.'
+    : '<span class="tag">Prototype</span>&nbsp; Causes shown are samples. Recalls and car data are real.';
+  $('#aiOff').hidden = !aiOn();
+}
+$('#aiOff').onclick = () => { try { localStorage.removeItem('mq.key'); } catch {} renderMode(); };
+function readInput() {
+  const codes = $('#codes').value.trim().toUpperCase().split(/[\s,;]+/).filter(Boolean);
+  return { car: carText(), engine: $('#engine').value.trim(), miles: $('#miles').value.trim(), vin: $('#vin').value.trim().toUpperCase(),
+    area: $('#area').value, problem: $('#prob').value.trim(), codes };
+}
+function sampleDx(inp) {
+  const area = inp.area && inp.area !== 'other' ? inp.area : areaFromCodes(inp.codes);
+  const causes = SAMPLES[area].map(c => ({ ...c, parts: c.parts.map(p => ({ ...p })) }));
+  const words = RECALL_WORDS[area] || [];
+  const rec = recalls.find(r => words.some(w => r.component.toUpperCase().includes(w)));
+  if (rec) causes.unshift({ title: `Open recall ${rec.campaign}: ${title(rec.component.split(':')[0])}`, reason: rec.summary.slice(0, 260) + (rec.summary.length > 260 ? '…' : ''),
+    quickCheck: 'Check whether this VIN still has the recall open. Recall repairs are done free by the dealer.', parts: [], laborHours: 0, recall: rec.campaign });
+  return { sample: true, area, causes: causes.slice(0, 3), confidence: area === 'other' ? 'low' : 'medium',
+    followUp: area === 'other' ? 'Pick a problem area or add scanner codes to narrow this down.' : null, partsInPhoto: [], vinNote: null };
+}
+
 const SYSTEM = `You help mechanics at an auto repair shop find the most likely cause of a problem on the car in front of them. They read your answer on a phone while working, so keep every field short and plain.
 
-You get the car, the problem as first described, any scanner codes, and sometimes photos. A photo may carry a hand-drawn red circle marking the area the mechanic is asking about. Name the parts inside the circle and say what is visibly wrong with each, or say that nothing visible looks wrong. Don't guess at what a photo can't show.
+You get the car, the problem as first described, any scanner codes, open recalls for the model, and sometimes photos. A photo may carry a thick, see-through red highlight the mechanic drew over the area they are asking about. Name the parts under the highlight and say what is visibly wrong with each, or say that nothing visible looks wrong. Don't guess at what a photo can't show.
 
-Give 1 to 3 likely causes, most likely first. For each, give one concrete quick check the mechanic can do to confirm or rule it out, such as a measurement, a sound, or what to look for.
+Give 1 to 3 likely causes, most likely first. For each, give one concrete quick check the mechanic can do to confirm or rule it out, such as a measurement, a sound, or what to look for. If an open recall listed for the model fits the problem, say so in that cause.
 
 Never claim to have read a repair manual. Never write any URLs or links: for videos, give only a short search phrase in videoQuery.
 
@@ -374,9 +482,9 @@ Use "high" confidence only when the evidence clearly points to one cause. When y
 
 For each cause, also give a rough repair estimate as a starting point for the shop owner, who checks every number: the parts a shop would usually replace for that fix (an empty list if none), each with quantity and a typical US retail price range per unit in dollars, and typical book labor hours for that job on this car. These are starting points, not exact figures.
 
-If a VIN is given and its 10th character (model year) or first three characters (maker) clearly disagree with the car typed, say so in vinNote; otherwise vinNote is null.`;
+If a VIN is given and its 10th character (model year) or first three characters (maker) clearly disagree with the car given, say so in vinNote; otherwise vinNote is null.`;
 const str = { type: 'string' }, strOrNull = { anyOf: [{ type: 'string' }, { type: 'null' }] };
-const obj = (props) => ({ type: 'object', additionalProperties: false, required: Object.keys(props), properties: props });
+const obj = props => ({ type: 'object', additionalProperties: false, required: Object.keys(props), properties: props });
 const SCHEMA = obj({
   partsInPhoto: { type: 'array', items: obj({ name: str, observation: str }) },
   causes: { type: 'array', minItems: 1, items: obj({
@@ -387,17 +495,14 @@ const SCHEMA = obj({
   confidence: { type: 'string', enum: ['high', 'medium', 'low'] },
   followUp: strOrNull, vinNote: strOrNull
 });
-function readInput() {
-  return {
-    car: $('#car').value.trim(), miles: $('#miles').value.trim(), vin: $('#vin').value.trim().toUpperCase(),
-    problem: $('#prob').value.trim(), codes: $('#codes').value.trim().toUpperCase().split(/[\s,;]+/).filter(Boolean)
-  };
-}
 function userText(inp, n) {
-  return [`Car: ${inp.car}`, `VIN: ${inp.vin || 'not given'}`, `Mileage: ${inp.miles || 'unknown'}`,
-    `Problem as first described: ${inp.problem}`, `Scanner codes: ${inp.codes.length ? inp.codes.join(', ') : 'none'}`,
-    n ? `${n} photo(s) above. A red hand-drawn circle, if present, marks the area in question.` : 'No photos: diagnose from the description and codes.'].join('\n');
+  const areaName = (AREAS.find(a => a[0] === inp.area) || [])[1];
+  return [`Car: ${inp.car}${inp.engine ? ', ' + inp.engine : ''}`, `VIN: ${inp.vin || 'not given'}`, `Mileage: ${inp.miles || 'unknown'}`,
+    `Area: ${areaName || 'not picked'}`, `Problem as first described: ${inp.problem}`, `Scanner codes: ${inp.codes.length ? inp.codes.join(', ') : 'none'}`,
+    `Open recalls for this model (NHTSA): ${recalls.length ? recalls.slice(0, 12).map(r => `${r.campaign} ${r.component}`).join('; ') : 'none found'}`,
+    n ? `${n} photo(s) above. A thick see-through red highlight, if present, marks the area in question.` : 'No photos: diagnose from the description and codes.'].join('\n');
 }
+const toB64 = p => { const c = document.createElement('canvas'); c.width = p.w; c.height = p.h; paint(c.getContext('2d'), p); return c.toDataURL('image/jpeg', 0.85).split(',')[1]; };
 class Fail extends Error {}
 async function askClaude(key, inp, images, signal) {
   const body = {
@@ -423,13 +528,13 @@ async function askClaude(key, inp, images, signal) {
   let data = null; try { data = await res.json(); } catch {}
   if (!res.ok) {
     const apiMsg = data?.error?.message ? ` (${data.error.message})` : '';
-    if (res.status === 401 || res.status === 403) throw new Fail("Claude didn't accept the key. Check it in Settings.");
+    if (res.status === 401 || res.status === 403) throw new Fail("Claude didn't accept this phone's key. Tap Turn AI off to use samples, or open the setup link again.");
     if (res.status === 429) throw new Fail('Too many requests right now. Wait a minute and try again.');
     if (res.status === 529 || res.status >= 500) throw new Fail('Claude is busy. Try again in a minute.');
     throw new Fail('Claude refused the request' + apiMsg + '.');
   }
   const u = data.usage || {};
-  S.cost = ((u.input_tokens || 0) * PRICE.input + (u.output_tokens || 0) * PRICE.output + (u.cache_read_input_tokens || 0) * PRICE.cacheRead + (u.cache_creation_input_tokens || 0) * PRICE.cacheWrite) / 1e6;
+  const cost = ((u.input_tokens || 0) * PRICE.input + (u.output_tokens || 0) * PRICE.output + (u.cache_read_input_tokens || 0) * PRICE.cacheRead + (u.cache_creation_input_tokens || 0) * PRICE.cacheWrite) / 1e6;
   if (data.stop_reason === 'refusal') throw new Fail("Claude wouldn't answer this one. Reword the problem and try again.");
   if (data.stop_reason === 'max_tokens') throw new Fail('The answer ran too long. Tap Diagnose to try again.');
   const blocks = Array.isArray(data.content) ? data.content : [];
@@ -438,7 +543,7 @@ async function askClaude(key, inp, images, signal) {
   let parsed; try { parsed = JSON.parse(text); } catch { throw new Fail('The answer came back garbled. Tap Diagnose to try again.'); }
   const d = clean(parsed);
   if (!d) throw new Fail('The answer came back garbled. Tap Diagnose to try again.');
-  return d;
+  return { ...d, cost, area: inp.area };
 }
 function clean(r) {
   if (!r || typeof r !== 'object' || !Array.isArray(r.causes) || !r.causes.length) return null;
@@ -456,58 +561,63 @@ function clean(r) {
   };
 }
 
-/* ---------- diagnose ---------- */
-function setStep(n) { for (const li of $('#steps').children) { const k = +li.dataset.s; li.className = k < n ? 'done' : k === n ? 'on' : ''; } }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 $('#stop').onclick = () => S.ctl?.abort();
 $('#go').onclick = async () => {
   const inp = readInput(); show($('#goErr'));
-  const key = local.get('key', '');
-  if (!key) { show($('#goErr'), "Add the shop's Claude key in Settings first."); $('#needKey').hidden = false; return; }
-  if (!inp.car || !inp.problem) { show($('#goErr'), 'Add the car and the problem first.'); (inp.car ? $('#prob') : $('#car')).focus(); return; }
-  const go = $('#go'); go.disabled = true; go.textContent = 'Diagnosing…';
-  $('#steps').hidden = $('#stopRow').hidden = $('#keepOpen').hidden = false; setStep(1);
-  const t0 = Date.now(), tick = setInterval(() => { $('#secs').textContent = Math.round((Date.now() - t0) / 1000) + ' s'; }, 1000);
-  const ctl = S.ctl = new AbortController();
+  if (!inp.car || !inp.problem) { show($('#goErr'), 'Pick the car and describe the problem first.'); (inp.car ? $('#prob') : yearSel).focus(); return; }
+  const ai = aiOn(), go = $('#go');
+  const names = ai ? ['Checking open recalls with NHTSA', 'Preparing photos', 'Claude is looking'] : ['Checking open recalls with NHTSA', 'Matching sample causes'];
+  $('#steps').innerHTML = names.map((t, i) => `<li data-s="${i + 1}">${t}${ai && i === 2 ? ' <span class="num" id="secs"></span>' : ''}</li>`).join('');
+  const step = n => { for (const li of $('#steps').children) { const k = +li.dataset.s; li.className = k < n ? 'done' : k === n ? 'on' : ''; } };
+  go.disabled = true; go.textContent = 'Diagnosing…'; $('#steps').hidden = false; $('#keepOpen').hidden = $('#stop').hidden = !ai;
+  let tick = 0;
   try {
-    const images = S.photos.map(toB64);
-    setStep(2);
-    const d = await askClaude(key, inp, images, ctl.signal);
-    setStep(3);
-    S.result = d; S.input = { ...inp, photos: images.length }; S.jobId = null;
-    pickCause(0); renderResult();
+    step(1); await loadRecalls();
+    let d;
+    if (ai) {
+      step(2); const images = S.photos.map(toB64);
+      step(3); const t0 = Date.now(); tick = setInterval(() => { const el = $('#secs'); if (el) el.textContent = Math.round((Date.now() - t0) / 1000) + ' s'; }, 1000);
+      S.ctl = new AbortController();
+      d = await askClaude(local.get('key', ''), inp, images, S.ctl.signal);
+    } else { await sleep(300); step(2); await sleep(400); d = sampleDx(inp); }
+    S.result = d; S.input = { ...inp, photos: S.photos.length }; S.jobId = null;
+    pickCause(Math.max(0, d.causes.findIndex(c => c.parts.length || c.laborHours))); renderResult(); go.textContent = 'Diagnose again';
     $('#result').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   } catch (e) {
-    if (e?.name !== 'AbortError') show($('#goErr'), e instanceof Fail ? e.message : "Something went wrong. Tap Diagnose again.");
+    show($('#goErr'), e?.name === 'AbortError' ? 'Stopped. Tap Diagnose to try again.' : e instanceof Fail ? e.message : 'Something went wrong. Tap Diagnose to try again.');
+    go.textContent = S.result ? 'Diagnose again' : 'Diagnose';
   } finally {
-    clearInterval(tick); $('#secs').textContent = '';
-    $('#steps').hidden = $('#stopRow').hidden = $('#keepOpen').hidden = true;
-    go.disabled = false; go.textContent = S.result ? 'Diagnose again' : 'Diagnose';
+    clearInterval(tick); S.ctl = null; go.disabled = false; $('#steps').hidden = $('#keepOpen').hidden = $('#stop').hidden = true;
   }
 };
-
 function renderResult() {
   const d = S.result, label = { high: 'High', medium: 'Medium', low: 'Low' }[d.confidence];
-  let h = `<p style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:16px"><span class="conf c-${d.confidence}"><b></b>Confidence: ${label}</span><span class="muted small">Cost of this check: <span class="num">${esc(money(S.cost))}</span></span></p>`;
-  if (d.followUp) h += `<div class="box panel"><h3>Before trusting this</h3><p style="margin:4px 0 0">${esc(d.followUp)}</p></div>`;
-  if (d.vinNote) h += `<div class="box panel"><h3>Check the VIN</h3><p style="margin:4px 0 0">${esc(d.vinNote)}</p></div>`;
-  if (d.partsInPhoto.length) h += `<div class="box"><h3 style="margin-bottom:8px">In the photo</h3><ul class="seen">${d.partsInPhoto.map(p => `<li><b>${esc(p.name)}</b>${p.observation ? ' — ' + esc(p.observation) : ''}</li>`).join('')}</ul></div>`;
-  h += '<h3 style="margin:24px 0 8px">Likely causes, most likely first</h3>';
+  const areaName = ((AREAS.find(a => a[0] === d.area) || [, 'this'])[1]).toLowerCase();
+  const q = c => c.videoQuery || `${S.input.car} ${c.title.replace(/^Open recall [^:]+: /, '')}`;
+  $('#sampleTag').hidden = !d.sample;
+  let h = `<p style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="conf c-${d.confidence}"><b></b>Confidence: ${label}</span>${d.cost != null ? `<span class="small muted" style="font-weight:600">Cost of this check <span class="num">${money(d.cost)}</span></span>` : ''}</p>`;
+  if (d.sample) h += `<p class="muted small" style="font-weight:600">Prototype: sample causes for ${esc(areaName)} problems, not read from your photo. Recalls come from NHTSA.</p>`;
+  if (d.followUp) h += `<div class="panel">${esc(d.followUp)}</div>`;
+  if (d.vinNote) h += `<div class="panel">VIN: ${esc(d.vinNote)}</div>`;
+  if (d.partsInPhoto?.length) h += `<h3 style="margin-top:12px">In the photo</h3><ul style="margin:4px 0 0;padding-left:18px;font-size:13px;font-weight:600">${d.partsInPhoto.map(p => `<li><b>${esc(p.name)}</b>: ${esc(p.observation)}</li>`).join('')}</ul>`;
   h += d.causes.map((c, i) => `<div class="cause${i === S.chosen ? ' sel' : ''}">
     <h3><span>${i + 1}</span>${esc(c.title)}</h3>
-    ${c.reason ? `<p class="muted small">${esc(c.reason)}</p>` : ''}
-    ${c.quickCheck ? `<div class="chk"><b>Check:</b> ${esc(c.quickCheck)}</div>` : ''}
+    ${c.reason ? `<p>${esc(c.reason)}</p>` : ''}
+    ${c.quickCheck ? `<div class="chk">Check: ${esc(c.quickCheck)}</div>` : ''}
     <div class="foot">
-      ${c.videoQuery ? `<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(c.videoQuery)}" target="_blank" rel="noopener">Videos: ${esc(c.videoQuery)}</a>` : '<span></span>'}
-      <button class="btn ${i === S.chosen ? '' : 'ghost'}" type="button" data-cause="${i}" aria-pressed="${i === S.chosen}">${i === S.chosen ? 'Pricing this one' : 'Price this one'}</button>
+      ${c.recall ? `<a href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener">Look up VIN at NHTSA</a>` : `<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(q(c))}" target="_blank" rel="noopener">Videos</a>`}
+      <button class="btn" type="button" data-cause="${i}" aria-pressed="${i === S.chosen}">${i === S.chosen ? 'Pricing this one' : 'Price this one'}</button>
     </div></div>`).join('');
   $('#dx').innerHTML = h; $('#result').hidden = false;
 }
+for (const ev of ['input', 'change']) $('[data-view=new]').addEventListener(ev, e => { if (e.target.closest('.card') && !e.target.closest('#estimate')) show($('#goErr')); });
 $('#dx').onclick = e => { const b = e.target.closest('[data-cause]'); if (b) { pickCause(+b.dataset.cause); renderResult(); } };
 
 /* ---------- estimate ---------- */
 function pickCause(i) {
-  S.chosen = i; const c = S.result.causes[i];
-  S.lines = c.parts.map(p => ({ name: p.name, qty: p.qty, price: r2(p.high ? (p.low + p.high) / 2 : p.low), src: p.high > p.low ? `AI estimate (${money(p.low)}–${money(p.high)})` : 'AI estimate' }));
+  S.chosen = i; const c = S.result.causes[i], kind = S.result.sample ? 'Sample price' : 'AI estimate';
+  S.lines = c.parts.map(p => ({ name: p.name, qty: p.qty, price: r2((p.low + p.high) / 2), src: `${kind} (${money(p.low)}–${money(p.high)})` }));
   S.hours = c.laborHours;
   $('#estFor').textContent = `For cause ${i + 1}: ${c.title}`;
   $('#hours').value = S.hours || '';
@@ -520,7 +630,7 @@ function renderLines() {
     <div><label for="lp${i}">Each $</label><input id="lp${i}" data-k="price" class="num" inputmode="decimal" value="${esc(l.price.toFixed(2))}"></div>
     <button class="iconbtn" type="button" data-rm="${i}" aria-label="Remove ${esc(l.name)}"><svg class="i"><use href="#i-x"/></svg></button>
     <div class="amt"><span data-src>${esc(l.src)}</span><b class="num" data-amt>${money(l.qty * l.price)}</b></div></div>`).join('')
-    : '<p class="muted small">No parts listed for this fix. Add any you need.</p>';
+    : '<p class="muted small" style="font-weight:600">No parts for this one. Add any you need.</p>';
   renderTotals();
 }
 $('#lines').addEventListener('input', e => {
@@ -535,13 +645,11 @@ $('#lines').addEventListener('click', e => { const b = e.target.closest('[data-r
 $('#addLine').onclick = () => { S.lines.push({ name: '', qty: 1, price: 0, src: 'Entered' }); renderLines(); $('#ln' + (S.lines.length - 1)).focus(); };
 $('#hours').addEventListener('input', () => { S.hours = num($('#hours').value); renderTotals(); });
 
+let shopRates = [];
 const RATE_IDS = { laborRate: 'rRate', markupPct: 'rMark', suppliesPct: 'rSup', partsTaxPct: 'rTaxP', laborTaxPct: 'rTaxL' };
 function rates() { const o = { location: $('#rLoc').value.trim() }; for (const [k, id] of Object.entries(RATE_IDS)) o[k] = num($('#' + id).value); return o; }
 function fillRates(o) { for (const [k, id] of Object.entries(RATE_IDS)) $('#' + id).value = o && o[k] != null && o[k] !== '' ? o[k] : ''; }
-function rateNote() {
-  const r = rates(), known = shopRates.find(x => x.location === r.location);
-  $('#rateNote').textContent = !r.laborRate ? 'Enter the labor rate to price labor.' : known ? `Shop rates for ${known.location}.` : 'Remembered on this phone.';
-}
+function rateNote() { const r = rates(), known = shopRates.find(x => x.location === r.location); $('#rateNote').textContent = !r.laborRate ? 'Enter the labor rate to price labor.' : known ? `Shop rates for ${known.location}.` : 'Remembered on this phone.'; }
 function onRates() { local.set('rates', rates()); rateNote(); renderTotals(); }
 for (const id of Object.values(RATE_IDS)) $('#' + id).addEventListener('input', onRates);
 $('#rLoc').addEventListener('input', () => { const known = shopRates.find(x => x.location === $('#rLoc').value.trim()); if (known) fillRates(known); onRates(); });
@@ -555,31 +663,28 @@ function calc() {
 function renderTotals() {
   const t = calc();
   const rows = [['Parts', t.parts], [`Parts markup ${t.r.markupPct}%`, t.markup], [`Labor ${S.hours} hr × ${money(t.r.laborRate)}`, t.labor], [`Shop supplies ${t.r.suppliesPct}%`, t.supplies], ['Tax', t.tax]];
-  $('#tot').innerHTML = rows.map(([a, b]) => `<div><span>${esc(a)}</span><span class="num">${esc(money(b))}</span></div>`).join('') +
-    `<div class="big"><span>Recommended</span><span class="num">${esc(money(t.total))}</span></div>`;
+  $('#tot').innerHTML = rows.map(([a, b]) => `<div><span>${esc(a)}</span><span class="num">${esc(money(b))}</span></div>`).join('') + `<div class="big"><span>Recommended</span><span class="num">${esc(money(t.total))}</span></div>`;
   if (S.result) $('#sms').href = smsHref(jobText(currentJob()));
 }
 
 /* ---------- text / copy / recent ---------- */
 function currentJob() {
   const t = calc(), d = S.result, c = d.causes[S.chosen];
-  return {
-    id: S.jobId || 'j' + Date.now(), createdAt: Date.now(), mechanic: local.get('who', ''), location: t.r.location,
-    car: S.input.car, miles: S.input.miles, vin: S.input.vin, problem: S.input.problem, codes: S.input.codes,
+  return { id: S.jobId || 'j' + Date.now(), createdAt: Date.now(), mechanic: $('#who').value.trim(), location: t.r.location,
+    car: S.input.car, engine: S.input.engine, miles: S.input.miles, vin: S.input.vin, problem: S.input.problem, codes: S.input.codes,
     confidence: d.confidence, causes: d.causes.map(x => x.title), chosen: S.chosen, chosenTitle: c.title,
-    lines: S.lines.map(l => ({ name: l.name, qty: l.qty, price: l.price, src: l.src })), hours: S.hours, rates: t.r, totals: t, cost: r2(S.cost)
-  };
+    lines: S.lines.map(l => ({ name: l.name, qty: l.qty, price: l.price, src: l.src })), hours: S.hours, rates: t.r, totals: t };
 }
 function jobText(j) {
   const L = ['ESTIMATE FOR OWNER REVIEW (recommendation only)'];
-  L.push(`${j.car}${j.miles ? ' · ' + j.miles + ' mi' : ''}${j.vin ? ' · VIN ' + j.vin : ''}`);
+  L.push(`${j.car}${j.engine ? ' ' + j.engine : ''}${j.miles ? ' · ' + j.miles + ' mi' : ''}${j.vin ? ' · VIN ' + j.vin : ''}`);
   L.push(`Problem: ${j.problem}`);
   if (j.codes?.length) L.push(`Codes: ${j.codes.join(' ')}`);
   L.push(`Likely cause: ${j.chosenTitle} (confidence ${j.confidence})`);
   const others = (j.causes || []).filter((_, i) => i !== j.chosen);
   if (others.length) L.push(`Also possible: ${others.join('; ')}`);
   L.push('');
-  for (const l of j.lines || []) L.push(`${l.name} ${l.qty} × ${money(l.price)} = ${money(l.qty * l.price)}${l.src === 'Entered' ? '' : ' (AI est.)'}`);
+  for (const l of j.lines || []) L.push(`${l.name} ${l.qty} × ${money(l.price)} = ${money(l.qty * l.price)}${l.src === 'Entered' ? '' : l.src.startsWith('AI') ? ' (AI estimate)' : ' (sample price)'}`);
   const t = j.totals, r = j.rates;
   L.push(`Parts markup ${r.markupPct}%: ${money(t.markup)}`);
   L.push(`Labor ${j.hours} hr × ${money(r.laborRate)}: ${money(t.labor)}`);
@@ -590,33 +695,37 @@ function jobText(j) {
   L.push(`${j.mechanic || 'Mechanic'}${j.location ? ' · ' + j.location : ''}`);
   return L.join('\n');
 }
-const smsHref = txt => `sms:${local.get('owner', '').replace(/[^0-9+]/g, '')}?&body=${encodeURIComponent(txt)}`;
-function saveJob() {
-  const j = currentJob(); S.jobId = j.id;
-  const list = local.get('jobs', []).filter(x => x.id !== j.id);
-  list.unshift(j); local.set('jobs', list.slice(0, 30));
-}
+const smsHref = txt => `sms:${$('#owner').value.replace(/[^0-9+]/g, '')}?&body=${encodeURIComponent(txt)}`;
+for (const id of ['who', 'owner']) $('#' + id).addEventListener('input', () => { local.set(id, $('#' + id).value); if (S.result) renderTotals(); });
+function saveJob() { const j = currentJob(); S.jobId = j.id; const list = local.get('jobs', []).filter(x => x.id !== j.id); list.unshift(j); local.set('jobs', list.slice(0, 30)); }
 $('#sms').addEventListener('click', () => { saveJob(); $('#sms').href = smsHref(jobText(currentJob())); show($('#sendOk'), 'Opening Messages. Saved under Recent.'); });
 $('#copy').onclick = async () => {
   saveJob(); const txt = jobText(currentJob());
   try { await navigator.clipboard.writeText(txt); show($('#sendOk'), 'Copied. Saved under Recent.'); $('#copyBox').hidden = true; }
   catch { $('#copyTxt').value = txt; $('#copyBox').hidden = false; $('#copyTxt').focus(); $('#copyTxt').select(); }
 };
-$('#newJob').onclick = () => {
-  for (const id of ['car', 'miles', 'vin', 'prob', 'codes']) $('#' + id).value = '';
+function resetJob() {
+  for (const id of ['miles', 'engine', 'vin', 'prob', 'codes', 'modelTxt']) $('#' + id).value = '';
+  yearSel.value = ''; makeSel.value = ''; $('#area').value = ''; show($('#vinNote')); loadModels();
   for (const p of S.photos) URL.revokeObjectURL(p.url);
   Object.assign(S, { photos: [], sel: -1, result: null, lines: [], hours: 0, input: null, jobId: null });
-  renderPhotos(); $('#result').hidden = $('#estimate').hidden = $('#copyBox').hidden = true;
-  $('#go').textContent = 'Diagnose'; scrollTo(0, 0); $('#car').focus();
+  renderPhotos(); $('#result').hidden = $('#estimate').hidden = $('#copyBox').hidden = true; $('#go').textContent = 'Diagnose';
+}
+$('#newJob').onclick = () => { resetJob(); scrollTo(0, 0); };
+$('#example').onclick = async () => {
+  resetJob();
+  yearSel.value = '2010'; makeSel.value = 'Toyota'; $('#area').value = 'brakes'; $('#miles').value = '142300'; $('#engine').value = '1.5L 4-cyl';
+  $('#prob').value = 'Grinding from the front when braking, worse when cold';
+  await loadModels('Yaris');
 };
 function renderRecent() {
   const list = local.get('jobs', []);
   $('#recentNote').textContent = list.length ? 'Jobs you texted or copied from this phone.' : 'Nothing yet. Jobs show up here after you text or copy an estimate.';
   const when = ms => { const d = new Date(Number(ms)); return isNaN(d) ? '' : d.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
-  $('#recent').innerHTML = list.map(j => `<div class="job" data-id="${esc(j.id)}">
+  $('#recent').innerHTML = list.map(j => `<div class="card job" data-id="${esc(j.id)}">
     <div class="row"><span class="t">${esc(j.car)}</span><span class="m">${esc(money(j.totals?.total))}</span></div>
     <p class="p">${esc(j.chosenTitle)} · ${esc(when(j.createdAt))}</p>
-    <div class="btns"><a class="btn" href="${esc(smsHref(jobText(j)))}">Text again</a><button class="btn ghost" type="button" data-del>Delete</button></div></div>`).join('');
+    <div class="btns"><a class="btn" href="${esc(smsHref(jobText(j)))}">Text again</a><button class="btn" type="button" data-del>Delete</button></div></div>`).join('');
 }
 $('#recent').addEventListener('click', e => {
   const b = e.target.closest('[data-del]'); if (!b) return;
@@ -624,8 +733,18 @@ $('#recent').addEventListener('click', e => {
   const id = b.closest('.job').dataset.id; local.set('jobs', local.get('jobs', []).filter(x => x.id !== id)); renderRecent();
 });
 
-/* ---------- start ---------- */
-$('#key').value = local.get('key', ''); $('#owner').value = local.get('owner', ''); $('#who').value = local.get('who', '');
+/* ---------- views + start ---------- */
+function route() {
+  const setup = /^#k=(.+)$/.exec(location.hash);
+  if (setup) { local.set('key', decodeURIComponent(setup[1]).trim()); history.replaceState(null, '', location.pathname + location.search + '#new'); }
+  renderMode();
+  const v = location.hash === '#recent' ? 'recent' : 'new';
+  for (const el of document.querySelectorAll('[data-view]')) el.hidden = el.dataset.view !== v;
+  for (const a of document.querySelectorAll('.tabs a')) a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false');
+  if (v === 'recent') renderRecent();
+}
+addEventListener('hashchange', route);
+$('#who').value = local.get('who', ''); $('#owner').value = local.get('owner', '');
 const saved = local.get('rates', null); fillRates(saved); $('#rLoc').value = saved?.location || '';
 renderPhotos(); route(); rateNote();
 fetch('rates.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(v => {
