@@ -23,6 +23,7 @@ Applies to every screen we build. It's based on the owner's anti-vibe-coded refe
 ### Touch
 - **[rule]** Tap targets at least 48 × 48 px, with at least 8 px between them (gloves).
 - **[rule]** Nothing depends on hover. It's a touch app.
+- **[rule]** Owner's choice (Dec 2026): tap first, talk second, type last. Area, symptoms, when and where are one-tap tiles and chips; the customer's words go in by voice (Talk button, or the keyboard mic where the browser has no speech recognition, such as iPhone home-screen apps). Anything optional (VIN, engine, shop rates once saved) is folded away.
 - **[rule]** Swipes are only shortcuts. Anything done by swiping (e.g. ticking off a check) also has a visible button.
 
 ### Typography

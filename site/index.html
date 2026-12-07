@@ -6,6 +6,13 @@
 <meta name="theme-color" content="#0b0b0b">
 <meta name="color-scheme" content="light">
 <title>Mechaniq</title>
+<meta name="description" content="Shop tool: car, problem and photo in. Likely causes and an estimate for the owner out.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mechaniq">
+<meta property="og:description" content="Car, problem and photo in. Likely causes and an estimate for the owner out.">
+<meta property="og:url" content="https://joudrie.github.io/mechaniq/">
+<meta property="og:image" content="https://joudrie.github.io/mechaniq/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -45,15 +52,15 @@ main{padding:16px 16px 64px}
 .col{max-width:640px;margin:0 auto}
 .card{background:var(--paper);border:2px solid var(--ink);border-radius:8px;padding:16px;margin-bottom:16px}
 .proto{display:flex;gap:8px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px;font-size:13px;font-weight:600}
-.tag{display:inline-block;background:var(--ink);color:var(--y);font-weight:700;font-size:12px;padding:2px 8px;border-radius:8px;text-transform:uppercase}
+.tag{display:inline-block;background:var(--ink);color:var(--y);font-weight:700;font-size:13px;padding:4px 8px;border-radius:8px;text-transform:uppercase;line-height:1}
 /* fields */
 label{display:block;font-weight:700;font-size:13px;margin-bottom:4px}
 .hint{font-weight:500;color:var(--muted)}
 .f{margin-bottom:16px}
 .f:last-child{margin-bottom:0}
-input,textarea,select{width:100%;font:600 16px "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:8px;padding:10px 12px;min-height:48px}
+input,textarea,select{width:100%;font:600 16px "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:8px;padding:8px 16px;min-height:48px}
 textarea{min-height:88px;resize:vertical;line-height:1.4}
-select{appearance:none;-webkit-appearance:none;padding-right:40px;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%230b0b0b' stroke-width='2.5'/%3E%3C/svg%3E") no-repeat right 14px center}
+select{appearance:none;-webkit-appearance:none;padding-right:48px;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%230b0b0b' stroke-width='2.5'/%3E%3C/svg%3E") no-repeat right 16px center}
 select:disabled,input:disabled{opacity:.45}
 ::placeholder{color:#8a8a8a;font-weight:500}
 input.mono{text-transform:uppercase}
@@ -68,43 +75,43 @@ input.mono{text-transform:uppercase}
 .btn:disabled{opacity:.45;cursor:default;transform:none}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 .btns .btn{flex:1 1 140px}
-.linkbtn{background:none;border:0;padding:0;font:700 13px "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);text-decoration:underline;cursor:pointer;min-height:32px}
+.linkbtn{background:none;border:0;padding:0;font:700 13px "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);text-decoration:underline;cursor:pointer;min-height:48px;display:inline-flex;align-items:center}
 .err{color:var(--bad);font-weight:700;font-size:13px;margin-top:8px}
 .ok{color:var(--good);font-weight:700;font-size:13px;margin-top:8px}
 /* recalls */
-.recalls{margin-top:12px;border-top:1px solid var(--rule);padding-top:12px;font-size:13px}
-.recalls summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}
+.recalls{margin-top:16px;border-top:1px solid var(--rule);padding-top:16px;font-size:13px}
+.recalls summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center}
 .recalls ul{list-style:none;margin:8px 0 0;padding:0}
 .recalls li{padding:8px 0;border-top:1px solid var(--rule)}
 /* photos */
 .ed{border-radius:8px;overflow:hidden;background:#1b1d20;margin-bottom:8px;border:2px solid var(--ink)}
 .ed canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
-.nophoto{border:2px dashed var(--ink);border-radius:8px;padding:20px 16px;color:var(--muted);font-weight:600;margin-bottom:8px;font-size:13px}
+.nophoto{border:2px dashed var(--ink);border-radius:8px;padding:24px 16px;color:var(--muted);font-weight:600;margin-bottom:8px;font-size:13px}
 .thumbs{display:flex;gap:8px;margin:8px 0}
 .thumb{width:56px;height:56px;padding:0;border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:var(--paper);cursor:pointer}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .thumb[aria-pressed=true]{outline:3px solid var(--bad);outline-offset:1px}
 /* action bar + progress */
-.act{position:sticky;bottom:0;background:var(--y);padding:12px 0 16px;z-index:3}
-.steps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:4px;font-size:13px;font-weight:600}
+.act{position:sticky;bottom:0;background:var(--y);padding:16px 0;z-index:3}
+.steps{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:4px;font-size:13px;font-weight:600}
 .steps li{display:grid;grid-template-columns:18px 1fr;gap:8px;align-items:center;color:var(--muted)}
 .steps li::before{content:"";width:10px;height:10px;border:2px solid var(--ink);justify-self:center}
 .steps li.on{color:var(--ink);font-weight:700}
 .steps li.on::before,.steps li.done::before{background:var(--ink)}
 /* result */
-.conf{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13px;border:2px solid var(--ink);border-radius:8px;padding:2px 10px;background:var(--paper)}
+.conf{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13px;border:2px solid var(--ink);border-radius:8px;padding:4px 8px;background:var(--paper)}
 .conf b{width:10px;height:10px;display:block}
 .c-high b{background:var(--good)}.c-medium b{background:var(--warn)}.c-low b{background:var(--bad)}
-.cause{border:2px solid var(--rule);border-radius:8px;padding:12px;margin-top:8px}
+.cause{border:2px solid var(--rule);border-radius:8px;padding:16px;margin-top:8px}
 .cause.sel{border-color:var(--ink)}
 .cause h3{display:flex;gap:8px;margin-bottom:4px}
 .cause h3 span{font-family:"IBM Plex Mono",monospace}
 .cause p{font-size:13px;color:var(--muted);font-weight:600}
-.cause .chk{margin:8px 0;padding:8px 10px;background:var(--y);border-radius:8px;font-size:13px;font-weight:600}
+.cause .chk{margin:8px 0;padding:8px;background:var(--y);border-radius:8px;font-size:13px;font-weight:600}
 .cause .foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:8px;font-size:13px}
 .cause .foot .btn{min-height:40px;font-size:14px}
 .cause .btn[aria-pressed=true]{background:var(--ink);color:var(--y)}
-.panel{background:var(--y);border-radius:8px;padding:10px 12px;font-size:13px;font-weight:600;margin-top:12px}
+.panel{background:var(--y);border-radius:8px;padding:8px 16px;font-size:13px;font-weight:600;margin-top:16px}
 /* estimate */
 .rates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .rates .loc{grid-column:1/-1}
@@ -114,7 +121,7 @@ input.mono{text-transform:uppercase}
 .line .amt b{color:var(--ink)}
 .iconbtn{width:48px;height:48px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .tot{margin-top:16px;border-top:3px solid var(--ink)}
-.tot div{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:1px solid var(--rule);font-weight:600}
+.tot div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--rule);font-weight:600}
 .tot div span:last-child{white-space:nowrap}
 .tot .big{font-size:19px;font-weight:700;border-bottom:0}
 .rule{font-size:13px;color:var(--muted);font-weight:600;margin-top:8px}
@@ -123,6 +130,23 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
 .job .t{font-weight:700}
 .job .m{font:600 17px "IBM Plex Mono",monospace;white-space:nowrap}
 .job .p{color:var(--muted);font-size:13px;font-weight:600}
+/* taps: area tiles, symptom chips, talk */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tiles.picked{grid-template-columns:minmax(0,1fr)}
+.tiles.picked .tile:not([aria-pressed=true]){display:none}
+.tile{min-height:56px;justify-content:flex-start;text-align:left;padding:8px 16px;font-size:15px;line-height:1.2}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:48px;padding:0 16px;font-size:14px}
+:is(.tile,.chip)[aria-pressed=true]{background:var(--ink);color:var(--y)}
+.glabel{font-weight:700;font-size:13px;margin:16px 0 8px}
+.btn.talk{width:100%;margin-bottom:8px}
+.btn.talk[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#fff}
+.more{margin-top:16px;border-top:1px solid var(--rule)}
+.more>summary{list-style:none;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;cursor:pointer}
+.more>summary::-webkit-details-marker{display:none}
+.more[open]>summary .chev{transform:rotate(180deg)}
+.short{max-width:200px}
+@media(min-width:600px){.tiles:not(.picked){grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.rates{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.btn:active{transform:none}}
 </style>
@@ -136,6 +160,10 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
   <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
   <symbol id="i-msg" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></symbol>
+  <symbol id="i-square" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
 </svg>
 
 <header class="top"><div class="in">
@@ -155,18 +183,27 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
     </div>
     <div class="f"><label for="model">Model</label><select id="model" disabled><option value="">Pick year and make first</option></select>
       <input id="modelTxt" placeholder="Type the model" autocomplete="off" hidden style="margin-top:8px"><p class="note" id="modelNote" hidden></p></div>
-    <div class="g2">
-      <div class="f"><label for="miles">Mileage</label><input id="miles" class="num" inputmode="numeric" autocomplete="off" placeholder="142300"></div>
-      <div class="f"><label for="engine">Engine <span class="hint">(optional)</span></label><input id="engine" autocomplete="off" placeholder="1.5L 4-cyl"></div>
-    </div>
-    <div class="f"><label for="vin">VIN <span class="hint">(optional, fills in the car)</span></label><input id="vin" class="mono" maxlength="17" autocomplete="off" autocapitalize="characters" spellcheck="false"><p class="note" id="vinNote" hidden></p></div>
+    <div class="f short"><label for="miles">Mileage <span class="hint">(optional)</span></label><input id="miles" class="num" inputmode="numeric" autocomplete="off" placeholder="142300"></div>
+    <details class="more" id="moreCar"><summary>VIN and engine (optional)<svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+      <div class="f"><label for="vin">VIN <span class="hint">(fills in the car)</span></label><input id="vin" class="mono" maxlength="17" autocomplete="off" autocapitalize="characters" spellcheck="false"><p class="note" id="vinNote" hidden></p></div>
+      <div class="f"><label for="engine">Engine</label><input id="engine" autocomplete="off" placeholder="1.5L 4-cyl"></div>
+    </details>
     <div class="recalls" id="recalls" hidden></div>
   </section>
 
   <section class="card" aria-labelledby="h-prob">
-    <h2 id="h-prob">Problem</h2>
-    <div class="f"><label for="area">Area</label><select id="area"><option value="">Pick the area</option></select></div>
-    <div class="f"><label for="prob">What's wrong, as it was first described</label><textarea id="prob" placeholder="Grinding from the front when braking, worse when cold"></textarea></div>
+    <h2 id="h-prob">What's wrong</h2>
+    <div class="tiles" id="tiles" role="group" aria-label="Area"></div>
+    <button class="linkbtn" id="areaChange" type="button" hidden>Change area</button>
+    <div id="chipsWrap" hidden>
+      <div id="symWrap"><p class="glabel" id="gl-sym">Symptoms <span class="hint">(tap all that fit)</span></p><div class="chips" id="symChips" role="group" aria-labelledby="gl-sym"></div></div>
+      <p class="glabel" id="gl-when">When</p><div class="chips" id="whenChips" role="group" aria-labelledby="gl-when"></div>
+      <p class="glabel" id="gl-where">Where</p><div class="chips" id="whereChips" role="group" aria-labelledby="gl-where"></div>
+    </div>
+    <div class="f" style="margin-top:24px"><label for="prob">In the customer's words <span class="hint">(optional)</span></label>
+      <button class="btn talk" id="talk" type="button" aria-pressed="false"><svg class="i"><use href="#i-mic"/></svg><span id="talkTxt">Talk</span></button>
+      <textarea id="prob" placeholder="Tap Talk and say it, or type"></textarea>
+      <p class="note" id="talkNote" hidden></p></div>
     <div class="f"><label for="codes">Scanner codes <span class="hint">(if read)</span></label><input id="codes" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="P0301 P0420"></div>
   </section>
 
@@ -206,6 +243,7 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
   <section class="card" id="estimate" hidden aria-labelledby="h-est">
     <h2 id="h-est">Estimate for the owner</h2>
     <p class="muted small" id="estFor" style="font-weight:600"></p>
+    <details class="more" id="shopSet" style="margin:0 0 16px"><summary><span id="shopSum"></span><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
     <div class="rates">
       <div class="loc"><label for="rLoc">Location</label><input id="rLoc" list="locs" autocomplete="off" placeholder="Shop location"><datalist id="locs"></datalist></div>
       <div><label for="rRate">Labor $/hr</label><input id="rRate" class="num" inputmode="decimal"></div>
@@ -215,17 +253,18 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
       <div><label for="rTaxL">Tax on labor %</label><input id="rTaxL" class="num" inputmode="decimal"></div>
     </div>
     <p class="muted small" id="rateNote" style="margin:8px 0 16px;font-weight:600"></p>
+    <div class="g2">
+      <div class="f"><label for="who">Your name</label><input id="who" autocomplete="name"></div>
+      <div class="f"><label for="owner">Owner's cell</label><input id="owner" type="tel" inputmode="tel" autocomplete="off" placeholder="603 555 0142"></div>
+    </div>
+    </details>
     <h3 style="margin-bottom:4px">Parts</h3>
     <div id="lines"></div>
     <button class="btn" id="addLine" type="button" style="margin-top:8px"><svg class="i"><use href="#i-plus"/></svg>Add part</button>
     <div class="f" style="margin-top:16px;max-width:180px"><label for="hours">Labor hours</label><input id="hours" class="num" inputmode="decimal"></div>
     <div class="tot" id="tot"></div>
     <p class="rule">Recommendation only. The owner sets the price; nobody quotes the customer from this.</p>
-    <div class="g2" style="margin-top:16px">
-      <div class="f"><label for="who">Your name</label><input id="who" autocomplete="name"></div>
-      <div class="f"><label for="owner">Owner's cell</label><input id="owner" type="tel" inputmode="tel" autocomplete="off" placeholder="603 555 0142"></div>
-    </div>
-    <a class="btn pri" id="sms" href="#"><svg class="i"><use href="#i-msg"/></svg>Text it to the owner</a>
+    <a class="btn pri" id="sms" style="margin-top:16px" href="#"><svg class="i"><use href="#i-msg"/></svg>Text it to the owner</a>
     <div class="btns" style="margin-top:8px">
       <button class="btn" id="copy" type="button"><svg class="i"><use href="#i-copy"/></svg>Copy</button>
       <button class="btn" id="newJob" type="button">New job</button>
@@ -260,45 +299,80 @@ const title = s => String(s || '').toLowerCase().replace(/\b[a-z]/g, c => c.toUp
 
 /* ---------- reference data ---------- */
 const MAKES = ['Acura','Alfa Romeo','Audi','BMW','Buick','Cadillac','Chevrolet','Chrysler','Dodge','Fiat','Ford','Genesis','GMC','Honda','Hyundai','Infiniti','Jaguar','Jeep','Kia','Land Rover','Lexus','Lincoln','Mazda','Mercedes-Benz','Mercury','Mini','Mitsubishi','Nissan','Pontiac','Porsche','Ram','Saab','Saturn','Scion','Subaru','Suzuki','Tesla','Toyota','Volkswagen','Volvo'];
-const AREAS = [['brakes','Brakes'],['engine','Engine / check engine light'],['starting','Battery, starting, charging'],['cooling','Cooling / overheating'],['transmission','Transmission'],['steering','Steering & suspension'],['noise','Noise or vibration'],['leak','Fluid leak'],['hvac','Heat & A/C'],['exhaust','Exhaust'],['electrical','Electrical / lights'],['other','Something else']];
+const TOP_MAKES = ['Ford','Chevrolet','Toyota','Honda','Nissan','Jeep','Ram','GMC','Hyundai','Kia','Subaru','Dodge'];
+const AREAS = [['brakes','Brakes'],['engine','Check engine / runs rough'],['starting',"Won't start / battery"],['cooling','Overheating'],['transmission','Transmission'],['steering','Steering & suspension'],['noise','Noise or vibration'],['leak','Fluid leak'],['hvac','Heat & A/C'],['exhaust','Exhaust'],['electrical','Electrical / lights'],['other','Something else']];
+// One tap each. Symptoms depend on the area; When and Where are the same for every area.
+const SYM = {
+  brakes: ['Grinding', 'Squeal', 'Pulsing pedal', 'Soft or low pedal', 'Pulls when braking', 'Brake light on'],
+  engine: ['Check engine light', 'Rough idle', 'Misfire / shaking', 'Stalls', 'Loss of power', 'Hesitates'],
+  starting: ["Clicks, won't crank", 'Slow crank', "Cranks, won't start", 'Battery light on', 'Dead overnight', 'Dim lights'],
+  cooling: ['Running hot', 'Coolant smell', 'Losing coolant', 'Steam', 'No heat', 'Fan not running'],
+  transmission: ['Slipping', 'Hard shifts', 'Late shifts', 'Clunk into gear', "Won't go in gear", 'Fluid leak'],
+  steering: ['Clunk over bumps', 'Pulls to one side', 'Loose steering', 'Bouncy ride', 'Hard to steer', 'Noise when turning'],
+  noise: ['Hum or growl', 'Clicking when turning', 'Rattle', 'Squeak', 'Vibration at speed', 'Thump'],
+  leak: ['Oil', 'Coolant', 'Transmission fluid', 'Brake fluid', 'Power steering fluid', 'Fuel smell'],
+  hvac: ['A/C blows warm', 'No air flow', 'No heat', 'Clicking in dash', 'Bad smell', 'Fan one speed'],
+  exhaust: ['Loud exhaust', 'Ticking', 'Rattle underneath', 'Exhaust smell', 'Check engine light', 'Smoke'],
+  electrical: ['Light out', 'Battery drains', 'Window or lock dead', 'Gauges dead', 'Flickering', 'Fuse keeps blowing'],
+  other: []
+};
+const WHEN = ['Cold start', 'Warmed up', 'At idle', 'Accelerating', 'When braking', 'When turning', 'Over bumps', 'Highway speed', 'All the time'];
+const WHERE = ['Front left', 'Front right', 'Rear left', 'Rear right', 'Engine bay', 'Underneath', 'Inside'];
 // Sample causes per area for the prototype. Prices are rough US retail ranges per part.
+// The last argument lists the symptoms that move a cause to the top.
 const P = (name, qty, low, high) => ({ name, qty, low, high });
-const C = (title, reason, quickCheck, parts, laborHours) => ({ title, reason, quickCheck, parts, laborHours });
+const C = (title, reason, quickCheck, parts, laborHours, tags = []) => ({ title, reason, quickCheck, parts, laborHours, tags });
 const SAMPLES = {
-  brakes: [C('Worn brake pads', 'Grinding or squeal when braking usually means the lining is gone.', 'Measure pad lining. Under 3 mm means replace.', [P('Brake pad set', 1, 35, 60), P('Brake rotor', 2, 40, 70)], 1.6),
-    C('Scored or warped rotors', 'Pulsing pedal or grooves on the rotor face.', 'Run a fingernail across the rotor; feel for pulsing in the pedal.', [P('Brake rotor', 2, 40, 70), P('Brake pad set', 1, 35, 60)], 1.4),
-    C('Sticking caliper or slide pin', 'One side wears faster or the car pulls when braking.', 'Spin the wheel by hand; heavy drag on one side points to the caliper.', [P('Brake caliper', 1, 60, 120)], 1.0)],
-  engine: [C('Misfire: spark plug or ignition coil', 'Rough idle, shaking, or a P030x code.', 'Swap the coil to another cylinder and see if the misfire code follows it.', [P('Spark plug', 4, 8, 15), P('Ignition coil', 1, 40, 90)], 1.0),
-    C('Vacuum leak', 'High or rough idle and lean codes like P0171.', 'Listen for hissing at idle; smoke test the intake.', [P('Vacuum hose', 1, 10, 30)], 0.8),
-    C('Dirty mass air flow sensor', 'Hesitation and lean running.', 'Check MAF grams/sec at idle against spec.', [P('MAF sensor cleaner', 1, 8, 12)], 0.3)],
-  starting: [C('Weak battery', 'Slow crank or clicking, worse in the cold.', 'Resting voltage under 12.4 V or a failed load test.', [P('Battery', 1, 150, 220)], 0.4),
-    C('Failing alternator', 'Battery light on or dim lights while running.', 'Under 13.5 V at the battery with the engine running.', [P('Alternator', 1, 180, 350)], 1.5),
-    C('Corroded terminals or bad ground cable', 'Intermittent no-start or flickering.', 'Measure voltage drop across the cables while cranking.', [P('Battery terminal', 2, 8, 15)], 0.3)],
-  cooling: [C('Leaking water pump', 'Coolant smell or drip near the front of the engine.', 'Look for coolant at the pump weep hole; pressure test the system.', [P('Water pump', 1, 60, 150), P('Coolant (gallon)', 1, 20, 30)], 2.5),
-    C('Stuck thermostat', 'Runs hot or never warms up.', 'Feel the upper radiator hose; it should get hot when the gauge reads normal.', [P('Thermostat', 1, 20, 50)], 1.0),
-    C('Radiator or hose leak', 'Low coolant with a visible leak.', 'Pressure test and look for drips or crust at the seams.', [P('Radiator', 1, 120, 250)], 1.5)],
-  transmission: [C('Low or burnt fluid', 'Slipping or late shifts.', 'Check level and smell; dark and burnt means service.', [P('Transmission fluid (qt)', 5, 8, 14)], 1.0),
-    C('Shift solenoid', 'Harsh or stuck shifts with P07xx codes.', 'Read codes and check solenoid resistance.', [P('Shift solenoid', 1, 60, 150)], 1.5),
-    C('Worn engine or transmission mount', 'Clunk when shifting into gear.', 'Watch the engine move while a helper shifts between drive and reverse.', [P('Transmission mount', 1, 50, 120)], 1.0)],
-  steering: [C('Worn sway bar links', 'Clunk over bumps.', 'Grab the link and check for play.', [P('Sway bar link', 2, 20, 45)], 0.8),
-    C('Worn ball joint', 'Clunk and wandering steering.', 'Rock the wheel at 12 and 6 o\'clock and look for play.', [P('Ball joint', 1, 40, 90)], 1.5),
-    C('Worn struts or shocks', 'Bouncing and nose dive when braking.', 'Bounce test each corner; look for oil on the strut.', [P('Strut assembly', 2, 90, 180)], 2.0)],
-  noise: [C('Wheel bearing', 'Hum or growl that changes with speed and when turning.', 'Spin the wheel by hand and feel for roughness; check play.', [P('Hub and bearing', 1, 60, 150)], 1.2),
-    C('Tire out of balance', 'Vibration at highway speed.', 'Check for missing weights and uneven wear.', [P('Wheel balance', 4, 15, 25)], 0.5),
-    C('Worn CV axle', 'Clicking when turning.', 'Check the CV boot for tears and grease.', [P('CV axle', 1, 70, 150)], 1.2)],
-  leak: [C('Valve cover gasket', 'Oil on top or sides of the engine.', 'Clean the area, run it, and look for fresh oil at the gasket.', [P('Valve cover gasket', 1, 20, 60)], 1.2),
-    C('Oil pan gasket or drain plug', 'Drips under the engine.', 'Check the drain plug washer and pan edges.', [P('Oil pan gasket', 1, 20, 45)], 1.5),
-    C('Rear main seal', 'Oil between engine and transmission.', 'Look for oil at the bellhousing with a mirror.', [P('Rear main seal', 1, 20, 45)], 6.0)],
-  hvac: [C('Low refrigerant', 'A/C blows warm.', 'Check high and low side pressures.', [P('Refrigerant recharge', 1, 50, 100)], 1.0),
-    C('A/C compressor clutch', 'Clutch not engaging.', 'Check for power at the clutch connector.', [P('A/C compressor', 1, 150, 400)], 2.5),
-    C('Blend door actuator', 'Clicking behind the dash or wrong temperature.', 'Listen behind the dash while changing temperature.', [P('Blend door actuator', 1, 30, 80)], 1.0)],
-  exhaust: [C('Exhaust leak', 'Ticking or loud exhaust.', 'Listen at the manifold and flex pipe with the engine cold.', [P('Flex pipe or gasket', 1, 40, 150)], 1.5),
-    C('Failing catalytic converter', 'P0420 or rattling underneath.', 'Compare upstream and downstream O2 readings.', [P('Catalytic converter', 1, 300, 1200)], 1.5),
-    C('Broken exhaust hanger', 'Rattle or clunk underneath.', 'Look for a hanging pipe and torn rubber.', [P('Exhaust hanger', 1, 10, 25)], 0.3)],
-  electrical: [C('Blown fuse or bad relay', 'One circuit dead.', 'Check the fuse and swap the relay with a matching one.', [P('Fuse or relay', 1, 5, 25)], 0.4),
-    C('Bad ground', 'Several things act up at once.', 'Measure voltage drop on the ground straps.', [P('Ground strap', 1, 10, 25)], 0.6),
-    C('Failed bulb or socket', 'Light out.', 'Swap the bulb; check the socket for corrosion.', [P('Bulb', 1, 5, 20)], 0.3)],
-  other: [C('Needs a closer look', 'Pick a problem area or add scanner codes to narrow it down.', 'Read codes and road test with the customer\'s description in mind.', [], 1.0)]
+  brakes: [C('Worn brake pads', 'Grinding or squeal when braking usually means the lining is gone.', 'Measure pad lining. Under 3 mm means replace.', [P('Brake pad set', 1, 35, 60), P('Brake rotor', 2, 40, 70)], 1.6, ['Grinding', 'Squeal', 'Brake light on']),
+    C('Scored or warped rotors', 'Pulsing pedal or grooves on the rotor face.', 'Run a fingernail across the rotor; feel for pulsing in the pedal.', [P('Brake rotor', 2, 40, 70), P('Brake pad set', 1, 35, 60)], 1.4, ['Pulsing pedal', 'Grinding']),
+    C('Sticking caliper or slide pin', 'One side wears faster or the car pulls when braking.', 'Spin the wheel by hand; heavy drag on one side points to the caliper.', [P('Brake caliper', 1, 60, 120)], 1.0, ['Pulls when braking']),
+    C('Brake fluid leak or air in the lines', 'Soft pedal that sinks toward the floor.', 'Check the fluid level and look for wet lines, hoses and calipers.', [P('Brake fluid', 1, 10, 20)], 1.0, ['Soft or low pedal', 'Brake light on'])],
+  engine: [C('Misfire: spark plug or ignition coil', 'Rough idle, shaking, or a P030x code.', 'Swap the coil to another cylinder and see if the misfire code follows it.', [P('Spark plug', 4, 8, 15), P('Ignition coil', 1, 40, 90)], 1.0, ['Misfire / shaking', 'Rough idle', 'Check engine light']),
+    C('Vacuum leak', 'High or rough idle and lean codes like P0171.', 'Listen for hissing at idle; smoke test the intake.', [P('Vacuum hose', 1, 10, 30)], 0.8, ['Rough idle', 'Stalls', 'Check engine light']),
+    C('Dirty mass air flow sensor', 'Hesitation and lean running.', 'Check MAF grams/sec at idle against spec.', [P('MAF sensor cleaner', 1, 8, 12)], 0.3, ['Hesitates', 'Loss of power']),
+    C('Weak fuel pump or clogged filter', 'Loses power under load or stalls.', 'Check fuel pressure at idle and under load against spec.', [P('Fuel pump', 1, 200, 450)], 2.5, ['Loss of power', 'Stalls', 'Hesitates'])],
+  starting: [C('Weak battery', 'Slow crank or clicking, worse in the cold.', 'Resting voltage under 12.4 V or a failed load test.', [P('Battery', 1, 150, 220)], 0.4, ['Slow crank', "Clicks, won't crank", 'Dead overnight']),
+    C('Failing alternator', 'Battery light on or dim lights while running.', 'Under 13.5 V at the battery with the engine running.', [P('Alternator', 1, 180, 350)], 1.5, ['Battery light on', 'Dim lights']),
+    C('Corroded terminals or bad ground cable', 'Intermittent no-start or flickering.', 'Measure voltage drop across the cables while cranking.', [P('Battery terminal', 2, 8, 15)], 0.3, ["Clicks, won't crank"]),
+    C('No fuel or no spark', "Cranks normally but won't fire.", 'Check for spark at a plug and fuel pressure at the rail.', [P('Fuel pump', 1, 200, 450)], 2.5, ["Cranks, won't start"])],
+  cooling: [C('Leaking water pump', 'Coolant smell or drip near the front of the engine.', 'Look for coolant at the pump weep hole; pressure test the system.', [P('Water pump', 1, 60, 150), P('Coolant (gallon)', 1, 20, 30)], 2.5, ['Losing coolant', 'Coolant smell', 'Running hot']),
+    C('Stuck thermostat', 'Runs hot or never warms up.', 'Feel the upper radiator hose; it should get hot when the gauge reads normal.', [P('Thermostat', 1, 20, 50)], 1.0, ['Running hot', 'No heat']),
+    C('Radiator or hose leak', 'Low coolant with a visible leak.', 'Pressure test and look for drips or crust at the seams.', [P('Radiator', 1, 120, 250)], 1.5, ['Losing coolant', 'Steam']),
+    C('Cooling fan not switching on', 'Runs hot at idle or in traffic, fine on the highway.', 'Let it idle hot and check the fan, its fuse and relay.', [P('Radiator fan motor', 1, 80, 200)], 1.2, ['Fan not running', 'Running hot'])],
+  transmission: [C('Low or burnt fluid', 'Slipping or late shifts.', 'Check level and smell; dark and burnt means service.', [P('Transmission fluid (qt)', 5, 8, 14)], 1.0, ['Slipping', 'Late shifts']),
+    C('Shift solenoid', 'Harsh or stuck shifts with P07xx codes.', 'Read codes and check solenoid resistance.', [P('Shift solenoid', 1, 60, 150)], 1.5, ['Hard shifts', 'Late shifts', "Won't go in gear"]),
+    C('Worn engine or transmission mount', 'Clunk when shifting into gear.', 'Watch the engine move while a helper shifts between drive and reverse.', [P('Transmission mount', 1, 50, 120)], 1.0, ['Clunk into gear']),
+    C('Leaking pan gasket or cooler line', 'Red fluid under the middle of the car.', 'Clean the pan edge and cooler lines, then look for fresh fluid.', [P('Transmission pan gasket', 1, 20, 50)], 1.0, ['Fluid leak'])],
+  steering: [C('Worn sway bar links', 'Clunk over bumps.', 'Grab the link and check for play.', [P('Sway bar link', 2, 20, 45)], 0.8, ['Clunk over bumps']),
+    C('Worn ball joint', 'Clunk and wandering steering.', "Rock the wheel at 12 and 6 o'clock and look for play.", [P('Ball joint', 1, 40, 90)], 1.5, ['Clunk over bumps', 'Loose steering']),
+    C('Worn struts or shocks', 'Bouncing and nose dive when braking.', 'Bounce test each corner; look for oil on the strut.', [P('Strut assembly', 2, 90, 180)], 2.0, ['Bouncy ride']),
+    C('Worn tie rod end or alignment out', 'Pulls to one side or the wheel is off center.', "Rock the wheel at 3 and 9 o'clock and look for play; check tire wear.", [P('Tie rod end', 1, 30, 70)], 1.0, ['Pulls to one side', 'Loose steering']),
+    C('Power steering pump or low fluid', 'Heavy steering or whine when turning.', 'Check the fluid level and listen at the pump while turning lock to lock.', [P('Power steering pump', 1, 120, 250)], 2.0, ['Hard to steer', 'Noise when turning'])],
+  noise: [C('Wheel bearing', 'Hum or growl that changes with speed and when turning.', 'Spin the wheel by hand and feel for roughness; check play.', [P('Hub and bearing', 1, 60, 150)], 1.2, ['Hum or growl']),
+    C('Tire out of balance', 'Vibration at highway speed.', 'Check for missing weights and uneven wear.', [P('Wheel balance', 4, 15, 25)], 0.5, ['Vibration at speed']),
+    C('Worn CV axle', 'Clicking when turning.', 'Check the CV boot for tears and grease.', [P('CV axle', 1, 70, 150)], 1.2, ['Clicking when turning']),
+    C('Loose heat shield', 'Tinny rattle underneath, often at certain revs.', 'Tap the heat shields with a mallet and listen for the rattle.', [P('Heat shield clamp', 2, 5, 15)], 0.4, ['Rattle'])],
+  leak: [C('Valve cover gasket', 'Oil on top or sides of the engine.', 'Clean the area, run it, and look for fresh oil at the gasket.', [P('Valve cover gasket', 1, 20, 60)], 1.2, ['Oil']),
+    C('Oil pan gasket or drain plug', 'Drips under the engine.', 'Check the drain plug washer and pan edges.', [P('Oil pan gasket', 1, 20, 45)], 1.5, ['Oil']),
+    C('Coolant hose or water pump', 'Green, orange or pink drips at the front.', 'Pressure test the cooling system and look for the drip.', [P('Radiator hose', 1, 20, 50)], 0.8, ['Coolant']),
+    C('Transmission cooler line or pan', 'Red fluid under the middle of the car.', 'Clean the lines and pan, drive, and look for fresh fluid.', [P('Cooler line', 1, 40, 120)], 1.0, ['Transmission fluid']),
+    C('Brake line or caliper leak', 'Wet inside of a wheel or low brake fluid.', 'Look at each caliper and the lines; check the fluid level.', [P('Brake line', 1, 20, 60)], 1.2, ['Brake fluid']),
+    C('Power steering hose', 'Fluid at the front, whine when turning.', 'Check the pressure and return hose ends for wet fittings.', [P('Power steering hose', 1, 40, 120)], 1.2, ['Power steering fluid']),
+    C('Fuel line or injector leak', "Fuel smell is a fire risk: don't run it longer than needed.", 'Look and smell along the fuel rail and lines with the engine off.', [P('Fuel line', 1, 30, 90)], 1.5, ['Fuel smell'])],
+  hvac: [C('Low refrigerant', 'A/C blows warm.', 'Check high and low side pressures.', [P('Refrigerant recharge', 1, 50, 100)], 1.0, ['A/C blows warm']),
+    C('A/C compressor clutch', 'Clutch not engaging.', 'Check for power at the clutch connector.', [P('A/C compressor', 1, 150, 400)], 2.5, ['A/C blows warm']),
+    C('Blend door actuator', 'Clicking behind the dash or wrong temperature.', 'Listen behind the dash while changing temperature.', [P('Blend door actuator', 1, 30, 80)], 1.0, ['Clicking in dash', 'No heat']),
+    C('Blower motor resistor', 'Fan works only on high, or not at all.', 'Check for voltage at the blower on each speed.', [P('Blower motor resistor', 1, 20, 60)], 0.6, ['Fan one speed', 'No air flow']),
+    C('Clogged cabin air filter', 'Weak air flow or a musty smell.', 'Pull the cabin filter and look at it.', [P('Cabin air filter', 1, 15, 30)], 0.2, ['Bad smell', 'No air flow'])],
+  exhaust: [C('Exhaust leak', 'Ticking or loud exhaust.', 'Listen at the manifold and flex pipe with the engine cold.', [P('Flex pipe or gasket', 1, 40, 150)], 1.5, ['Loud exhaust', 'Ticking', 'Exhaust smell']),
+    C('Failing catalytic converter', 'P0420 or rattling underneath.', 'Compare upstream and downstream O2 readings.', [P('Catalytic converter', 1, 300, 1200)], 1.5, ['Check engine light', 'Rattle underneath']),
+    C('Broken exhaust hanger', 'Rattle or clunk underneath.', 'Look for a hanging pipe and torn rubber.', [P('Exhaust hanger', 1, 10, 25)], 0.3, ['Rattle underneath']),
+    C('Burning oil or coolant', 'Blue smoke is oil; white, sweet-smelling smoke is coolant.', 'Check oil and coolant levels and watch the smoke color at start.', [], 1.0, ['Smoke'])],
+  electrical: [C('Blown fuse or bad relay', 'One circuit dead.', 'Check the fuse and swap the relay with a matching one.', [P('Fuse or relay', 1, 5, 25)], 0.4, ['Window or lock dead', 'Fuse keeps blowing', 'Gauges dead']),
+    C('Bad ground', 'Several things act up at once.', 'Measure voltage drop on the ground straps.', [P('Ground strap', 1, 10, 25)], 0.6, ['Flickering', 'Gauges dead']),
+    C('Failed bulb or socket', 'Light out.', 'Swap the bulb; check the socket for corrosion.', [P('Bulb', 1, 5, 20)], 0.3, ['Light out']),
+    C('Parasitic drain', 'Battery dies overnight with everything off.', 'Measure draw at the battery after the car sleeps; pull fuses to find it.', [], 1.5, ['Battery drains'])],
+  other: [C('Needs a closer look', 'Pick a problem area or add scanner codes to narrow it down.', "Read codes and road test with the customer's description in mind.", [], 1.0)]
 };
 const RECALL_WORDS = { brakes: ['BRAKE'], engine: ['ENGINE', 'FUEL', 'POWER TRAIN'], starting: ['ELECTRICAL'], cooling: ['COOLING'], transmission: ['POWER TRAIN'], steering: ['STEERING', 'SUSPENSION'], noise: ['WHEEL', 'SUSPENSION', 'TIRE'], leak: ['FUEL SYSTEM', 'ENGINE'], hvac: ['AIR CONDITIONING'], exhaust: ['EXHAUST'], electrical: ['ELECTRICAL', 'LIGHTING'], other: [] };
 function areaFromCodes(codes) {
@@ -314,8 +388,73 @@ function areaFromCodes(codes) {
 const yearSel = $('#year'), makeSel = $('#make'), modelSel = $('#model');
 const thisYear = new Date().getFullYear();
 for (let y = thisYear + 1; y >= 1985; y--) yearSel.add(new Option(y, y));
-for (const m of MAKES) makeSel.add(new Option(m, m));
-for (const [k, v] of AREAS) $('#area').add(new Option(v, k));
+{ const top = document.createElement('optgroup'), all = document.createElement('optgroup'); top.label = 'Most common'; all.label = 'All makes';
+  for (const m of TOP_MAKES) top.append(new Option(m, m)); for (const m of MAKES) all.append(new Option(m, m)); makeSel.append(top, all); }
+
+/* ---------- what's wrong: one tap each ---------- */
+const pick = { area: '', open: true, sym: new Set(), when: new Set(), where: new Set() };
+const chip = (g, v, on) => `<button type="button" class="btn chip" data-g="${g}" data-v="${esc(v)}" aria-pressed="${on}">${on ? '<svg class="i"><use href="#i-check"/></svg>' : ''}${esc(v)}</button>`;
+function renderPick() {
+  const picked = !!pick.area && !pick.open;
+  $('#tiles').innerHTML = AREAS.map(([k, v]) => `<button type="button" class="btn tile" data-area="${k}" aria-pressed="${k === pick.area}">${k === pick.area ? '<svg class="i"><use href="#i-check"/></svg>' : ''}${esc(v)}</button>`).join('');
+  $('#tiles').classList.toggle('picked', picked);
+  $('#areaChange').hidden = !picked;
+  $('#chipsWrap').hidden = !pick.area;
+  const sym = SYM[pick.area] || [];
+  $('#symWrap').hidden = !sym.length;
+  $('#symChips').innerHTML = sym.map(v => chip('sym', v, pick.sym.has(v))).join('');
+  $('#whenChips').innerHTML = WHEN.map(v => chip('when', v, pick.when.has(v))).join('');
+  $('#whereChips').innerHTML = WHERE.map(v => chip('where', v, pick.where.has(v))).join('');
+}
+$('#tiles').onclick = e => {
+  const b = e.target.closest('[data-area]'); if (!b) return;
+  if (b.dataset.area !== pick.area) { pick.area = b.dataset.area; pick.sym.clear(); }
+  pick.open = false; show($('#goErr')); renderPick();
+  $('#areaChange').focus({ preventScroll: true });
+};
+$('#areaChange').onclick = () => { pick.open = true; renderPick(); $('#tiles [aria-pressed=true]')?.focus(); };
+$('#chipsWrap').onclick = e => {
+  const b = e.target.closest('[data-g]'); if (!b) return;
+  const set = pick[b.dataset.g], v = b.dataset.v;
+  set.has(v) ? set.delete(v) : set.add(v);
+  show($('#goErr')); renderPick();
+  $(`#chipsWrap [data-g="${b.dataset.g}"][data-v="${CSS.escape(v)}"]`)?.focus({ preventScroll: true });
+};
+
+/* ---------- talk: speech to text where the browser has it, the keyboard mic otherwise ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+// iPhone home-screen apps don't get in-page speech recognition; the keyboard mic works everywhere.
+const canListen = !!SR && navigator.standalone !== true;
+let rec = null;
+function setTalk(on) {
+  $('#talk').setAttribute('aria-pressed', String(on));
+  $('#talk use').setAttribute('href', on ? '#i-square' : '#i-mic');
+  $('#talkTxt').textContent = on ? 'Stop' : 'Talk';
+}
+function stopTalk() { if (rec) { try { rec.stop(); } catch {} } }
+const TALK_ERR = {
+  'not-allowed': 'The microphone is blocked for this site. Allow it in the browser, or tap the box and use the mic on your keyboard.',
+  'service-not-allowed': 'Voice isn\'t available here. Tap the box and use the mic on your keyboard.',
+  'no-speech': "Didn't hear anything. Tap Talk and try again.",
+  'audio-capture': 'No microphone found. Tap the box and use the mic on your keyboard.',
+  'network': 'Voice needs a connection. Tap the box and use the mic on your keyboard.'
+};
+$('#talk').onclick = () => {
+  if (rec) { stopTalk(); return; }
+  const box = $('#prob');
+  if (!canListen) { box.focus(); show($('#talkNote'), 'Tap the mic on your keyboard and talk.'); return; }
+  const base = box.value.trim();
+  rec = new SR(); rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true;
+  rec.onresult = e => {
+    let said = ''; for (let i = 0; i < e.results.length; i++) said += e.results[i][0].transcript;
+    said = said.trim(); if (said) said = said[0].toUpperCase() + said.slice(1);
+    box.value = [base, said].filter(Boolean).join(' ');
+  };
+  rec.onerror = e => { if (e.error !== 'aborted') show($('#talkNote'), TALK_ERR[e.error] || "Voice didn't work. Tap the box and use the mic on your keyboard."); };
+  rec.onend = () => { rec = null; setTalk(false); if ($('#talkNote').textContent.startsWith('Listening')) show($('#talkNote')); };
+  try { rec.start(); setTalk(true); show($('#talkNote'), 'Listening. Say what the customer told you, then tap Stop.'); }
+  catch { rec = null; box.focus(); show($('#talkNote'), 'Tap the mic on your keyboard and talk.'); }
+};
 let modelReq = 0, recalls = [], recallKey = '';
 function carText() {
   const model = modelSel.value === '__other' ? $('#modelTxt').value.trim() : modelSel.value;
@@ -457,11 +596,12 @@ $('#aiOff').onclick = () => { try { localStorage.removeItem('mq.key'); } catch {
 function readInput() {
   const codes = $('#codes').value.trim().toUpperCase().split(/[\s,;]+/).filter(Boolean);
   return { car: carText(), engine: $('#engine').value.trim(), miles: $('#miles').value.trim(), vin: $('#vin').value.trim().toUpperCase(),
-    area: $('#area').value, problem: $('#prob').value.trim(), codes };
+    area: pick.area, sym: [...pick.sym], when: [...pick.when], where: [...pick.where], problem: $('#prob').value.trim(), codes };
 }
 function sampleDx(inp) {
   const area = inp.area && inp.area !== 'other' ? inp.area : areaFromCodes(inp.codes);
-  const causes = SAMPLES[area].map(c => ({ ...c, parts: c.parts.map(p => ({ ...p })) }));
+  const tapped = new Set(inp.sym || []), score = c => (c.tags || []).filter(t => tapped.has(t)).length;
+  const causes = SAMPLES[area].map((c, i) => ({ ...c, parts: c.parts.map(p => ({ ...p })), i })).sort((x, y) => score(y) - score(x) || x.i - y.i);
   const words = RECALL_WORDS[area] || [];
   const rec = recalls.find(r => words.some(w => r.component.toUpperCase().includes(w)));
   if (rec) causes.unshift({ title: `Open recall ${rec.campaign}: ${title(rec.component.split(':')[0])}`, reason: rec.summary.slice(0, 260) + (rec.summary.length > 260 ? '…' : ''),
@@ -498,7 +638,8 @@ const SCHEMA = obj({
 function userText(inp, n) {
   const areaName = (AREAS.find(a => a[0] === inp.area) || [])[1];
   return [`Car: ${inp.car}${inp.engine ? ', ' + inp.engine : ''}`, `VIN: ${inp.vin || 'not given'}`, `Mileage: ${inp.miles || 'unknown'}`,
-    `Area: ${areaName || 'not picked'}`, `Problem as first described: ${inp.problem}`, `Scanner codes: ${inp.codes.length ? inp.codes.join(', ') : 'none'}`,
+    `Area: ${areaName || 'not picked'}`, `Symptoms tapped: ${inp.sym.join(', ') || 'none'}`, `When: ${inp.when.join(', ') || 'not given'}`, `Where on the car: ${inp.where.join(', ') || 'not given'}`,
+    `Customer's words (may be voice-to-text, so expect transcription slips): ${inp.problem || 'none'}`, `Scanner codes: ${inp.codes.length ? inp.codes.join(', ') : 'none'}`,
     `Open recalls for this model (NHTSA): ${recalls.length ? recalls.slice(0, 12).map(r => `${r.campaign} ${r.component}`).join('; ') : 'none found'}`,
     n ? `${n} photo(s) above. A thick see-through red highlight, if present, marks the area in question.` : 'No photos: diagnose from the description and codes.'].join('\n');
 }
@@ -565,7 +706,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 $('#stop').onclick = () => S.ctl?.abort();
 $('#go').onclick = async () => {
   const inp = readInput(); show($('#goErr'));
-  if (!inp.car || !inp.problem) { show($('#goErr'), 'Pick the car and describe the problem first.'); (inp.car ? $('#prob') : yearSel).focus(); return; }
+  stopTalk();
+  if (!inp.car || !(inp.area || inp.problem)) { show($('#goErr'), "Pick the car and what's wrong first."); (inp.car ? $('#tiles .tile') : yearSel).focus(); return; }
   const ai = aiOn(), go = $('#go');
   const names = ai ? ['Checking open recalls with NHTSA', 'Preparing photos', 'Claude is looking'] : ['Checking open recalls with NHTSA', 'Matching sample causes'];
   $('#steps').innerHTML = names.map((t, i) => `<li data-s="${i + 1}">${t}${ai && i === 2 ? ' <span class="num" id="secs"></span>' : ''}</li>`).join('');
@@ -650,7 +792,12 @@ const RATE_IDS = { laborRate: 'rRate', markupPct: 'rMark', suppliesPct: 'rSup', 
 function rates() { const o = { location: $('#rLoc').value.trim() }; for (const [k, id] of Object.entries(RATE_IDS)) o[k] = num($('#' + id).value); return o; }
 function fillRates(o) { for (const [k, id] of Object.entries(RATE_IDS)) $('#' + id).value = o && o[k] != null && o[k] !== '' ? o[k] : ''; }
 function rateNote() { const r = rates(), known = shopRates.find(x => x.location === r.location); $('#rateNote').textContent = !r.laborRate ? 'Enter the labor rate to price labor.' : known ? `Shop rates for ${known.location}.` : 'Remembered on this phone.'; }
-function onRates() { local.set('rates', rates()); rateNote(); renderTotals(); }
+function shopSummary() {
+  const r = rates(), cell = $('#owner').value.trim(), done = r.laborRate > 0 && !!cell;
+  $('#shopSum').textContent = done ? `${r.location ? r.location + ' · ' : ''}${money(r.laborRate)}/hr · texts ${cell}` : "Set shop rates and the owner's cell (once per phone)";
+  return done;
+}
+function onRates() { local.set('rates', rates()); rateNote(); shopSummary(); renderTotals(); }
 for (const id of Object.values(RATE_IDS)) $('#' + id).addEventListener('input', onRates);
 $('#rLoc').addEventListener('input', () => { const known = shopRates.find(x => x.location === $('#rLoc').value.trim()); if (known) fillRates(known); onRates(); });
 function calc() {
@@ -671,14 +818,16 @@ function renderTotals() {
 function currentJob() {
   const t = calc(), d = S.result, c = d.causes[S.chosen];
   return { id: S.jobId || 'j' + Date.now(), createdAt: Date.now(), mechanic: $('#who').value.trim(), location: t.r.location,
-    car: S.input.car, engine: S.input.engine, miles: S.input.miles, vin: S.input.vin, problem: S.input.problem, codes: S.input.codes,
+    car: S.input.car, engine: S.input.engine, miles: S.input.miles, vin: S.input.vin, area: S.input.area, sym: S.input.sym, when: S.input.when, where: S.input.where, problem: S.input.problem, codes: S.input.codes,
     confidence: d.confidence, causes: d.causes.map(x => x.title), chosen: S.chosen, chosenTitle: c.title,
     lines: S.lines.map(l => ({ name: l.name, qty: l.qty, price: l.price, src: l.src })), hours: S.hours, rates: t.r, totals: t };
 }
 function jobText(j) {
   const L = ['ESTIMATE FOR OWNER REVIEW (recommendation only)'];
   L.push(`${j.car}${j.engine ? ' ' + j.engine : ''}${j.miles ? ' · ' + j.miles + ' mi' : ''}${j.vin ? ' · VIN ' + j.vin : ''}`);
-  L.push(`Problem: ${j.problem}`);
+  const areaName = (AREAS.find(a => a[0] === j.area) || [])[1], taps = [...(j.sym || []), ...(j.when || []), ...(j.where || [])];
+  if (areaName || taps.length) L.push(`Problem: ${[areaName, taps.join(', ')].filter(Boolean).join(': ')}`);
+  if (j.problem) L.push(`Customer says: ${j.problem}`);
   if (j.codes?.length) L.push(`Codes: ${j.codes.join(' ')}`);
   L.push(`Likely cause: ${j.chosenTitle} (confidence ${j.confidence})`);
   const others = (j.causes || []).filter((_, i) => i !== j.chosen);
@@ -696,7 +845,7 @@ function jobText(j) {
   return L.join('\n');
 }
 const smsHref = txt => `sms:${$('#owner').value.replace(/[^0-9+]/g, '')}?&body=${encodeURIComponent(txt)}`;
-for (const id of ['who', 'owner']) $('#' + id).addEventListener('input', () => { local.set(id, $('#' + id).value); if (S.result) renderTotals(); });
+for (const id of ['who', 'owner']) $('#' + id).addEventListener('input', () => { local.set(id, $('#' + id).value); shopSummary(); if (S.result) renderTotals(); });
 function saveJob() { const j = currentJob(); S.jobId = j.id; const list = local.get('jobs', []).filter(x => x.id !== j.id); list.unshift(j); local.set('jobs', list.slice(0, 30)); }
 $('#sms').addEventListener('click', () => { saveJob(); $('#sms').href = smsHref(jobText(currentJob())); show($('#sendOk'), 'Opening Messages. Saved under Recent.'); });
 $('#copy').onclick = async () => {
@@ -706,7 +855,8 @@ $('#copy').onclick = async () => {
 };
 function resetJob() {
   for (const id of ['miles', 'engine', 'vin', 'prob', 'codes', 'modelTxt']) $('#' + id).value = '';
-  yearSel.value = ''; makeSel.value = ''; $('#area').value = ''; show($('#vinNote')); loadModels();
+  yearSel.value = ''; makeSel.value = ''; show($('#vinNote')); loadModels();
+  stopTalk(); show($('#talkNote')); Object.assign(pick, { area: '', open: true }); pick.sym.clear(); pick.when.clear(); pick.where.clear(); renderPick();
   for (const p of S.photos) URL.revokeObjectURL(p.url);
   Object.assign(S, { photos: [], sel: -1, result: null, lines: [], hours: 0, input: null, jobId: null });
   renderPhotos(); $('#result').hidden = $('#estimate').hidden = $('#copyBox').hidden = true; $('#go').textContent = 'Diagnose';
@@ -714,7 +864,8 @@ function resetJob() {
 $('#newJob').onclick = () => { resetJob(); scrollTo(0, 0); };
 $('#example').onclick = async () => {
   resetJob();
-  yearSel.value = '2010'; makeSel.value = 'Toyota'; $('#area').value = 'brakes'; $('#miles').value = '142300'; $('#engine').value = '1.5L 4-cyl';
+  yearSel.value = '2010'; makeSel.value = 'Toyota'; $('#miles').value = '142300'; $('#engine').value = '1.5L 4-cyl';
+  Object.assign(pick, { area: 'brakes', open: false }); pick.sym.add('Grinding'); pick.when.add('Cold start'); pick.when.add('When braking'); pick.where.add('Front left'); renderPick();
   $('#prob').value = 'Grinding from the front when braking, worse when cold';
   await loadModels('Yaris');
 };
@@ -746,12 +897,12 @@ function route() {
 addEventListener('hashchange', route);
 $('#who').value = local.get('who', ''); $('#owner').value = local.get('owner', '');
 const saved = local.get('rates', null); fillRates(saved); $('#rLoc').value = saved?.location || '';
-renderPhotos(); route(); rateNote();
+renderPhotos(); renderPick(); route(); rateNote(); $('#shopSet').open = !shopSummary();
 fetch('rates.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(v => {
   shopRates = Array.isArray(v?.locations) ? v.locations.filter(x => x && typeof x.location === 'string') : [];
   $('#locs').innerHTML = shopRates.map(x => `<option value="${esc(x.location)}"></option>`).join('');
   const known = shopRates.find(x => x.location === $('#rLoc').value.trim()); if (known) fillRates(known);
-  rateNote();
+  rateNote(); shopSummary();
 }).catch(() => {});
 }
 </script>
