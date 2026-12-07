@@ -87,7 +87,15 @@ test("averages and monthly projection", () => {
 
 test("a variant with no rows has null stats", () => {
   expect(scoreRows([]).byVariant["no-photos"]).toEqual({
-    graded: 0, top1Rate: null, top3Rate: null, highConfidenceWrong: 0, failed: 0,
+    total: 0, graded: 0, top1Rate: null, top3Rate: null, highConfidenceWrong: 0, failed: 0,
     avgCostUsd: null, avgSeconds: null, projectedMonthlyUsd: null,
   });
+});
+
+test("no PASS while with-photos rows are still unmarked", () => {
+  const rows = [row(1, "with-photos", "medium", "y", "y"), ...times(19, (i) => row(i + 2, "with-photos", "medium", "", ""))];
+  const s = scoreRows(rows);
+  expect(s.byVariant["with-photos"]).toMatchObject({ total: 20, graded: 1 });
+  expect(s.pass).toBe(false);
+  expect(s.verdict).toMatch(/^INCOMPLETE.*1 of 20/);
 });

@@ -61,15 +61,29 @@ function normaliseMark(value: string | undefined): Mark {
   return "";
 }
 
-/** Copies the y/n marks a person already entered onto freshly built rows, matched by case and variant. */
-export function mergeMarks(fresh: GradingRow[], existing: GradingRow[]): GradingRow[] {
+const sameAnswer = (a: GradingRow, b: GradingRow) =>
+  a.status === b.status && a.confidence === b.confidence && a.cause_1 === b.cause_1 && a.cause_2 === b.cause_2 && a.cause_3 === b.cause_3;
+
+/**
+ * Copies the y/n marks a person already entered onto freshly built rows, matched
+ * by case and variant. A mark is dropped (and counted in `reset`) when the AI's
+ * answer has changed since it was marked, so nobody's grade lands on a new answer.
+ */
+export function mergeMarks(fresh: GradingRow[], existing: GradingRow[]): { rows: GradingRow[]; reset: number } {
   const marks = new Map(existing.map((r) => [`${r.case_id}|${r.variant}`, r]));
-  return fresh.map((row) => {
+  let reset = 0;
+  const rows = fresh.map((row) => {
     const old = marks.get(`${row.case_id}|${row.variant}`);
-    return old
-      ? { ...row, top1_correct: normaliseMark(old.top1_correct), top3_correct: normaliseMark(old.top3_correct) }
-      : row;
+    if (!old) return row;
+    const top1 = normaliseMark(old.top1_correct);
+    const top3 = normaliseMark(old.top3_correct);
+    if (!sameAnswer(row, old)) {
+      if (top1 || top3) reset++;
+      return row;
+    }
+    return { ...row, top1_correct: top1, top3_correct: top3 };
   });
+  return { rows, reset };
 }
 
 export async function readSheet(file: string): Promise<GradingRow[]> {
@@ -79,7 +93,7 @@ export async function readSheet(file: string): Promise<GradingRow[]> {
   } catch {
     return [];
   }
-  return (parse(content, { columns: true, skip_empty_lines: true }) as GradingRow[]).map((r) => ({
+  return (parse(content, { columns: true, skip_empty_lines: true, bom: true }) as GradingRow[]).map((r) => ({
     ...r,
     top1_correct: normaliseMark(r.top1_correct),
     top3_correct: normaliseMark(r.top3_correct),

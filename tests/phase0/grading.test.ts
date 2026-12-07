@@ -45,7 +45,7 @@ test("failed result has empty causes and status failed", async () => {
 });
 
 test("regenerating keeps marks already entered", () => {
-  const merged = mergeMarks([blank("case-01", "with-photos"), blank("case-02", "with-photos")], [
+  const { rows: merged } = mergeMarks([blank("case-01", "with-photos"), blank("case-02", "with-photos")], [
     { ...blank("case-01", "with-photos"), top1_correct: "y", top3_correct: "y" },
   ]);
   expect(merged[0]).toMatchObject({ top1_correct: "y", top3_correct: "y" });
@@ -53,7 +53,7 @@ test("regenerating keeps marks already entered", () => {
 });
 
 test("marks are matched by case and variant, not position", () => {
-  const merged = mergeMarks([blank("case-01", "no-photos"), blank("case-01", "with-photos")], [
+  const { rows: merged } = mergeMarks([blank("case-01", "no-photos"), blank("case-01", "with-photos")], [
     { ...blank("case-01", "with-photos"), top1_correct: "n", top3_correct: "y" },
   ]);
   expect(merged[0].top1_correct).toBe("");
@@ -61,7 +61,7 @@ test("marks are matched by case and variant, not position", () => {
 });
 
 test("marks typed as Y, yes or N are normalised", () => {
-  const merged = mergeMarks([blank("case-01", "with-photos")], [{ ...blank("case-01", "with-photos"), top1_correct: " Yes" as never, top3_correct: "N" as never }]);
+  const { rows: merged } = mergeMarks([blank("case-01", "with-photos")], [{ ...blank("case-01", "with-photos"), top1_correct: " Yes" as never, top3_correct: "N" as never }]);
   expect(merged[0]).toMatchObject({ top1_correct: "y", top3_correct: "n" });
 });
 
@@ -78,4 +78,24 @@ test("reading a sheet that doesn't exist gives no rows", async () => {
 
 test("a results folder that doesn't exist gives no rows", async () => {
   expect(await buildRows(path.join(dir, "nope"))).toEqual([]);
+});
+
+test("marks are dropped when the AI's answer changed, and counted", () => {
+  const old = { ...blank("case-01", "with-photos"), cause_1: "Worn pads", top1_correct: "y" as const, top3_correct: "y" as const };
+  const fresh = { ...blank("case-01", "with-photos"), cause_1: "Bad alternator" };
+  const { rows, reset } = mergeMarks([fresh], [old]);
+  expect(rows[0]).toMatchObject({ top1_correct: "", top3_correct: "" });
+  expect(reset).toBe(1);
+});
+
+test("marks are kept when the answer is unchanged", () => {
+  const old = { ...blank("case-01", "with-photos"), top1_correct: "y" as const, top3_correct: "y" as const };
+  expect(mergeMarks([blank("case-01", "with-photos")], [old]).reset).toBe(0);
+});
+
+test("a sheet saved by Excel with a byte-order mark keeps its marks", async () => {
+  const file = path.join(dir, "grading.csv");
+  await writeSheet(file, [{ ...blank("case-01", "with-photos"), top1_correct: "y", top3_correct: "n" }]);
+  await fs.writeFile(file, "\uFEFF" + (await fs.readFile(file, "utf8")));
+  expect((await readSheet(file))[0]).toMatchObject({ case_id: "case-01", top1_correct: "y", top3_correct: "n" });
 });

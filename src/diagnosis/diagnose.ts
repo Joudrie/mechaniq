@@ -6,16 +6,21 @@ import { DiagnosisSchema, type Diagnosis, type DiagnosisInput } from "./schema.j
 
 export const MODEL = "claude-opus-5-5";
 
+/**
+ * `failed`: the AI answered but the answer is unusable (refusal, cut off, invalid) — counts as wrong.
+ * `error`: the call itself didn't happen (auth, network, rate limit) — says nothing about accuracy.
+ */
 export type DiagnosisResult =
   | { status: "ok"; diagnosis: Diagnosis; costUsd: number; seconds: number }
-  | { status: "failed"; reason: string; costUsd: number; seconds: number };
+  | { status: "failed"; reason: string; costUsd: number; seconds: number }
+  | { status: "error"; reason: string; costUsd: 0; seconds: number };
 
 const MAX_CAUSES = 3;
 const format = zodOutputFormat(DiagnosisSchema);
 
 /**
- * One diagnosis call. Never throws: refusals, truncated or invalid answers and
- * API errors come back as `failed`, with whatever the call cost.
+ * One diagnosis call. Never throws: refusals, truncated or invalid answers come
+ * back as `failed` with what the call cost; a call that never happened is `error`.
  */
 export async function diagnose(input: DiagnosisInput, client: Anthropic): Promise<DiagnosisResult> {
   const started = performance.now();
@@ -31,7 +36,7 @@ export async function diagnose(input: DiagnosisInput, client: Anthropic): Promis
       messages: [{ role: "user", content: buildUserContent(input) }],
     });
   } catch (error) {
-    return { status: "failed", reason: `API error: ${(error as Error).message}`, costUsd: 0, seconds: seconds() };
+    return { status: "error", reason: `API error: ${(error as Error).message}`, costUsd: 0, seconds: seconds() };
   }
 
   const cost = costUsd(response.usage);

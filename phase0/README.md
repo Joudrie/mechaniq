@@ -55,8 +55,10 @@ Rows with `status` = `failed` count as wrong; leave them blank.
 npm run report        # pass/fail, cost per diagnosis, monthly estimate
 ```
 
-**Pass** = the right cause is in the top 3 for at least 80% of cars with photos, and the AI was never "high" confidence while wrong.
+**Pass** = the right cause is in the top 3 for at least 80% of cars with photos, and the AI was never "high" confidence while wrong. Until every row with photos is marked, the report says **INCOMPLETE**, not pass or fail.
 
-Re-running `npm run diagnose` only does new cars. `npm run diagnose -- --force` redoes everything, and each car costs money again. Re-running `npm run sheet` keeps the marks you've entered.
+- **Re-running:** `npm run diagnose` only does new cars. `npm run diagnose -- --force` redoes everything, and each car costs money again.
+- **Connection or key problems:** if the call to the AI fails (bad key, no internet, service busy), the run stops and saves nothing for that car. Fix the problem and run it again; it picks up where it stopped.
+- **Your marks:** re-running `npm run sheet` keeps them, except on rows where the AI's answer has changed. Those are cleared and counted so you can mark them again. Saving the sheet from Excel is fine.
 
 The diagnosis needs an Anthropic API key in `ANTHROPIC_API_KEY`.

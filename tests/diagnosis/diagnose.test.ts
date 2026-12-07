@@ -79,8 +79,8 @@ describe("diagnose", () => {
     expect(await diagnose(base, client)).toMatchObject({ status: "failed", reason: expect.stringMatching(/max_tokens/) });
   });
 
-  test("API error → failed with the error message and zero cost", async () => {
+  test("API error → error (the call never happened), not a wrong answer", async () => {
     const { client } = fakeClient(new Error("boom"));
-    expect(await diagnose(base, client)).toMatchObject({ status: "failed", reason: expect.stringContaining("boom"), costUsd: 0 });
+    expect(await diagnose(base, client)).toMatchObject({ status: "error", reason: expect.stringContaining("boom"), costUsd: 0 });
   });
 });

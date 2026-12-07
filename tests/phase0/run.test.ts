@@ -72,3 +72,31 @@ test("a photo that can't be prepared skips only that variant", async () => {
   expect(await written()).toEqual(["case-01.no-photos.json"]);
   expect(d.log).toHaveBeenCalledWith(expect.stringMatching(/case-01 with-photos.*HEIC/));
 });
+
+test("an API error is not saved and stops the batch so a re-run picks up there", async () => {
+  await writeCase(cases(), "case-01", validJson);
+  await writeCase(cases(), "case-02", validJson);
+  const d = deps();
+  d.diagnose.mockResolvedValueOnce({ status: "error", reason: "API error: 401 invalid key", costUsd: 0, seconds: 0.1 });
+  const summary = await runAll(cases(), results, { force: false }, d);
+  expect(await written()).toEqual([]);
+  expect(d.diagnose).toHaveBeenCalledTimes(1);
+  expect(summary.stoppedBy).toMatch(/401/);
+});
+
+test("returns a summary of what ran, failed and was skipped", async () => {
+  await writeCase(cases(), "case-01", validJson, ["1.jpg"]);
+  await writeCase(cases(), "case-02", "{ broken");
+  const d = deps();
+  d.diagnose.mockResolvedValueOnce({ status: "ok", diagnosis: { partsInPhoto: [], causes: [], confidence: "low", followUp: null }, costUsd: 0.2, seconds: 3 });
+  const summary = await runAll(cases(), results, { force: false }, d);
+  expect(summary).toMatchObject({ ok: 1, failed: 1, alreadyDone: 0, stoppedBy: null });
+  expect(summary.skipped).toEqual([expect.stringMatching(/case-02/)]);
+});
+
+test("already-finished results are counted, not re-run", async () => {
+  await writeCase(cases(), "case-01", validJson);
+  await fs.mkdir(results, { recursive: true });
+  await fs.writeFile(path.join(results, "case-01.no-photos.json"), "{}");
+  expect(await runAll(cases(), results, { force: false }, deps())).toMatchObject({ alreadyDone: 1, ok: 0, failed: 0 });
+});

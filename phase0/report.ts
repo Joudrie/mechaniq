@@ -11,7 +11,7 @@ const { byVariant, verdict } = scoreRows(rows);
 const pct = (v: number | null) => (v === null ? "-" : `${Math.round(v * 100)}%`);
 const usd = (v: number | null) => (v === null ? "-" : `$${v.toFixed(2)}`);
 const lines: [string, (s: VariantScore) => string][] = [
-  ["Graded cases", (s) => String(s.graded)],
+  ["Graded rows", (s) => `${s.graded} of ${s.total}`],
   ["Top cause right", (s) => pct(s.top1Rate)],
   ["Right cause in top 3", (s) => pct(s.top3Rate)],
   ["High-confidence misses", (s) => String(s.highConfidenceWrong)],

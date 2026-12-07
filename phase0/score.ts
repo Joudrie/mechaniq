@@ -2,6 +2,7 @@ import type { Variant } from "./cases.js";
 import type { GradingRow } from "./grading.js";
 
 export type VariantScore = {
+  total: number;
   graded: number;
   top1Rate: number | null;
   top3Rate: number | null;
@@ -28,6 +29,7 @@ function scoreVariant(rows: GradingRow[]): VariantScore {
   const avgCostUsd = average(rows.map((r) => Number(r.cost_usd)).filter(Number.isFinite));
 
   return {
+    total: rows.length,
     graded: graded.length,
     top1Rate: rate(hits("top1_correct")),
     top3Rate: rate(hits("top3_correct")),
@@ -58,6 +60,13 @@ export function scoreRows(rows: GradingRow[]): Scores {
   if (judged.highConfidenceWrong > 0) {
     const n = judged.highConfidenceWrong;
     return { byVariant, pass: false, verdict: `FAIL: ${n} high-confidence miss${n === 1 ? "" : "es"}; ${summary}` };
+  }
+  if (judged.graded < judged.total) {
+    return {
+      byVariant,
+      pass: false,
+      verdict: `INCOMPLETE: ${judged.graded} of ${judged.total} rows with photos graded so far (${summary}). Mark the rest before deciding.`,
+    };
   }
   if (!top3Ok) return { byVariant, pass: false, verdict: `FAIL: ${summary}, below the 80% bar` };
   return { byVariant, pass: true, verdict: `PASS: ${summary}, no high-confidence misses` };
