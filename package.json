@@ -1,0 +1,29 @@
+{
+  "name": "mechaniq",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "diagnose": "tsx phase0/run.ts",
+    "sheet": "tsx phase0/sheet.ts",
+    "report": "tsx phase0/report.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "csv-parse": "^7.0.3",
+    "csv-stringify": "^6.9.0",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
