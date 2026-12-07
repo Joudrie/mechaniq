@@ -46,8 +46,10 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.5;stro
 .top .in{max-width:720px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:8px;justify-content:space-between}
 .brand{font-weight:700;font-size:18px;color:var(--y);text-decoration:none;text-transform:uppercase}
 .tabs{display:flex;gap:8px}
-.tabs a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:8px;color:var(--y);text-decoration:none;font-weight:700;border:2px solid var(--y)}
+.tabs a{min-height:48px;display:inline-flex;align-items:center;padding:0 16px;border-radius:8px;color:var(--y);text-decoration:none;font-weight:700;border:2px solid var(--y)}
 .tabs a[aria-current=page]{background:var(--y);color:var(--ink)}
+.tabs a.me{width:48px;padding:0;justify-content:center}
+.tabs a.me svg.i{width:22px;height:22px}
 main{padding:16px 16px 64px}
 .col{max-width:640px;margin:0 auto}
 .card{background:var(--paper);border:2px solid var(--ink);border-radius:8px;padding:16px;margin-bottom:16px}
@@ -109,7 +111,7 @@ input.mono{text-transform:uppercase}
 .cause p{font-size:13px;color:var(--muted);font-weight:600}
 .cause .chk{margin:8px 0;padding:8px;background:var(--y);border-radius:8px;font-size:13px;font-weight:600}
 .cause .foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:8px;font-size:13px}
-.cause .foot .btn{min-height:40px;font-size:14px}
+.cause .foot .btn{font-size:14px}
 .cause .btn[aria-pressed=true]{background:var(--ink);color:var(--y)}
 .panel{background:var(--y);border-radius:8px;padding:8px 16px;font-size:13px;font-weight:600;margin-top:16px}
 /* estimate */
@@ -132,8 +134,6 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
 .job .p{color:var(--muted);font-size:13px;font-weight:600}
 /* taps: area tiles, symptom chips, talk */
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.tiles.picked{grid-template-columns:minmax(0,1fr)}
-.tiles.picked .tile:not([aria-pressed=true]){display:none}
 .tile{min-height:56px;justify-content:flex-start;text-align:left;padding:8px 16px;font-size:15px;line-height:1.2}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:48px;padding:0 16px;font-size:14px}
@@ -146,7 +146,20 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
 .more>summary::-webkit-details-marker{display:none}
 .more[open]>summary .chev{transform:rotate(180deg)}
 .short{max-width:200px}
-@media(min-width:600px){.tiles:not(.picked){grid-template-columns:repeat(3,minmax(0,1fr))}}
+.symblock .glabel{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.prob{margin-top:16px}
+.prob+.prob,.eprob+.eprob{border-top:3px solid var(--ink);margin-top:24px;padding-top:16px}
+.erow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between;margin-top:8px}
+.erow .hrs{width:140px}
+.setline{font-size:13px;font-weight:600;background:var(--y);border-radius:8px;padding:8px 16px;margin-bottom:16px}
+.privacy{display:flex;gap:8px;align-items:flex-start;font-size:13px;font-weight:600}
+.privacy p{margin:0}
+.privacy svg.i{margin-top:2px}
+.vh{font-size:19px;margin-bottom:16px}
+@media(min-width:600px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:400px){.brand{font-size:15px}.tabs{gap:4px}.tabs a{padding:0 8px}}
+@media(max-width:340px){.brand{display:none}.top .in{justify-content:flex-end}}
 @media(max-width:600px){.rates{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.btn:active{transform:none}}
 </style>
@@ -164,16 +177,18 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
   <symbol id="i-square" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
 </svg>
 
 <header class="top"><div class="in">
   <a class="brand" href="#new">Mechaniq</a>
-  <nav class="tabs" aria-label="Views"><a href="#new">New job</a><a href="#recent">Recent</a></nav>
+  <nav class="tabs" aria-label="Views"><a href="#new">New job</a><a href="#recent">Recent</a><a class="me" href="#settings" aria-label="My settings" title="My settings"><svg class="i"><use href="#i-user"/></svg></a></nav>
 </div></header>
 
 <main>
 <div data-view="new" class="col">
-  <div class="proto"><span id="modeTxt"></span><span class="btns" style="gap:16px"><button class="linkbtn" id="aiOff" type="button" hidden>Turn AI off</button><button class="linkbtn" id="example" type="button">Fill in an example</button></span></div>
+  <div class="proto"><span id="modeTxt"></span><button class="linkbtn" id="example" type="button">Fill in an example</button></div>
 
   <section class="card" aria-labelledby="h-car">
     <h2 id="h-car">Car</h2>
@@ -193,10 +208,10 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
 
   <section class="card" aria-labelledby="h-prob">
     <h2 id="h-prob">What's wrong</h2>
-    <div class="tiles" id="tiles" role="group" aria-label="Area"></div>
-    <button class="linkbtn" id="areaChange" type="button" hidden>Change area</button>
+    <p class="muted small" style="font-weight:600">Tap everything that's wrong. Tap again to unselect.</p>
+    <div class="tiles" id="tiles" role="group" aria-label="Problem areas"></div>
     <div id="chipsWrap" hidden>
-      <div id="symWrap"><p class="glabel" id="gl-sym">Symptoms <span class="hint">(tap all that fit)</span></p><div class="chips" id="symChips" role="group" aria-labelledby="gl-sym"></div></div>
+      <div id="symBlocks"></div>
       <p class="glabel" id="gl-when">When</p><div class="chips" id="whenChips" role="group" aria-labelledby="gl-when"></div>
       <p class="glabel" id="gl-where">Where</p><div class="chips" id="whereChips" role="group" aria-labelledby="gl-where"></div>
     </div>
@@ -236,32 +251,14 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
   </div>
 
   <section class="card" id="result" hidden aria-labelledby="h-dx">
-    <h2 id="h-dx">Likely causes <span class="tag" id="sampleTag" hidden>Sample</span></h2>
+    <h2 id="h-dx"><span id="dxTitle">Likely causes</span> <span class="tag" id="sampleTag" hidden>Sample</span></h2>
     <div id="dx"></div>
   </section>
 
   <section class="card" id="estimate" hidden aria-labelledby="h-est">
     <h2 id="h-est">Estimate for the owner</h2>
-    <p class="muted small" id="estFor" style="font-weight:600"></p>
-    <details class="more" id="shopSet" style="margin:0 0 16px"><summary><span id="shopSum"></span><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-    <div class="rates">
-      <div class="loc"><label for="rLoc">Location</label><input id="rLoc" list="locs" autocomplete="off" placeholder="Shop location"><datalist id="locs"></datalist></div>
-      <div><label for="rRate">Labor $/hr</label><input id="rRate" class="num" inputmode="decimal"></div>
-      <div><label for="rMark">Parts markup %</label><input id="rMark" class="num" inputmode="decimal"></div>
-      <div><label for="rSup">Shop supplies %</label><input id="rSup" class="num" inputmode="decimal"></div>
-      <div><label for="rTaxP">Tax on parts %</label><input id="rTaxP" class="num" inputmode="decimal"></div>
-      <div><label for="rTaxL">Tax on labor %</label><input id="rTaxL" class="num" inputmode="decimal"></div>
-    </div>
-    <p class="muted small" id="rateNote" style="margin:8px 0 16px;font-weight:600"></p>
-    <div class="g2">
-      <div class="f"><label for="who">Your name</label><input id="who" autocomplete="name"></div>
-      <div class="f"><label for="owner">Owner's cell</label><input id="owner" type="tel" inputmode="tel" autocomplete="off" placeholder="603 555 0142"></div>
-    </div>
-    </details>
-    <h3 style="margin-bottom:4px">Parts</h3>
-    <div id="lines"></div>
-    <button class="btn" id="addLine" type="button" style="margin-top:8px"><svg class="i"><use href="#i-plus"/></svg>Add part</button>
-    <div class="f" style="margin-top:16px;max-width:180px"><label for="hours">Labor hours</label><input id="hours" class="num" inputmode="decimal"></div>
+    <p class="setline" id="setLine"></p>
+    <div id="estProbs"></div>
     <div class="tot" id="tot"></div>
     <p class="rule">Recommendation only. The owner sets the price; nobody quotes the customer from this.</p>
     <a class="btn pri" id="sms" style="margin-top:16px" href="#"><svg class="i"><use href="#i-msg"/></svg>Text it to the owner</a>
@@ -280,6 +277,41 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
   <h2>Recent jobs on this phone</h2>
   <p class="muted small" id="recentNote" style="font-weight:600"></p>
   <div id="recent"></div>
+</div>
+<div data-view="settings" class="col" hidden>
+  <h2 class="vh">My settings</h2>
+  <div class="card privacy" role="note"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>
+    <p><b>Stays on this phone.</b> No account, no username. Nothing here is sold or sent anywhere. It only fills in your estimates.</p></div>
+  <section class="card" aria-labelledby="h-me">
+    <h2 id="h-me">You and your shop</h2>
+    <div class="f"><label for="who">Your name <span class="hint">(optional, goes on the text)</span></label><input id="who" autocomplete="name"></div>
+    <div class="f"><label for="state">State</label><select id="state"><option value="">Pick your state</option></select><p class="note" id="stateNote" hidden></p></div>
+    <div class="f"><label for="rLoc">Shop location <span class="hint">(optional)</span></label><input id="rLoc" list="locs" autocomplete="off" placeholder="Concord"><datalist id="locs"></datalist></div>
+  </section>
+  <section class="card" aria-labelledby="h-rates">
+    <h2 id="h-rates">Rates for the estimate</h2>
+    <div class="rates">
+      <div><label for="rRate">Labor $/hr</label><input id="rRate" class="num" inputmode="decimal"></div>
+      <div><label for="rMark">Parts markup %</label><input id="rMark" class="num" inputmode="decimal"></div>
+      <div><label for="rSup">Shop supplies %</label><input id="rSup" class="num" inputmode="decimal"></div>
+      <div><label for="rTaxP">Tax on parts %</label><input id="rTaxP" class="num" inputmode="decimal"></div>
+      <div><label for="rTaxL">Tax on labor %</label><input id="rTaxL" class="num" inputmode="decimal"></div>
+    </div>
+    <p class="muted small" id="rateNote" style="margin:8px 0 0;font-weight:600"></p>
+    <p class="muted small" style="margin:8px 0 0;font-weight:600">Set tax on labor only if your state taxes repair labor.</p>
+  </section>
+  <section class="card" aria-labelledby="h-send">
+    <h2 id="h-send">Who gets the estimate</h2>
+    <div class="f"><label for="owner">Owner's cell</label><input id="owner" type="tel" inputmode="tel" autocomplete="off" placeholder="603 555 0142"></div>
+  </section>
+  <section class="card" aria-labelledby="h-ai">
+    <h2 id="h-ai">AI diagnosis</h2>
+    <p class="small" id="aiState" style="font-weight:600"></p>
+    <button class="btn" id="aiOff" type="button" hidden>Turn AI off on this phone</button>
+  </section>
+  <a class="btn pri" href="#new">Done</a>
+  <p class="ok" id="setOk" hidden></p>
+  <button class="linkbtn" id="clearMe" type="button" style="margin-top:16px">Clear my settings from this phone</button>
 </div>
 </main>
 
@@ -391,34 +423,33 @@ for (let y = thisYear + 1; y >= 1985; y--) yearSel.add(new Option(y, y));
 { const top = document.createElement('optgroup'), all = document.createElement('optgroup'); top.label = 'Most common'; all.label = 'All makes';
   for (const m of TOP_MAKES) top.append(new Option(m, m)); for (const m of MAKES) all.append(new Option(m, m)); makeSel.append(top, all); }
 
-/* ---------- what's wrong: one tap each ---------- */
-const pick = { area: '', open: true, sym: new Set(), when: new Set(), where: new Set() };
-const chip = (g, v, on) => `<button type="button" class="btn chip" data-g="${g}" data-v="${esc(v)}" aria-pressed="${on}">${on ? '<svg class="i"><use href="#i-check"/></svg>' : ''}${esc(v)}</button>`;
+/* ---------- what's wrong: tap everything that's wrong, tap again to unselect ---------- */
+const pick = { areas: [], sym: {}, when: new Set(), where: new Set() };
+const areaName = k => (AREAS.find(a => a[0] === k) || [, ''])[1];
+const CHECK = '<svg class="i"><use href="#i-check"/></svg>';
+const chip = (g, v, on, a) => `<button type="button" class="btn chip" data-g="${g}"${a ? ` data-a="${a}"` : ''} data-v="${esc(v)}" aria-pressed="${!!on}">${on ? CHECK : ''}${esc(v)}</button>`;
 function renderPick() {
-  const picked = !!pick.area && !pick.open;
-  $('#tiles').innerHTML = AREAS.map(([k, v]) => `<button type="button" class="btn tile" data-area="${k}" aria-pressed="${k === pick.area}">${k === pick.area ? '<svg class="i"><use href="#i-check"/></svg>' : ''}${esc(v)}</button>`).join('');
-  $('#tiles').classList.toggle('picked', picked);
-  $('#areaChange').hidden = !picked;
-  $('#chipsWrap').hidden = !pick.area;
-  const sym = SYM[pick.area] || [];
-  $('#symWrap').hidden = !sym.length;
-  $('#symChips').innerHTML = sym.map(v => chip('sym', v, pick.sym.has(v))).join('');
+  $('#tiles').innerHTML = AREAS.map(([k, v]) => { const on = pick.areas.includes(k); return `<button type="button" class="btn tile" data-area="${k}" aria-pressed="${on}">${on ? CHECK : ''}${esc(v)}</button>`; }).join('');
+  const many = pick.areas.length > 1;
+  $('#symBlocks').innerHTML = pick.areas.map((a, i) => SYM[a]?.length ? `<div class="symblock"><p class="glabel">${many ? `<span class="tag">Problem ${i + 1}</span> ` : ''}${esc(areaName(a))} <span class="hint">(tap all that fit)</span></p>
+    <div class="chips" role="group" aria-label="${esc(areaName(a))} symptoms">${SYM[a].map(v => chip('sym', v, pick.sym[a]?.has(v), a)).join('')}</div></div>` : '').join('');
+  $('#chipsWrap').hidden = !pick.areas.length;
   $('#whenChips').innerHTML = WHEN.map(v => chip('when', v, pick.when.has(v))).join('');
   $('#whereChips').innerHTML = WHERE.map(v => chip('where', v, pick.where.has(v))).join('');
 }
 $('#tiles').onclick = e => {
   const b = e.target.closest('[data-area]'); if (!b) return;
-  if (b.dataset.area !== pick.area) { pick.area = b.dataset.area; pick.sym.clear(); }
-  pick.open = false; show($('#goErr')); renderPick();
-  $('#areaChange').focus({ preventScroll: true });
+  const a = b.dataset.area, i = pick.areas.indexOf(a);
+  if (i >= 0) { pick.areas.splice(i, 1); delete pick.sym[a]; } else pick.areas.push(a);
+  show($('#goErr')); renderPick();
+  $(`#tiles [data-area="${a}"]`)?.focus({ preventScroll: true });
 };
-$('#areaChange').onclick = () => { pick.open = true; renderPick(); $('#tiles [aria-pressed=true]')?.focus(); };
 $('#chipsWrap').onclick = e => {
   const b = e.target.closest('[data-g]'); if (!b) return;
-  const set = pick[b.dataset.g], v = b.dataset.v;
+  const { g, a, v } = b.dataset, set = g === 'sym' ? (pick.sym[a] ||= new Set()) : pick[g];
   set.has(v) ? set.delete(v) : set.add(v);
   show($('#goErr')); renderPick();
-  $(`#chipsWrap [data-g="${b.dataset.g}"][data-v="${CSS.escape(v)}"]`)?.focus({ preventScroll: true });
+  $(`#chipsWrap [data-g="${g}"]${a ? `[data-a="${a}"]` : ''}[data-v="${CSS.escape(v)}"]`)?.focus({ preventScroll: true });
 };
 
 /* ---------- talk: speech to text where the browser has it, the keyboard mic otherwise ---------- */
@@ -532,7 +563,7 @@ $('#vin').addEventListener('input', async () => {
 const MAX_PHOTOS = 3, HL = 'rgba(255, 0, 0, 0.45)';
 const cv = $('#ed'), cx = cv.getContext('2d');
 const fTake = $('#fTake'), fLib = $('#fLib');
-const S = { photos: [], sel: -1, replaceAt: null, result: null, chosen: 0, lines: [], hours: 0, input: null, jobId: null };
+const S = { photos: [], sel: -1, replaceAt: null, result: null, chosen: [], est: [], input: null, jobId: null };
 $('#take').onclick = () => { S.replaceAt = null; fTake.click(); };
 $('#lib').onclick = () => { S.replaceAt = null; fLib.click(); };
 $('#retake').onclick = () => { S.replaceAt = S.sel; fTake.click(); };
@@ -590,56 +621,70 @@ const aiOn = () => !!local.get('key', '');
 function renderMode() {
   $('#modeTxt').innerHTML = aiOn() ? '<span class="tag">AI on</span>&nbsp; Claude reads the photo. About 10 to 20 cents a check.'
     : '<span class="tag">Prototype</span>&nbsp; Causes shown are samples. Recalls and car data are real.';
+  $('#aiState').textContent = aiOn() ? 'On for this phone. Claude reads the car, the problems and the photos. About 10 to 20 cents a check.'
+    : 'Off. Likely causes are samples. Open the setup link once on this phone to turn it on.';
   $('#aiOff').hidden = !aiOn();
 }
 $('#aiOff').onclick = () => { try { localStorage.removeItem('mq.key'); } catch {} renderMode(); };
 function readInput() {
   const codes = $('#codes').value.trim().toUpperCase().split(/[\s,;]+/).filter(Boolean);
   return { car: carText(), engine: $('#engine').value.trim(), miles: $('#miles').value.trim(), vin: $('#vin').value.trim().toUpperCase(),
-    area: pick.area, sym: [...pick.sym], when: [...pick.when], where: [...pick.where], problem: $('#prob').value.trim(), codes };
+    areas: pick.areas.map(a => ({ area: a, sym: [...(pick.sym[a] || [])] })), when: [...pick.when], where: [...pick.where],
+    problem: $('#prob').value.trim(), codes };
 }
-function sampleDx(inp) {
-  const area = inp.area && inp.area !== 'other' ? inp.area : areaFromCodes(inp.codes);
-  const tapped = new Set(inp.sym || []), score = c => (c.tags || []).filter(t => tapped.has(t)).length;
+const probLabel = p => areaName(p.area) + (p.sym.length ? ': ' + p.sym.join(', ') : '');
+function sampleCauses(area, sym) {
+  const tapped = new Set(sym), score = c => (c.tags || []).filter(t => tapped.has(t)).length;
   const causes = SAMPLES[area].map((c, i) => ({ ...c, parts: c.parts.map(p => ({ ...p })), i })).sort((x, y) => score(y) - score(x) || x.i - y.i);
   const words = RECALL_WORDS[area] || [];
   const rec = recalls.find(r => words.some(w => r.component.toUpperCase().includes(w)));
   if (rec) causes.unshift({ title: `Open recall ${rec.campaign}: ${title(rec.component.split(':')[0])}`, reason: rec.summary.slice(0, 260) + (rec.summary.length > 260 ? '…' : ''),
     quickCheck: 'Check whether this VIN still has the recall open. Recall repairs are done free by the dealer.', parts: [], laborHours: 0, recall: rec.campaign });
-  return { sample: true, area, causes: causes.slice(0, 3), confidence: area === 'other' ? 'low' : 'medium',
-    followUp: area === 'other' ? 'Pick a problem area or add scanner codes to narrow this down.' : null, partsInPhoto: [], vinNote: null };
+  return causes.slice(0, 3);
+}
+function sampleDx(inp) {
+  const list = inp.areas.length ? inp.areas : [{ area: areaFromCodes(inp.codes), sym: [] }];
+  return { sample: true, partsInPhoto: [], vinNote: null, problems: list.map(p => ({ label: probLabel(p), causes: sampleCauses(p.area, p.sym),
+    confidence: p.area === 'other' ? 'low' : 'medium', followUp: p.area === 'other' ? 'Pick a problem area or add scanner codes to narrow this down.' : null })) };
 }
 
-const SYSTEM = `You help mechanics at an auto repair shop find the most likely cause of a problem on the car in front of them. They read your answer on a phone while working, so keep every field short and plain.
+const SYSTEM = `You help mechanics at an auto repair shop find the most likely cause of each problem on the car in front of them. They read your answer on a phone while working, so keep every field short and plain.
 
-You get the car, the problem as first described, any scanner codes, open recalls for the model, and sometimes photos. A photo may carry a thick, see-through red highlight the mechanic drew over the area they are asking about. Name the parts under the highlight and say what is visibly wrong with each, or say that nothing visible looks wrong. Don't guess at what a photo can't show.
+You get the car, the problems the mechanic tapped (an area and symptoms for each), when and where it happens, the customer's words (often voice-to-text, so expect slips), any scanner codes, open recalls for the model, and sometimes photos. A photo may carry a thick, see-through red highlight the mechanic drew over the area they are asking about. Name the parts under the highlight and say what is visibly wrong with each, or say that nothing visible looks wrong. Don't guess at what a photo can't show.
 
-Give 1 to 3 likely causes, most likely first. For each, give one concrete quick check the mechanic can do to confirm or rule it out, such as a measurement, a sound, or what to look for. If an open recall listed for the model fits the problem, say so in that cause.
+The car may have more than one thing wrong. Give one entry in problems for each problem tapped, in the order given. If the customer's words describe another, separate problem, add it as its own entry at the end; don't repeat a tapped problem just because the words describe it too. Never merge separate problems into one entry; if one cause could explain two of them, say so in each. Name each entry in a few words in problem.
+
+For each problem give 1 to 3 likely causes, most likely first, each with one concrete quick check the mechanic can do to confirm or rule it out, such as a measurement, a sound, or what to look for. If an open recall listed for the model fits a problem, say so in that cause.
 
 Never claim to have read a repair manual. Never write any URLs or links: for videos, give only a short search phrase in videoQuery.
 
-Use "high" confidence only when the evidence clearly points to one cause. When you are unsure, use "low" and say in followUp exactly which photo, angle, code or check would settle it. A confident wrong answer is worse than saying you're not sure. Use null for followUp when nothing more is needed.
+Set confidence for each problem. Use "high" only when the evidence clearly points to one cause. When you are unsure, use "low" and say in followUp exactly which photo, angle, code or check would settle it. A confident wrong answer is worse than saying you're not sure. Use null for followUp when nothing more is needed.
 
 For each cause, also give a rough repair estimate as a starting point for the shop owner, who checks every number: the parts a shop would usually replace for that fix (an empty list if none), each with quantity and a typical US retail price range per unit in dollars, and typical book labor hours for that job on this car. These are starting points, not exact figures.
 
 If a VIN is given and its 10th character (model year) or first three characters (maker) clearly disagree with the car given, say so in vinNote; otherwise vinNote is null.`;
 const str = { type: 'string' }, strOrNull = { anyOf: [{ type: 'string' }, { type: 'null' }] };
 const obj = props => ({ type: 'object', additionalProperties: false, required: Object.keys(props), properties: props });
+const CAUSE = obj({
+  title: str, reason: str, quickCheck: str, videoQuery: str,
+  parts: { type: 'array', items: obj({ name: str, qty: { type: 'integer' }, priceLow: { type: 'number' }, priceHigh: { type: 'number' } }) },
+  laborHours: { type: 'number' }
+});
 const SCHEMA = obj({
   partsInPhoto: { type: 'array', items: obj({ name: str, observation: str }) },
-  causes: { type: 'array', minItems: 1, items: obj({
-    title: str, reason: str, quickCheck: str, videoQuery: str,
-    parts: { type: 'array', items: obj({ name: str, qty: { type: 'integer' }, priceLow: { type: 'number' }, priceHigh: { type: 'number' } }) },
-    laborHours: { type: 'number' }
+  problems: { type: 'array', minItems: 1, items: obj({
+    problem: str, causes: { type: 'array', minItems: 1, items: CAUSE },
+    confidence: { type: 'string', enum: ['high', 'medium', 'low'] }, followUp: strOrNull
   }) },
-  confidence: { type: 'string', enum: ['high', 'medium', 'low'] },
-  followUp: strOrNull, vinNote: strOrNull
+  vinNote: strOrNull
 });
 function userText(inp, n) {
-  const areaName = (AREAS.find(a => a[0] === inp.area) || [])[1];
+  const probs = inp.areas.length ? inp.areas.map((p, i) => `${i + 1}. ${areaName(p.area)}. Symptoms tapped: ${p.sym.join(', ') || 'none'}`).join('\n')
+    : "None tapped. Work out the problems from the customer's words, codes and photos.";
   return [`Car: ${inp.car}${inp.engine ? ', ' + inp.engine : ''}`, `VIN: ${inp.vin || 'not given'}`, `Mileage: ${inp.miles || 'unknown'}`,
-    `Area: ${areaName || 'not picked'}`, `Symptoms tapped: ${inp.sym.join(', ') || 'none'}`, `When: ${inp.when.join(', ') || 'not given'}`, `Where on the car: ${inp.where.join(', ') || 'not given'}`,
-    `Customer's words (may be voice-to-text, so expect transcription slips): ${inp.problem || 'none'}`, `Scanner codes: ${inp.codes.length ? inp.codes.join(', ') : 'none'}`,
+    `Problems tapped, in order:\n${probs}`, `When: ${inp.when.join(', ') || 'not given'}`, `Where on the car: ${inp.where.join(', ') || 'not given'}`,
+    `Customer's words (may be voice-to-text, so expect transcription slips): ${inp.problem || 'none'}`,
+    `Scanner codes: ${inp.codes.length ? inp.codes.join(', ') : 'none'}`,
     `Open recalls for this model (NHTSA): ${recalls.length ? recalls.slice(0, 12).map(r => `${r.campaign} ${r.component}`).join('; ') : 'none found'}`,
     n ? `${n} photo(s) above. A thick see-through red highlight, if present, marks the area in question.` : 'No photos: diagnose from the description and codes.'].join('\n');
 }
@@ -669,7 +714,7 @@ async function askClaude(key, inp, images, signal) {
   let data = null; try { data = await res.json(); } catch {}
   if (!res.ok) {
     const apiMsg = data?.error?.message ? ` (${data.error.message})` : '';
-    if (res.status === 401 || res.status === 403) throw new Fail("Claude didn't accept this phone's key. Tap Turn AI off to use samples, or open the setup link again.");
+    if (res.status === 401 || res.status === 403) throw new Fail("Claude didn't accept this phone's key. Turn AI off in My settings to use samples, or open the setup link again.");
     if (res.status === 429) throw new Fail('Too many requests right now. Wait a minute and try again.');
     if (res.status === 529 || res.status >= 500) throw new Fail('Claude is busy. Try again in a minute.');
     throw new Fail('Claude refused the request' + apiMsg + '.');
@@ -684,30 +729,33 @@ async function askClaude(key, inp, images, signal) {
   let parsed; try { parsed = JSON.parse(text); } catch { throw new Fail('The answer came back garbled. Tap Diagnose to try again.'); }
   const d = clean(parsed);
   if (!d) throw new Fail('The answer came back garbled. Tap Diagnose to try again.');
-  return { ...d, cost, area: inp.area };
+  return { ...d, cost };
 }
 function clean(r) {
-  if (!r || typeof r !== 'object' || !Array.isArray(r.causes) || !r.causes.length) return null;
+  if (!r || typeof r !== 'object') return null;
   const s = v => typeof v === 'string' ? v.trim() : '';
   const n = v => { const x = Number(v); return Number.isFinite(x) && x >= 0 ? x : 0; };
+  const cause = c => ({
+    title: s(c?.title) || 'Unnamed cause', reason: s(c?.reason), quickCheck: s(c?.quickCheck), videoQuery: s(c?.videoQuery), laborHours: n(c?.laborHours),
+    parts: (Array.isArray(c?.parts) ? c.parts : []).slice(0, 10).map(p => ({ name: s(p?.name) || 'Part', qty: Math.max(1, Math.round(n(p?.qty)) || 1), low: n(p?.priceLow), high: n(p?.priceHigh) }))
+  });
+  const problems = (Array.isArray(r.problems) ? r.problems : []).slice(0, 6).map(p => ({
+    label: s(p?.problem) || 'Problem', causes: (Array.isArray(p?.causes) ? p.causes : []).slice(0, 3).map(cause),
+    confidence: ['high', 'medium', 'low'].includes(p?.confidence) ? p.confidence : 'low', followUp: s(p?.followUp) || null
+  })).filter(p => p.causes.length);
+  if (!problems.length) return null;
   return {
     partsInPhoto: (Array.isArray(r.partsInPhoto) ? r.partsInPhoto : []).slice(0, 6).map(p => ({ name: s(p?.name), observation: s(p?.observation) })).filter(p => p.name),
-    causes: r.causes.slice(0, 3).map(c => ({
-      title: s(c?.title) || 'Unnamed cause', reason: s(c?.reason), quickCheck: s(c?.quickCheck), videoQuery: s(c?.videoQuery),
-      laborHours: n(c?.laborHours),
-      parts: (Array.isArray(c?.parts) ? c.parts : []).slice(0, 10).map(p => ({ name: s(p?.name) || 'Part', qty: Math.max(1, Math.round(n(p?.qty)) || 1), low: n(p?.priceLow), high: n(p?.priceHigh) }))
-    })),
-    confidence: ['high', 'medium', 'low'].includes(r.confidence) ? r.confidence : 'low',
-    followUp: s(r.followUp) || null, vinNote: s(r.vinNote) || null
+    problems, vinNote: s(r.vinNote) || null
   };
 }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 $('#stop').onclick = () => S.ctl?.abort();
 $('#go').onclick = async () => {
-  const inp = readInput(); show($('#goErr'));
   stopTalk();
-  if (!inp.car || !(inp.area || inp.problem)) { show($('#goErr'), "Pick the car and what's wrong first."); (inp.car ? $('#tiles .tile') : yearSel).focus(); return; }
+  const inp = readInput(); show($('#goErr'));
+  if (!inp.car || !(inp.areas.length || inp.problem)) { show($('#goErr'), "Pick the car and what's wrong first."); (inp.car ? $('#tiles .tile') : yearSel).focus(); return; }
   const ai = aiOn(), go = $('#go');
   const names = ai ? ['Checking open recalls with NHTSA', 'Preparing photos', 'Claude is looking'] : ['Checking open recalls with NHTSA', 'Matching sample causes'];
   $('#steps').innerHTML = names.map((t, i) => `<li data-s="${i + 1}">${t}${ai && i === 2 ? ' <span class="num" id="secs"></span>' : ''}</li>`).join('');
@@ -724,7 +772,9 @@ $('#go').onclick = async () => {
       d = await askClaude(local.get('key', ''), inp, images, S.ctl.signal);
     } else { await sleep(300); step(2); await sleep(400); d = sampleDx(inp); }
     S.result = d; S.input = { ...inp, photos: S.photos.length }; S.jobId = null;
-    pickCause(Math.max(0, d.causes.findIndex(c => c.parts.length || c.laborHours))); renderResult(); go.textContent = 'Diagnose again';
+    S.chosen = d.problems.map(p => Math.max(0, p.causes.findIndex(c => c.parts.length || c.laborHours)));
+    S.est = d.problems.map((p, pi) => estFrom(p.causes[S.chosen[pi]]));
+    renderResult(); renderEstimate(); go.textContent = 'Diagnose again';
     $('#result').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   } catch (e) {
     show($('#goErr'), e?.name === 'AbortError' ? 'Stopped. Tap Diagnose to try again.' : e instanceof Fail ? e.message : 'Something went wrong. Tap Diagnose to try again.');
@@ -733,150 +783,202 @@ $('#go').onclick = async () => {
     clearInterval(tick); S.ctl = null; go.disabled = false; $('#steps').hidden = $('#keepOpen').hidden = $('#stop').hidden = true;
   }
 };
+const CONF = { high: 'High', medium: 'Medium', low: 'Low' };
 function renderResult() {
-  const d = S.result, label = { high: 'High', medium: 'Medium', low: 'Low' }[d.confidence];
-  const areaName = ((AREAS.find(a => a[0] === d.area) || [, 'this'])[1]).toLowerCase();
-  const q = c => c.videoQuery || `${S.input.car} ${c.title.replace(/^Open recall [^:]+: /, '')}`;
+  const d = S.result, many = d.problems.length > 1;
+  $('#dxTitle').textContent = many ? `${d.problems.length} problems, likely causes` : 'Likely causes';
   $('#sampleTag').hidden = !d.sample;
-  let h = `<p style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="conf c-${d.confidence}"><b></b>Confidence: ${label}</span>${d.cost != null ? `<span class="small muted" style="font-weight:600">Cost of this check <span class="num">${money(d.cost)}</span></span>` : ''}</p>`;
-  if (d.sample) h += `<p class="muted small" style="font-weight:600">Prototype: sample causes for ${esc(areaName)} problems, not read from your photo. Recalls come from NHTSA.</p>`;
-  if (d.followUp) h += `<div class="panel">${esc(d.followUp)}</div>`;
+  let h = '';
+  if (d.cost != null) h += `<p class="small muted" style="font-weight:600">Cost of this check <span class="num">${money(d.cost)}</span></p>`;
+  if (d.sample) h += `<p class="muted small" style="font-weight:600">Prototype: sample causes, not read from your photo. Recalls come from NHTSA.</p>`;
   if (d.vinNote) h += `<div class="panel">VIN: ${esc(d.vinNote)}</div>`;
-  if (d.partsInPhoto?.length) h += `<h3 style="margin-top:12px">In the photo</h3><ul style="margin:4px 0 0;padding-left:18px;font-size:13px;font-weight:600">${d.partsInPhoto.map(p => `<li><b>${esc(p.name)}</b>: ${esc(p.observation)}</li>`).join('')}</ul>`;
-  h += d.causes.map((c, i) => `<div class="cause${i === S.chosen ? ' sel' : ''}">
-    <h3><span>${i + 1}</span>${esc(c.title)}</h3>
-    ${c.reason ? `<p>${esc(c.reason)}</p>` : ''}
-    ${c.quickCheck ? `<div class="chk">Check: ${esc(c.quickCheck)}</div>` : ''}
-    <div class="foot">
-      ${c.recall ? `<a href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener">Look up VIN at NHTSA</a>` : `<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(q(c))}" target="_blank" rel="noopener">Videos</a>`}
-      <button class="btn" type="button" data-cause="${i}" aria-pressed="${i === S.chosen}">${i === S.chosen ? 'Pricing this one' : 'Price this one'}</button>
-    </div></div>`).join('');
+  if (d.partsInPhoto?.length) h += `<h3 style="margin-top:16px">In the photo</h3><ul style="margin:4px 0 0;padding-left:16px;font-size:13px;font-weight:600">${d.partsInPhoto.map(p => `<li><b>${esc(p.name)}</b>: ${esc(p.observation)}</li>`).join('')}</ul>`;
+  h += d.problems.map((p, pi) => `<div class="prob">
+    <h3 class="ph">${many ? `<span class="tag">Problem ${pi + 1}</span>` : ''}<span>${esc(p.label)}</span></h3>
+    <span class="conf c-${p.confidence}"><b></b>Confidence: ${CONF[p.confidence]}</span>
+    ${p.followUp ? `<div class="panel">${esc(p.followUp)}</div>` : ''}
+    ${p.causes.map((c, ci) => { const on = ci === S.chosen[pi]; return `<div class="cause${on ? ' sel' : ''}">
+      <h3><span>${ci + 1}</span>${esc(c.title)}</h3>
+      ${c.reason ? `<p>${esc(c.reason)}</p>` : ''}
+      ${c.quickCheck ? `<div class="chk">Check: ${esc(c.quickCheck)}</div>` : ''}
+      <div class="foot">
+        ${c.recall ? `<a href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener">Look up VIN at NHTSA</a>` : `<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(c.videoQuery || `${S.input.car} ${c.title}`)}" target="_blank" rel="noopener">Videos</a>`}
+        <button class="btn" type="button" data-p="${pi}" data-c="${ci}" aria-pressed="${on}">${on ? 'Pricing this one' : 'Price this one'}</button>
+      </div></div>`; }).join('')}
+  </div>`).join('');
   $('#dx').innerHTML = h; $('#result').hidden = false;
 }
+$('#dx').onclick = e => {
+  const b = e.target.closest('[data-c]'); if (!b) return;
+  const pi = +b.dataset.p, ci = +b.dataset.c;
+  S.chosen[pi] = ci; S.est[pi] = estFrom(S.result.problems[pi].causes[ci]);
+  renderResult(); renderEstimate(); show($('#sendOk')); $('#copyBox').hidden = true;
+};
 for (const ev of ['input', 'change']) $('[data-view=new]').addEventListener(ev, e => { if (e.target.closest('.card') && !e.target.closest('#estimate')) show($('#goErr')); });
-$('#dx').onclick = e => { const b = e.target.closest('[data-cause]'); if (b) { pickCause(+b.dataset.cause); renderResult(); } };
 
-/* ---------- estimate ---------- */
-function pickCause(i) {
-  S.chosen = i; const c = S.result.causes[i], kind = S.result.sample ? 'Sample price' : 'AI estimate';
-  S.lines = c.parts.map(p => ({ name: p.name, qty: p.qty, price: r2((p.low + p.high) / 2), src: `${kind} (${money(p.low)}–${money(p.high)})` }));
-  S.hours = c.laborHours;
-  $('#estFor').textContent = `For cause ${i + 1}: ${c.title}`;
-  $('#hours').value = S.hours || '';
-  renderLines(); $('#estimate').hidden = false; show($('#sendOk')); $('#copyBox').hidden = true;
+/* ---------- estimate: one section per problem, one total ---------- */
+function estFrom(c) {
+  const kind = S.result.sample ? 'Sample price' : 'AI estimate';
+  return { title: c.title, hours: c.laborHours, lines: c.parts.map(p => ({ name: p.name, qty: p.qty, price: r2((p.low + p.high) / 2), src: `${kind} (${money(p.low)}–${money(p.high)})` })) };
 }
-function renderLines() {
-  $('#lines').innerHTML = S.lines.length ? S.lines.map((l, i) => `<div class="line" data-i="${i}">
-    <div class="nm"><label for="ln${i}">Part</label><input id="ln${i}" data-k="name" value="${esc(l.name)}"></div>
-    <div><label for="lq${i}">Qty</label><input id="lq${i}" data-k="qty" class="num" inputmode="numeric" value="${esc(l.qty)}"></div>
-    <div><label for="lp${i}">Each $</label><input id="lp${i}" data-k="price" class="num" inputmode="decimal" value="${esc(l.price.toFixed(2))}"></div>
-    <button class="iconbtn" type="button" data-rm="${i}" aria-label="Remove ${esc(l.name)}"><svg class="i"><use href="#i-x"/></svg></button>
-    <div class="amt"><span data-src>${esc(l.src)}</span><b class="num" data-amt>${money(l.qty * l.price)}</b></div></div>`).join('')
-    : '<p class="muted small" style="font-weight:600">No parts for this one. Add any you need.</p>';
+function renderEstimate() {
+  const many = S.est.length > 1;
+  $('#estProbs').innerHTML = S.est.map((e, pi) => `<div class="eprob" data-p="${pi}">
+    <h3 class="ph">${many ? `<span class="tag">Problem ${pi + 1}</span>` : ''}<span>${esc(e.title)}</span></h3>
+    ${e.lines.length ? e.lines.map((l, i) => `<div class="line" data-i="${i}">
+      <div class="nm"><label for="ln${pi}_${i}">Part</label><input id="ln${pi}_${i}" data-k="name" value="${esc(l.name)}"></div>
+      <div><label for="lq${pi}_${i}">Qty</label><input id="lq${pi}_${i}" data-k="qty" class="num" inputmode="numeric" value="${esc(l.qty)}"></div>
+      <div><label for="lp${pi}_${i}">Each $</label><input id="lp${pi}_${i}" data-k="price" class="num" inputmode="decimal" value="${esc(l.price.toFixed(2))}"></div>
+      <button class="iconbtn" type="button" data-rm="${i}" aria-label="Remove ${esc(l.name)}"><svg class="i"><use href="#i-x"/></svg></button>
+      <div class="amt"><span data-src>${esc(l.src)}</span><b class="num" data-amt>${money(l.qty * l.price)}</b></div></div>`).join('')
+      : '<p class="muted small" style="font-weight:600">No parts for this one. Add any you need.</p>'}
+    <div class="erow"><button class="btn" type="button" data-add><svg class="i"><use href="#i-plus"/></svg>Add part</button>
+      <div class="hrs"><label for="hr${pi}">Labor hours</label><input id="hr${pi}" data-hours class="num" inputmode="decimal" value="${esc(e.hours || '')}"></div></div>
+  </div>`).join('');
+  $('#estimate').hidden = false;
   renderTotals();
 }
-$('#lines').addEventListener('input', e => {
+$('#estProbs').addEventListener('input', e => {
+  const sec = e.target.closest('.eprob'); if (!sec) return;
+  const est = S.est[+sec.dataset.p];
+  if (e.target.matches('[data-hours]')) { est.hours = num(e.target.value); renderTotals(); return; }
   const row = e.target.closest('.line'); if (!row) return;
-  const l = S.lines[+row.dataset.i], k = e.target.dataset.k;
+  const l = est.lines[+row.dataset.i], k = e.target.dataset.k;
   if (k === 'name') l.name = e.target.value;
   else { l[k] = k === 'qty' ? Math.max(0, Math.round(num(e.target.value))) : num(e.target.value); l.src = 'Entered'; row.querySelector('[data-src]').textContent = 'Entered'; }
   row.querySelector('[data-amt]').textContent = money(l.qty * l.price);
   renderTotals();
 });
-$('#lines').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { S.lines.splice(+b.dataset.rm, 1); renderLines(); } });
-$('#addLine').onclick = () => { S.lines.push({ name: '', qty: 1, price: 0, src: 'Entered' }); renderLines(); $('#ln' + (S.lines.length - 1)).focus(); };
-$('#hours').addEventListener('input', () => { S.hours = num($('#hours').value); renderTotals(); });
+$('#estProbs').addEventListener('click', e => {
+  const sec = e.target.closest('.eprob'); if (!sec) return;
+  const pi = +sec.dataset.p, est = S.est[pi];
+  const rm = e.target.closest('[data-rm]'); if (rm) { est.lines.splice(+rm.dataset.rm, 1); renderEstimate(); return; }
+  if (e.target.closest('[data-add]')) { est.lines.push({ name: '', qty: 1, price: 0, src: 'Entered' }); renderEstimate(); $(`#ln${pi}_${est.lines.length - 1}`).focus(); }
+});
 
+/* ---------- my settings: stays on this phone ---------- */
 let shopRates = [];
+const STATES = [['AL','Alabama',4],['AK','Alaska',0],['AZ','Arizona',5.6],['AR','Arkansas',6.5],['CA','California',7.25],['CO','Colorado',2.9],['CT','Connecticut',6.35],['DE','Delaware',0],['DC','District of Columbia',6],['FL','Florida',6],['GA','Georgia',4],['HI','Hawaii',4],['ID','Idaho',6],['IL','Illinois',6.25],['IN','Indiana',7],['IA','Iowa',6],['KS','Kansas',6.5],['KY','Kentucky',6],['LA','Louisiana',5],['ME','Maine',5.5],['MD','Maryland',6],['MA','Massachusetts',6.25],['MI','Michigan',6],['MN','Minnesota',6.875],['MS','Mississippi',7],['MO','Missouri',4.225],['MT','Montana',0],['NE','Nebraska',5.5],['NV','Nevada',6.85],['NH','New Hampshire',0],['NJ','New Jersey',6.625],['NM','New Mexico',4.875],['NY','New York',4],['NC','North Carolina',4.75],['ND','North Dakota',5],['OH','Ohio',5.75],['OK','Oklahoma',4.5],['OR','Oregon',0],['PA','Pennsylvania',6],['RI','Rhode Island',7],['SC','South Carolina',6],['SD','South Dakota',4.2],['TN','Tennessee',7],['TX','Texas',6.25],['UT','Utah',6.1],['VT','Vermont',6],['VA','Virginia',5.3],['WA','Washington',6.5],['WV','West Virginia',6],['WI','Wisconsin',5],['WY','Wyoming',4]];
+for (const [code, name] of STATES) $('#state').add(new Option(name, code));
 const RATE_IDS = { laborRate: 'rRate', markupPct: 'rMark', suppliesPct: 'rSup', partsTaxPct: 'rTaxP', laborTaxPct: 'rTaxL' };
 function rates() { const o = { location: $('#rLoc').value.trim() }; for (const [k, id] of Object.entries(RATE_IDS)) o[k] = num($('#' + id).value); return o; }
 function fillRates(o) { for (const [k, id] of Object.entries(RATE_IDS)) $('#' + id).value = o && o[k] != null && o[k] !== '' ? o[k] : ''; }
-function rateNote() { const r = rates(), known = shopRates.find(x => x.location === r.location); $('#rateNote').textContent = !r.laborRate ? 'Enter the labor rate to price labor.' : known ? `Shop rates for ${known.location}.` : 'Remembered on this phone.'; }
-function shopSummary() {
-  const r = rates(), cell = $('#owner').value.trim(), done = r.laborRate > 0 && !!cell;
-  $('#shopSum').textContent = done ? `${r.location ? r.location + ' · ' : ''}${money(r.laborRate)}/hr · texts ${cell}` : "Set shop rates and the owner's cell (once per phone)";
-  return done;
+function rateNote() { const r = rates(), known = shopRates.find(x => x.location === r.location); $('#rateNote').textContent = !r.laborRate ? 'Enter the labor rate to price labor.' : known ? `Shop rates for ${known.location}.` : ''; }
+function stateNote() {
+  const st = STATES.find(s => s[0] === $('#state').value);
+  show($('#stateNote'), !st ? '' : st[2] ? `${st[1]} state sales tax is ${st[2]}%. It's filled in as tax on parts. Local tax isn't included; add it if you charge it.`
+    : `${st[1]} has no state sales tax, so tax on parts is 0%. Add local tax if you charge it.`);
 }
-function onRates() { local.set('rates', rates()); rateNote(); shopSummary(); renderTotals(); }
+function setLine() {
+  const r = rates(), st = $('#state').value, where = [r.location, st].filter(Boolean).join(', ');
+  $('#setLine').innerHTML = !r.laborRate ? `Add your labor rate in <a href="#settings">My settings</a> to price labor.`
+    : `${where ? esc(where) + ' · ' : ''}<span class="num">${money(r.laborRate)}</span>/hr · markup ${r.markupPct}% · supplies ${r.suppliesPct}% · tax ${r.partsTaxPct}% parts${r.laborTaxPct ? `, ${r.laborTaxPct}% labor` : ''} · <a href="#settings">Change</a>`;
+}
+function onRates() { local.set('rates', rates()); rateNote(); if (S.result) renderTotals(); }
 for (const id of Object.values(RATE_IDS)) $('#' + id).addEventListener('input', onRates);
 $('#rLoc').addEventListener('input', () => { const known = shopRates.find(x => x.location === $('#rLoc').value.trim()); if (known) fillRates(known); onRates(); });
+$('#state').addEventListener('change', () => {
+  local.set('state', $('#state').value);
+  const st = STATES.find(s => s[0] === $('#state').value); if (st) $('#rTaxP').value = st[2];
+  stateNote(); onRates();
+});
+for (const id of ['who', 'owner']) $('#' + id).addEventListener('input', () => { local.set(id, $('#' + id).value); if (S.result) renderTotals(); });
+$('#clearMe').onclick = () => {
+  const b = $('#clearMe');
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to clear'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Clear my settings from this phone'; }, 4000); return; }
+  for (const k of ['rates', 'who', 'owner', 'state']) { try { localStorage.removeItem('mq.' + k); } catch {} }
+  $('#who').value = $('#owner').value = $('#rLoc').value = $('#state').value = ''; fillRates(null); stateNote(); rateNote();
+  b.dataset.sure = ''; b.textContent = 'Clear my settings from this phone'; show($('#setOk'), 'Cleared from this phone.');
+};
 function calc() {
-  const r = rates(), parts = S.lines.reduce((a, l) => a + l.qty * l.price, 0);
-  const markup = parts * r.markupPct / 100, labor = S.hours * r.laborRate;
+  const r = rates(), lines = S.est.flatMap(e => e.lines), hours = r2(S.est.reduce((a, e) => a + (Number(e.hours) || 0), 0));
+  const parts = lines.reduce((a, l) => a + l.qty * l.price, 0);
+  const markup = parts * r.markupPct / 100, labor = hours * r.laborRate;
   const supplies = (parts + markup + labor) * r.suppliesPct / 100;
   const tax = (parts + markup) * r.partsTaxPct / 100 + labor * r.laborTaxPct / 100;
-  return { r, parts: r2(parts), markup: r2(markup), labor: r2(labor), supplies: r2(supplies), tax: r2(tax), total: r2(parts + markup + labor + supplies + tax) };
+  return { r, hours, parts: r2(parts), markup: r2(markup), labor: r2(labor), supplies: r2(supplies), tax: r2(tax), total: r2(parts + markup + labor + supplies + tax) };
 }
 function renderTotals() {
-  const t = calc();
-  const rows = [['Parts', t.parts], [`Parts markup ${t.r.markupPct}%`, t.markup], [`Labor ${S.hours} hr × ${money(t.r.laborRate)}`, t.labor], [`Shop supplies ${t.r.suppliesPct}%`, t.supplies], ['Tax', t.tax]];
-  $('#tot').innerHTML = rows.map(([a, b]) => `<div><span>${esc(a)}</span><span class="num">${esc(money(b))}</span></div>`).join('') + `<div class="big"><span>Recommended</span><span class="num">${esc(money(t.total))}</span></div>`;
-  if (S.result) $('#sms').href = smsHref(jobText(currentJob()));
+  const t = calc(); setLine();
+  const rows = [['Parts', t.parts], [`Parts markup ${t.r.markupPct}%`, t.markup], [`Labor ${t.hours} hr × ${money(t.r.laborRate)}`, t.labor], [`Shop supplies ${t.r.suppliesPct}%`, t.supplies], ['Tax', t.tax]];
+  $('#tot').innerHTML = (S.est.length > 1 ? '<div><span><b>All problems</b></span><span></span></div>' : '') + rows.map(([a, b]) => `<div><span>${esc(a)}</span><span class="num">${esc(money(b))}</span></div>`).join('') + `<div class="big"><span>Recommended</span><span class="num">${esc(money(t.total))}</span></div>`;
+  if (S.result) $('#sms').href = smsHref(currentJob().text);
 }
 
 /* ---------- text / copy / recent ---------- */
 function currentJob() {
-  const t = calc(), d = S.result, c = d.causes[S.chosen];
-  return { id: S.jobId || 'j' + Date.now(), createdAt: Date.now(), mechanic: $('#who').value.trim(), location: t.r.location,
-    car: S.input.car, engine: S.input.engine, miles: S.input.miles, vin: S.input.vin, area: S.input.area, sym: S.input.sym, when: S.input.when, where: S.input.where, problem: S.input.problem, codes: S.input.codes,
-    confidence: d.confidence, causes: d.causes.map(x => x.title), chosen: S.chosen, chosenTitle: c.title,
-    lines: S.lines.map(l => ({ name: l.name, qty: l.qty, price: l.price, src: l.src })), hours: S.hours, rates: t.r, totals: t };
+  const t = calc(), d = S.result, i = S.input;
+  const j = { id: S.jobId || 'j' + Date.now(), createdAt: Date.now(), mechanic: $('#who').value.trim(), location: t.r.location, state: $('#state').value,
+    car: i.car, engine: i.engine, miles: i.miles, vin: i.vin, when: i.when, where: i.where, problem: i.problem, codes: i.codes,
+    problems: d.problems.map((p, pi) => ({ label: p.label, confidence: p.confidence, causes: p.causes.map(c => c.title), chosen: S.chosen[pi], chosenTitle: S.est[pi].title,
+      lines: S.est[pi].lines.map(l => ({ name: l.name, qty: l.qty, price: l.price, src: l.src })), hours: Number(S.est[pi].hours) || 0 })),
+    rates: t.r, totals: t };
+  j.text = jobText(j);
+  return j;
 }
 function jobText(j) {
   const L = ['ESTIMATE FOR OWNER REVIEW (recommendation only)'];
   L.push(`${j.car}${j.engine ? ' ' + j.engine : ''}${j.miles ? ' · ' + j.miles + ' mi' : ''}${j.vin ? ' · VIN ' + j.vin : ''}`);
-  const areaName = (AREAS.find(a => a[0] === j.area) || [])[1], taps = [...(j.sym || []), ...(j.when || []), ...(j.where || [])];
-  if (areaName || taps.length) L.push(`Problem: ${[areaName, taps.join(', ')].filter(Boolean).join(': ')}`);
+  const ctx = [j.when?.length ? 'When: ' + j.when.join(', ') : '', j.where?.length ? 'Where: ' + j.where.join(', ') : ''].filter(Boolean).join(' · ');
+  if (ctx) L.push(ctx);
   if (j.problem) L.push(`Customer says: ${j.problem}`);
   if (j.codes?.length) L.push(`Codes: ${j.codes.join(' ')}`);
-  L.push(`Likely cause: ${j.chosenTitle} (confidence ${j.confidence})`);
-  const others = (j.causes || []).filter((_, i) => i !== j.chosen);
-  if (others.length) L.push(`Also possible: ${others.join('; ')}`);
-  L.push('');
-  for (const l of j.lines || []) L.push(`${l.name} ${l.qty} × ${money(l.price)} = ${money(l.qty * l.price)}${l.src === 'Entered' ? '' : l.src.startsWith('AI') ? ' (AI estimate)' : ' (sample price)'}`);
+  const many = j.problems.length > 1;
+  j.problems.forEach((p, pi) => {
+    L.push('', many ? `PROBLEM ${pi + 1}: ${p.label}` : `Problem: ${p.label}`);
+    L.push(`Likely cause: ${p.chosenTitle} (confidence ${p.confidence})`);
+    const others = p.causes.filter((_, ci) => ci !== p.chosen);
+    if (others.length) L.push(`Also possible: ${others.join('; ')}`);
+    for (const l of p.lines) L.push(`${l.name} ${l.qty} × ${money(l.price)} = ${money(l.qty * l.price)}${l.src === 'Entered' ? '' : l.src.startsWith('AI') ? ' (AI estimate)' : ' (sample price)'}`);
+    L.push(`Labor: ${p.hours} hr`);
+  });
   const t = j.totals, r = j.rates;
+  L.push('', many ? 'ALL PROBLEMS' : 'TOTAL');
+  L.push(`Parts: ${money(t.parts)}`);
   L.push(`Parts markup ${r.markupPct}%: ${money(t.markup)}`);
-  L.push(`Labor ${j.hours} hr × ${money(r.laborRate)}: ${money(t.labor)}`);
+  L.push(`Labor ${t.hours} hr × ${money(r.laborRate)}: ${money(t.labor)}`);
   L.push(`Shop supplies ${r.suppliesPct}%: ${money(t.supplies)}`);
   L.push(`Tax: ${money(t.tax)}`);
   L.push(`RECOMMENDED: ${money(t.total)}`);
-  L.push('');
-  L.push(`${j.mechanic || 'Mechanic'}${j.location ? ' · ' + j.location : ''}`);
+  L.push('', [j.mechanic || 'Mechanic', j.location, j.state].filter(Boolean).join(' · '));
   return L.join('\n');
 }
 const smsHref = txt => `sms:${$('#owner').value.replace(/[^0-9+]/g, '')}?&body=${encodeURIComponent(txt)}`;
-for (const id of ['who', 'owner']) $('#' + id).addEventListener('input', () => { local.set(id, $('#' + id).value); shopSummary(); if (S.result) renderTotals(); });
-function saveJob() { const j = currentJob(); S.jobId = j.id; const list = local.get('jobs', []).filter(x => x.id !== j.id); list.unshift(j); local.set('jobs', list.slice(0, 30)); }
-$('#sms').addEventListener('click', () => { saveJob(); $('#sms').href = smsHref(jobText(currentJob())); show($('#sendOk'), 'Opening Messages. Saved under Recent.'); });
+function saveJob() { const j = currentJob(); S.jobId = j.id; const list = local.get('jobs', []).filter(x => x.id !== j.id); list.unshift(j); local.set('jobs', list.slice(0, 30)); return j; }
+$('#sms').addEventListener('click', () => { const j = saveJob(); $('#sms').href = smsHref(j.text); show($('#sendOk'), 'Opening Messages. Saved under Recent.'); });
 $('#copy').onclick = async () => {
-  saveJob(); const txt = jobText(currentJob());
+  const txt = saveJob().text;
   try { await navigator.clipboard.writeText(txt); show($('#sendOk'), 'Copied. Saved under Recent.'); $('#copyBox').hidden = true; }
   catch { $('#copyTxt').value = txt; $('#copyBox').hidden = false; $('#copyTxt').focus(); $('#copyTxt').select(); }
 };
 function resetJob() {
   for (const id of ['miles', 'engine', 'vin', 'prob', 'codes', 'modelTxt']) $('#' + id).value = '';
   yearSel.value = ''; makeSel.value = ''; show($('#vinNote')); loadModels();
-  stopTalk(); show($('#talkNote')); Object.assign(pick, { area: '', open: true }); pick.sym.clear(); pick.when.clear(); pick.where.clear(); renderPick();
+  stopTalk(); show($('#talkNote')); pick.areas = []; pick.sym = {}; pick.when.clear(); pick.where.clear(); renderPick();
   for (const p of S.photos) URL.revokeObjectURL(p.url);
-  Object.assign(S, { photos: [], sel: -1, result: null, lines: [], hours: 0, input: null, jobId: null });
-  renderPhotos(); $('#result').hidden = $('#estimate').hidden = $('#copyBox').hidden = true; $('#go').textContent = 'Diagnose';
+  Object.assign(S, { photos: [], sel: -1, result: null, chosen: [], est: [], input: null, jobId: null });
+  renderPhotos(); $('#result').hidden = $('#estimate').hidden = $('#copyBox').hidden = true; show($('#sendOk')); $('#go').textContent = 'Diagnose';
 }
 $('#newJob').onclick = () => { resetJob(); scrollTo(0, 0); };
 $('#example').onclick = async () => {
   resetJob();
   yearSel.value = '2010'; makeSel.value = 'Toyota'; $('#miles').value = '142300'; $('#engine').value = '1.5L 4-cyl';
-  Object.assign(pick, { area: 'brakes', open: false }); pick.sym.add('Grinding'); pick.when.add('Cold start'); pick.when.add('When braking'); pick.where.add('Front left'); renderPick();
-  $('#prob').value = 'Grinding from the front when braking, worse when cold';
+  pick.areas = ['brakes', 'leak']; pick.sym = { brakes: new Set(['Grinding']), leak: new Set(['Oil']) };
+  pick.when.add('Cold start'); pick.when.add('When braking'); pick.where.add('Front left'); renderPick();
+  $('#prob').value = 'Grinding from the front when braking, worse when cold. Also leaving oil spots in the driveway.';
   await loadModels('Yaris');
 };
 function renderRecent() {
   const list = local.get('jobs', []);
   $('#recentNote').textContent = list.length ? 'Jobs you texted or copied from this phone.' : 'Nothing yet. Jobs show up here after you text or copy an estimate.';
   const when = ms => { const d = new Date(Number(ms)); return isNaN(d) ? '' : d.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
-  $('#recent').innerHTML = list.map(j => `<div class="card job" data-id="${esc(j.id)}">
+  $('#recent').innerHTML = list.map(j => {
+    const what = Array.isArray(j.problems) ? j.problems.map(p => p.chosenTitle).join(' + ') : j.chosenTitle;
+    const txt = j.text || [j.car, j.chosenTitle, 'RECOMMENDED: ' + money(j.totals?.total)].join('\n');
+    return `<div class="card job" data-id="${esc(j.id)}">
     <div class="row"><span class="t">${esc(j.car)}</span><span class="m">${esc(money(j.totals?.total))}</span></div>
-    <p class="p">${esc(j.chosenTitle)} · ${esc(when(j.createdAt))}</p>
-    <div class="btns"><a class="btn" href="${esc(smsHref(jobText(j)))}">Text again</a><button class="btn" type="button" data-del>Delete</button></div></div>`).join('');
+    <p class="p">${esc(what)} · ${esc(when(j.createdAt))}</p>
+    <div class="btns"><a class="btn" href="${esc(smsHref(txt))}">Text again</a><button class="btn" type="button" data-del>Delete</button></div></div>`; }).join('');
 }
 $('#recent').addEventListener('click', e => {
   const b = e.target.closest('[data-del]'); if (!b) return;
@@ -885,24 +987,27 @@ $('#recent').addEventListener('click', e => {
 });
 
 /* ---------- views + start ---------- */
+const VIEWS = ['new', 'recent', 'settings'];
 function route() {
   const setup = /^#k=(.+)$/.exec(location.hash);
   if (setup) { local.set('key', decodeURIComponent(setup[1]).trim()); history.replaceState(null, '', location.pathname + location.search + '#new'); }
   renderMode();
-  const v = location.hash === '#recent' ? 'recent' : 'new';
+  const v = VIEWS.find(x => location.hash === '#' + x) || 'new';
   for (const el of document.querySelectorAll('[data-view]')) el.hidden = el.dataset.view !== v;
   for (const a of document.querySelectorAll('.tabs a')) a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false');
   if (v === 'recent') renderRecent();
+  if (v === 'settings') { show($('#setOk'), 'Saved on this phone as you type.'); scrollTo(0, 0); }
+  if (v === 'new' && S.result) renderTotals();
 }
 addEventListener('hashchange', route);
-$('#who').value = local.get('who', ''); $('#owner').value = local.get('owner', '');
+$('#who').value = local.get('who', ''); $('#owner').value = local.get('owner', ''); $('#state').value = local.get('state', '');
 const saved = local.get('rates', null); fillRates(saved); $('#rLoc').value = saved?.location || '';
-renderPhotos(); renderPick(); route(); rateNote(); $('#shopSet').open = !shopSummary();
+renderPhotos(); renderPick(); route(); rateNote(); stateNote();
 fetch('rates.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(v => {
   shopRates = Array.isArray(v?.locations) ? v.locations.filter(x => x && typeof x.location === 'string') : [];
   $('#locs').innerHTML = shopRates.map(x => `<option value="${esc(x.location)}"></option>`).join('');
   const known = shopRates.find(x => x.location === $('#rLoc').value.trim()); if (known) fillRates(known);
-  rateNote(); shopSummary();
+  rateNote();
 }).catch(() => {});
 }
 </script>
