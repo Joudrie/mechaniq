@@ -552,7 +552,7 @@ $('#talk').onclick = () => {
   try { rec.start(); setTalk(true); show($('#talkNote'), 'Listening. Say what the customer told you, then tap Stop.'); }
   catch { rec = null; box.focus(); show($('#talkNote'), 'Tap the mic on your keyboard and talk.'); }
 };
-let modelReq = 0, recalls = [], recallKey = '', recallP = Promise.resolve(), complaints = null;
+let modelReq = 0, recalls = [], recallKey = '', recallP = Promise.resolve(), complaints = null, complaintsCar = '';
 const carDone = () => !!(yearSel.value && makeSel.value && (modelSel.value === '__other' ? $('#modelTxt').value.trim() : modelSel.value));
 function badge(k, on) { const b = $('#n-' + k); if (b.classList.contains('done') === on) return; b.classList.toggle('done', on); b.innerHTML = on ? CHECK : b.dataset.n; }
 function refresh() {
@@ -604,11 +604,16 @@ function loadRecalls() {
   if (key === recallKey) return recallP;
   recallKey = key; complaints = null;
   const qs = `make=${encodeURIComponent(mk)}&model=${encodeURIComponent(md)}&modelYear=${y}`;
-  const cP = fetch(`https://api.nhtsa.gov/complaints/complaintsByVehicle?${qs}`).then(r => r.json()).then(d => {
-    if (key !== recallKey) return;
-    complaints = (d.results || []).map(x => ({ comp: String(x.components || ''), text: String(x.summary || '').replace(/\s+/g, ' ').trim(), date: String(x.dateComplaintFiled || '') }))
+  // NHTSA files some trucks under another name (Silverado is "Silverado 1500"), so try that when the plain name finds nothing.
+  const getC = m => fetch(`https://api.nhtsa.gov/complaints/complaintsByVehicle?make=${encodeURIComponent(mk)}&model=${encodeURIComponent(m)}&modelYear=${y}`).then(r => r.json()).catch(() => ({}));
+  const cP = (async () => {
+    let name = md, d = await getC(md);
+    if (Array.isArray(d.results) && !d.results.length && !/\d/.test(md)) { const d2 = await getC(md + ' 1500'); if (d2.results?.length) { d = d2; name = md + ' 1500'; } }
+    if (key !== recallKey || !Array.isArray(d.results)) return;
+    complaintsCar = `${y} ${mk} ${name}`;
+    complaints = d.results.map(x => ({ comp: String(x.components || ''), text: String(x.summary || '').replace(/\s+/g, ' ').trim(), date: String(x.dateComplaintFiled || '') }))
       .filter(x => x.text).sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
-  }).catch(() => {});
+  })();
   return recallP = Promise.all([fetchRecalls(key, qs, box), cP]);
 }
 async function fetchRecalls(key, qs, box) {
@@ -776,8 +781,8 @@ function userText(inp, n) {
     `Customer's words (may be voice-to-text, so expect transcription slips): ${inp.problem || 'none'}`,
     `Scanner codes: ${inp.codes.length ? inp.codes.join(', ') : 'none'}`,
     `Open recalls for this model (NHTSA): ${recalls.length ? recalls.slice(0, 12).map(r => `${r.campaign} ${r.component}`).join('; ') : 'none found'}`,
-    complaints ? `Owner complaints to NHTSA for this model: ${complaints.length} in total.${inp.areas.map((p, i) => { const m = complaintsFor(p.area);
-      return `\n${i + 1}. ${areaName(p.area)}: ${m.length}${m.slice(0, 3).map(x => `\n   - "${x.text.slice(0, 220)}"`).join('')}`; }).join('')}` : 'Owner complaints to NHTSA: not available.',
+    !complaints ? 'Owner complaints to NHTSA: not available.' : !complaints.length ? "Owner complaints to NHTSA: none on file under this model name (NHTSA's data has gaps; this doesn't mean the model has no known problems)." : `Owner complaints to NHTSA for the ${complaintsCar}: ${complaints.length} in total.${inp.areas.map((p, i) => { const m = complaintsFor(p.area);
+      return `\n${i + 1}. ${areaName(p.area)}: ${m.length}${m.slice(0, 3).map(x => `\n   - "${x.text.slice(0, 220)}"`).join('')}`; }).join('')}`,
     n ? `${n} photo(s) above. A thick see-through red highlight, if present, marks the area in question.` : 'No photos: diagnose from the description and codes.'].join('\n');
 }
 const toB64 = p => { const c = document.createElement('canvas'); c.width = p.w; c.height = p.h; paint(c.getContext('2d'), p); return c.toDataURL('image/jpeg', 0.85).split(',')[1]; };
@@ -922,7 +927,7 @@ function complaintBox(area) {
   const m = complaintsFor(area); if (!m.length) return '';
   const day = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString([], { month: 'short', year: 'numeric' }); };
   return `<details class="more"><summary>${m.length} owner complaint${m.length > 1 ? 's' : ''} like this (NHTSA)<svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-    <p class="muted small" style="font-weight:600">Filed by owners of this model. ${complaints.length} complaints in all; newest first.</p>
+    <p class="muted small" style="font-weight:600">Filed by owners of the ${esc(complaintsCar)}. ${complaints.length} complaints in all; newest first.</p>
     <ul class="cmp">${m.slice(0, 5).map(x => `<li><b>${esc(title(x.comp.split(',')[0]))} · ${esc(day(x.date))}</b>${esc(x.text.slice(0, 260))}${x.text.length > 260 ? '…' : ''}</li>`).join('')}</ul></details>`;
 }
 // Links only: search pages built from the car and the cause, the shop's own login, the carmaker's site. Nothing here is generated by the AI.
