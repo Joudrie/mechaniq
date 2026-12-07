@@ -71,10 +71,11 @@ input.mono{text-transform:uppercase}
 .note{font-size:13px;font-weight:600;margin-top:4px}
 .note.bad{color:var(--bad)}
 /* buttons */
-.btn{min-height:48px;padding:0 16px;border-radius:8px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:700 16px "IBM Plex Sans",system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-decoration:none}
+.btn{min-height:48px;padding:0 16px;border-radius:8px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:700 16px "IBM Plex Sans",system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-decoration:none;transition:background-color .15s,color .15s,border-color .15s}
 .btn:active{transform:translateY(1px)}
 .btn.pri{background:var(--ink);color:var(--y);width:100%}
 .btn:disabled{opacity:.45;cursor:default;transform:none}
+.btn[aria-busy=true]{opacity:1;cursor:progress}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 .btns .btn{flex:1 1 140px}
 .linkbtn{background:none;border:0;padding:0;font:700 13px "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);text-decoration:underline;cursor:pointer;min-height:48px;display:inline-flex;align-items:center}
@@ -157,11 +158,28 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
 .privacy p{margin:0}
 .privacy svg.i{margin-top:2px}
 .vh{font-size:19px;margin-bottom:16px}
+/* step numbers turn into checks when a card is done */
+.sh{display:flex;align-items:center;gap:8px}
+.n{width:24px;height:24px;flex:none;border:2px solid var(--ink);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font:600 13px "IBM Plex Mono",monospace}
+.n.done{background:var(--ink);color:var(--y)}
+.n svg.i{width:14px;height:14px;stroke-width:3.5}
+/* what the Diagnose button will use */
+.sum{margin:0 0 8px;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sum .miss{color:var(--muted);font-weight:500}
+.act.after{position:static}
+.act.after .btn.pri{background:var(--paper);color:var(--ink)}
+/* loading placeholder for causes */
+.skel{height:12px;background:#e4e4e4;border-radius:8px;margin-top:8px}
+.skel.t{height:16px;width:55%;margin-top:0}
+/* send bar stays in reach while the estimate is edited */
+.sendbar{position:sticky;bottom:0;background:var(--paper);padding:16px 0 8px;margin-top:8px;border-top:1px solid var(--rule)}
+.sendbar .num{font-size:15px}
+.jtxt{font:600 13px/1.45 "IBM Plex Mono",monospace;white-space:pre-wrap;margin:0 0 16px}
 @media(min-width:600px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:400px){.brand{font-size:15px}.tabs{gap:4px}.tabs a{padding:0 8px}}
 @media(max-width:340px){.brand{display:none}.top .in{justify-content:flex-end}}
 @media(max-width:600px){.rates{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(prefers-reduced-motion:reduce){.btn:active{transform:none}}
+@media(prefers-reduced-motion:reduce){.btn:active{transform:none}.btn{transition:none}}
 </style>
 </head>
 <body>
@@ -188,10 +206,10 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
 
 <main>
 <div data-view="new" class="col">
-  <div class="proto"><span id="modeTxt"></span><button class="linkbtn" id="example" type="button">Fill in an example</button></div>
+  <div class="proto"><span id="modeTxt"></span><button class="linkbtn" id="example" type="button">Try an example</button></div>
 
   <section class="card" aria-labelledby="h-car">
-    <h2 id="h-car">Car</h2>
+    <h2 id="h-car" class="sh"><span class="n" id="n-car" data-n="1" aria-hidden="true">1</span>Car</h2>
     <div class="g2">
       <div class="f"><label for="year">Year</label><select id="year"><option value="">Year</option></select></div>
       <div class="f"><label for="make">Make</label><select id="make"><option value="">Make</option></select></div>
@@ -207,7 +225,7 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
   </section>
 
   <section class="card" aria-labelledby="h-prob">
-    <h2 id="h-prob">What's wrong</h2>
+    <h2 id="h-prob" class="sh"><span class="n" id="n-prob" data-n="2" aria-hidden="true">2</span>What's wrong</h2>
     <p class="muted small" style="font-weight:600">Tap everything that's wrong. Tap again to unselect.</p>
     <div class="tiles" id="tiles" role="group" aria-label="Problem areas"></div>
     <div id="chipsWrap" hidden>
@@ -223,7 +241,7 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
   </section>
 
   <section class="card" aria-labelledby="h-photo">
-    <h2 id="h-photo">Photos <span class="hint" id="photoCount"></span></h2>
+    <h2 id="h-photo" class="sh"><span class="n" id="n-photo" data-n="3" aria-hidden="true">3</span>Photos <span class="hint" id="photoCount"></span></h2>
     <p class="muted small" style="font-weight:600">Flashlight on. Take the photo, then highlight the problem with your finger.</p>
     <div class="nophoto" id="noPhoto">No photo yet.</div>
     <div class="ed" id="edWrap" hidden><canvas id="ed" aria-label="Selected photo. Draw on it with your finger to highlight the problem."></canvas></div>
@@ -233,7 +251,7 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
       <button class="btn" id="lib" type="button"><svg class="i"><use href="#i-image"/></svg>From library</button>
     </div>
     <div class="btns" id="editBtns" style="margin-top:8px" hidden>
-      <button class="btn" id="clearC" type="button"><svg class="i"><use href="#i-undo"/></svg>Clear</button>
+      <button class="btn" id="undo" type="button"><svg class="i"><use href="#i-undo"/></svg>Undo mark</button>
       <button class="btn" id="retake" type="button"><svg class="i"><use href="#i-camera"/></svg>Retake</button>
       <button class="btn" id="rmPhoto" type="button"><svg class="i"><use href="#i-x"/></svg>Remove</button>
     </div>
@@ -242,7 +260,8 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
     <input type="file" id="fLib" accept="image/*" multiple hidden>
   </section>
 
-  <div class="act">
+  <div class="act" id="act">
+    <p class="sum" id="sum"></p>
     <button class="btn pri" id="go" type="button">Diagnose</button>
     <ol class="steps" id="steps" hidden></ol>
     <p class="small" id="keepOpen" hidden style="font-weight:600;margin:8px 0 0">Keep this screen open. Claude usually takes 20 to 60 seconds.</p>
@@ -261,7 +280,7 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
     <div id="estProbs"></div>
     <div class="tot" id="tot"></div>
     <p class="rule">Recommendation only. The owner sets the price; nobody quotes the customer from this.</p>
-    <a class="btn pri" id="sms" style="margin-top:16px" href="#"><svg class="i"><use href="#i-msg"/></svg>Text it to the owner</a>
+    <div class="sendbar"><a class="btn pri" id="sms" href="#"><svg class="i"><use href="#i-msg"/></svg>Text owner <span class="num" id="smsTot"></span></a></div>
     <div class="btns" style="margin-top:8px">
       <button class="btn" id="copy" type="button"><svg class="i"><use href="#i-copy"/></svg>Copy</button>
       <button class="btn" id="newJob" type="button">New job</button>
@@ -436,6 +455,7 @@ function renderPick() {
   $('#chipsWrap').hidden = !pick.areas.length;
   $('#whenChips').innerHTML = WHEN.map(v => chip('when', v, pick.when.has(v))).join('');
   $('#whereChips').innerHTML = WHERE.map(v => chip('where', v, pick.where.has(v))).join('');
+  refresh();
 }
 $('#tiles').onclick = e => {
   const b = e.target.closest('[data-area]'); if (!b) return;
@@ -479,7 +499,7 @@ $('#talk').onclick = () => {
   rec.onresult = e => {
     let said = ''; for (let i = 0; i < e.results.length; i++) said += e.results[i][0].transcript;
     said = said.trim(); if (said) said = said[0].toUpperCase() + said.slice(1);
-    box.value = [base, said].filter(Boolean).join(' ');
+    box.value = [base, said].filter(Boolean).join(' '); refresh();
   };
   rec.onerror = e => { if (e.error !== 'aborted') show($('#talkNote'), TALK_ERR[e.error] || "Voice didn't work. Tap the box and use the mic on your keyboard."); };
   rec.onend = () => { rec = null; setTalk(false); if ($('#talkNote').textContent.startsWith('Listening')) show($('#talkNote')); };
@@ -487,6 +507,18 @@ $('#talk').onclick = () => {
   catch { rec = null; box.focus(); show($('#talkNote'), 'Tap the mic on your keyboard and talk.'); }
 };
 let modelReq = 0, recalls = [], recallKey = '';
+const carDone = () => !!(yearSel.value && makeSel.value && (modelSel.value === '__other' ? $('#modelTxt').value.trim() : modelSel.value));
+function badge(k, on) { const b = $('#n-' + k); if (b.classList.contains('done') === on) return; b.classList.toggle('done', on); b.innerHTML = on ? CHECK : b.dataset.n; }
+function refresh() {
+  const car = carDone(), prob = pick.areas.length > 0 || !!$('#prob').value.trim(), n = S.photos.length;
+  badge('car', car); badge('prob', prob); badge('photo', n > 0);
+  const miss = t => `<span class="miss">${t}</span>`;
+  $('#sum').innerHTML = [
+    car ? esc(carText()) : miss('Pick the car'),
+    prob ? esc(pick.areas.length ? pick.areas.map(areaName).join(' + ') : 'Described') : miss("Tap what's wrong"),
+    n ? `${n} photo${n > 1 ? 's' : ''}` : miss('No photo')
+  ].join(' · ');
+}
 function carText() {
   const model = modelSel.value === '__other' ? $('#modelTxt').value.trim() : modelSel.value;
   return [yearSel.value, makeSel.value, model].filter(Boolean).join(' ');
@@ -494,7 +526,7 @@ function carText() {
 async function loadModels(pick) {
   const y = yearSel.value, mk = makeSel.value, id = ++modelReq;
   modelSel.innerHTML = ''; show($('#modelNote'));
-  if (!y || !mk) { modelSel.add(new Option('Pick year and make first', '')); modelSel.disabled = true; $('#modelTxt').hidden = true; return; }
+  if (!y || !mk) { modelSel.add(new Option('Pick year and make first', '')); modelSel.disabled = true; $('#modelTxt').hidden = true; refresh(); return; }
   modelSel.add(new Option('Loading models…', '')); modelSel.disabled = true;
   let names = [];
   try {
@@ -514,7 +546,7 @@ async function loadModels(pick) {
     if (hit) modelSel.value = hit; else { modelSel.value = '__other'; $('#modelTxt').value = pick; }
   }
   $('#modelTxt').hidden = modelSel.value !== '__other';
-  loadRecalls();
+  refresh(); loadRecalls();
 }
 yearSel.onchange = () => loadModels(); makeSel.onchange = () => loadModels();
 modelSel.onchange = () => { $('#modelTxt').hidden = modelSel.value !== '__other'; if (!$('#modelTxt').hidden) $('#modelTxt').focus(); loadRecalls(); };
@@ -567,7 +599,7 @@ const S = { photos: [], sel: -1, replaceAt: null, result: null, chosen: [], est:
 $('#take').onclick = () => { S.replaceAt = null; fTake.click(); };
 $('#lib').onclick = () => { S.replaceAt = null; fLib.click(); };
 $('#retake').onclick = () => { S.replaceAt = S.sel; fTake.click(); };
-$('#clearC').onclick = () => { const p = S.photos[S.sel]; if (p) { p.strokes = []; drawEd(); } };
+$('#undo').onclick = () => { const p = S.photos[S.sel]; if (p?.strokes.length) { p.strokes.pop(); drawEd(); } };
 $('#rmPhoto').onclick = () => { const p = S.photos[S.sel]; if (!p) return; URL.revokeObjectURL(p.url); S.photos.splice(S.sel, 1); S.sel = Math.min(S.sel, S.photos.length - 1); renderPhotos(); };
 for (const f of [fTake, fLib]) f.addEventListener('change', async () => {
   const files = [...f.files]; f.value = ''; show($('#photoErr'));
@@ -597,14 +629,14 @@ function paint(c, p) {
     c.stroke();
   }
 }
-function drawEd() { const p = S.photos[S.sel]; if (!p) return; if (cv.width !== p.w || cv.height !== p.h) { cv.width = p.w; cv.height = p.h; } paint(cx, p); }
+function drawEd() { const p = S.photos[S.sel]; if (!p) return; if (cv.width !== p.w || cv.height !== p.h) { cv.width = p.w; cv.height = p.h; } paint(cx, p); $('#undo').disabled = !p.strokes.length; }
 function renderPhotos() {
   const n = S.photos.length;
   $('#noPhoto').hidden = n > 0; $('#edWrap').hidden = n === 0; $('#editBtns').hidden = n === 0;
   $('#photoCount').textContent = n ? `(${n} of ${MAX_PHOTOS})` : '';
   $('#take').disabled = $('#lib').disabled = n >= MAX_PHOTOS;
   $('#thumbs').innerHTML = n > 1 ? S.photos.map((p, i) => `<button type="button" class="thumb" data-i="${i}" aria-pressed="${i === S.sel}" aria-label="Photo ${i + 1}"><img alt="" src="${esc(p.url)}"></button>`).join('') : '';
-  drawEd();
+  drawEd(); refresh();
 }
 $('#thumbs').onclick = e => { const b = e.target.closest('.thumb'); if (b) { S.sel = +b.dataset.i; renderPhotos(); } };
 let cur = null, frame = 0;
@@ -755,12 +787,19 @@ $('#stop').onclick = () => S.ctl?.abort();
 $('#go').onclick = async () => {
   stopTalk();
   const inp = readInput(); show($('#goErr'));
-  if (!inp.car || !(inp.areas.length || inp.problem)) { show($('#goErr'), "Pick the car and what's wrong first."); (inp.car ? $('#tiles .tile') : yearSel).focus(); return; }
+  if (!carDone() || !(inp.areas.length || inp.problem)) {
+    show($('#goErr'), !carDone() ? 'Pick the year, make and model first.' : "Tap what's wrong first.");
+    (!yearSel.value ? yearSel : !makeSel.value ? makeSel : !carDone() ? (modelSel.value === '__other' ? $('#modelTxt') : modelSel) : $('#tiles .tile')).focus(); return;
+  }
   const ai = aiOn(), go = $('#go');
   const names = ai ? ['Checking open recalls with NHTSA', 'Preparing photos', 'Claude is looking'] : ['Checking open recalls with NHTSA', 'Matching sample causes'];
   $('#steps').innerHTML = names.map((t, i) => `<li data-s="${i + 1}">${t}${ai && i === 2 ? ' <span class="num" id="secs"></span>' : ''}</li>`).join('');
   const step = n => { for (const li of $('#steps').children) { const k = +li.dataset.s; li.className = k < n ? 'done' : k === n ? 'on' : ''; } };
-  go.disabled = true; go.textContent = 'Diagnosing…'; $('#steps').hidden = false; $('#keepOpen').hidden = $('#stop').hidden = !ai;
+  go.disabled = true; go.setAttribute('aria-busy', 'true'); go.textContent = 'Diagnosing…'; $('#steps').hidden = false; $('#keepOpen').hidden = $('#stop').hidden = !ai;
+  const prev = { title: $('#dxTitle').textContent, dx: $('#dx').innerHTML, sample: $('#sampleTag').hidden, result: $('#result').hidden, est: $('#estimate').hidden };
+  $('#dxTitle').textContent = 'Finding likely causes'; $('#sampleTag').hidden = true; $('#estimate').hidden = true;
+  $('#dx').innerHTML = '<p class="muted small" style="font-weight:600">Causes show up here when the check is done.</p>' + [1, 2, 3].map(() => '<div class="cause" aria-hidden="true"><div class="skel t"></div><div class="skel"></div><div class="skel" style="width:80%"></div></div>').join('');
+  $('#result').hidden = false; $('#result').setAttribute('aria-busy', 'true');
   let tick = 0;
   try {
     step(1); await loadRecalls();
@@ -774,13 +813,14 @@ $('#go').onclick = async () => {
     S.result = d; S.input = { ...inp, photos: S.photos.length }; S.jobId = null;
     S.chosen = d.problems.map(p => Math.max(0, p.causes.findIndex(c => c.parts.length || c.laborHours)));
     S.est = d.problems.map((p, pi) => estFrom(p.causes[S.chosen[pi]]));
-    renderResult(); renderEstimate(); go.textContent = 'Diagnose again';
+    renderResult(); renderEstimate(); go.textContent = 'Diagnose again'; $('#act').classList.add('after');
     $('#result').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   } catch (e) {
     show($('#goErr'), e?.name === 'AbortError' ? 'Stopped. Tap Diagnose to try again.' : e instanceof Fail ? e.message : 'Something went wrong. Tap Diagnose to try again.');
     go.textContent = S.result ? 'Diagnose again' : 'Diagnose';
+    $('#dxTitle').textContent = prev.title; $('#dx').innerHTML = prev.dx; $('#sampleTag').hidden = prev.sample; $('#result').hidden = prev.result; $('#estimate').hidden = prev.est;
   } finally {
-    clearInterval(tick); S.ctl = null; go.disabled = false; $('#steps').hidden = $('#keepOpen').hidden = $('#stop').hidden = true;
+    clearInterval(tick); S.ctl = null; go.disabled = false; go.removeAttribute('aria-busy'); $('#steps').hidden = $('#keepOpen').hidden = $('#stop').hidden = true; $('#result').removeAttribute('aria-busy');
   }
 };
 const CONF = { high: 'High', medium: 'Medium', low: 'Low' };
@@ -814,7 +854,7 @@ $('#dx').onclick = e => {
   S.chosen[pi] = ci; S.est[pi] = estFrom(S.result.problems[pi].causes[ci]);
   renderResult(); renderEstimate(); show($('#sendOk')); $('#copyBox').hidden = true;
 };
-for (const ev of ['input', 'change']) $('[data-view=new]').addEventListener(ev, e => { if (e.target.closest('.card') && !e.target.closest('#estimate')) show($('#goErr')); });
+for (const ev of ['input', 'change']) $('[data-view=new]').addEventListener(ev, e => { if (e.target.closest('.card') && !e.target.closest('#estimate')) { show($('#goErr')); refresh(); } });
 
 /* ---------- estimate: one section per problem, one total ---------- */
 function estFrom(c) {
@@ -902,6 +942,7 @@ function renderTotals() {
   const t = calc(); setLine();
   const rows = [['Parts', t.parts], [`Parts markup ${t.r.markupPct}%`, t.markup], [`Labor ${t.hours} hr × ${money(t.r.laborRate)}`, t.labor], [`Shop supplies ${t.r.suppliesPct}%`, t.supplies], ['Tax', t.tax]];
   $('#tot').innerHTML = (S.est.length > 1 ? '<div><span><b>All problems</b></span><span></span></div>' : '') + rows.map(([a, b]) => `<div><span>${esc(a)}</span><span class="num">${esc(money(b))}</span></div>`).join('') + `<div class="big"><span>Recommended</span><span class="num">${esc(money(t.total))}</span></div>`;
+  $('#smsTot').textContent = money(t.total);
   if (S.result) $('#sms').href = smsHref(currentJob().text);
 }
 
@@ -957,7 +998,7 @@ function resetJob() {
   stopTalk(); show($('#talkNote')); pick.areas = []; pick.sym = {}; pick.when.clear(); pick.where.clear(); renderPick();
   for (const p of S.photos) URL.revokeObjectURL(p.url);
   Object.assign(S, { photos: [], sel: -1, result: null, chosen: [], est: [], input: null, jobId: null });
-  renderPhotos(); $('#result').hidden = $('#estimate').hidden = $('#copyBox').hidden = true; show($('#sendOk')); $('#go').textContent = 'Diagnose';
+  renderPhotos(); $('#result').hidden = $('#estimate').hidden = $('#copyBox').hidden = true; show($('#sendOk')); $('#go').textContent = 'Diagnose'; $('#act').classList.remove('after'); show($('#goErr'));
 }
 $('#newJob').onclick = () => { resetJob(); scrollTo(0, 0); };
 $('#example').onclick = async () => {
@@ -971,6 +1012,7 @@ $('#example').onclick = async () => {
 function renderRecent() {
   const list = local.get('jobs', []);
   $('#recentNote').textContent = list.length ? 'Jobs you texted or copied from this phone.' : 'Nothing yet. Jobs show up here after you text or copy an estimate.';
+  if (!list.length) { $('#recent').innerHTML = '<a class="btn pri" href="#new" style="margin-top:8px">Start a new job</a>'; return; }
   const when = ms => { const d = new Date(Number(ms)); return isNaN(d) ? '' : d.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
   $('#recent').innerHTML = list.map(j => {
     const what = Array.isArray(j.problems) ? j.problems.map(p => p.chosenTitle).join(' + ') : j.chosenTitle;
@@ -978,6 +1020,7 @@ function renderRecent() {
     return `<div class="card job" data-id="${esc(j.id)}">
     <div class="row"><span class="t">${esc(j.car)}</span><span class="m">${esc(money(j.totals?.total))}</span></div>
     <p class="p">${esc(what)} · ${esc(when(j.createdAt))}</p>
+    <details class="more"><summary>Show the estimate<svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></summary><pre class="jtxt">${esc(txt)}</pre></details>
     <div class="btns"><a class="btn" href="${esc(smsHref(txt))}">Text again</a><button class="btn" type="button" data-del>Delete</button></div></div>`; }).join('');
 }
 $('#recent').addEventListener('click', e => {
