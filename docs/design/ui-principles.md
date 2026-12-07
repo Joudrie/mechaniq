@@ -40,6 +40,10 @@ Applies to every screen we build. It's based on the owner's anti-vibe-coded refe
 - **[rule]** Color never carries meaning alone. Confidence always shows the word ("High", "Medium", "Low") next to its color.
 - **[rule]** Owner's choice (Dec 2026): shop yellow `#FFD400` ground, black `#0b0b0b` ink and bars, white fields and cards. Always light: the phone's dark mode doesn't change it.
 - **[rule]** The photo mark is a thick, see-through red highlighter (`rgba(255,0,0,.45)`), never a thin line.
+- **[rule]** Owner's choice (Dec 2026), logo: the wordmark is MECHANIQ in IBM Plex Sans Bold capitals, "MECHAN" in shop yellow and "IQ" in white, on the black bar. The app icon stacks the same two parts: small yellow "MECHAN" over a large white "IQ" on black.
+
+### Detail stays optional
+- **[rule]** Owner's direction (Dec 2026): the fewest buttons with the most accuracy. The default view is the answer (most likely cause, the check, the cost, confidence). Everything else (other causes, "How we got this", sources, editing the estimate, the math behind the total, optional inputs) sits in a closed dropdown that anyone can open to learn more.
 
 ### Components
 - **[rule]** One corner radius for all controls, cards, inputs, sheets and photos: **8 px**. Pills and circles are not used.

@@ -45,6 +45,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.5;stro
 .top{position:sticky;top:0;z-index:5;background:var(--ink)}
 .top .in{max-width:720px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:8px;justify-content:space-between}
 .brand{font-weight:700;font-size:18px;color:var(--y);text-decoration:none;text-transform:uppercase}
+.brand .iq{color:#fff}
 .tabs{display:flex;gap:8px}
 .tabs a{min-height:48px;display:inline-flex;align-items:center;padding:0 16px;border-radius:8px;color:var(--y);text-decoration:none;font-weight:700;border:2px solid var(--y)}
 .tabs a[aria-current=page]{background:var(--y);color:var(--ink)}
@@ -187,6 +188,19 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
 .cmp b{display:block}
 .chips a.chip{text-decoration:none}
 .chips a.chip svg.i{width:16px;height:16px}
+/* answer first; everything else is a dropdown */
+.lbl{font-size:13px;font-weight:700;margin:16px 0 0}
+.more+.more{margin-top:0}
+.how h4{font-size:13px;font-weight:700;margin:16px 0 4px}
+.how h4:first-of-type{margin-top:0}
+.how p,.how li{font-size:13px;font-weight:600}
+.how ul,.how ol{margin:0;padding-left:24px}
+.how li+li{margin-top:4px}
+.how .cmp{padding-left:0;margin-top:8px}
+.how>:last-child{margin-bottom:16px}
+.edesc{font-size:13px;font-weight:600;color:var(--muted);margin:4px 0 0}
+.linkbtn:disabled{opacity:.45;cursor:default}
+.panel .linkbtn{min-height:44px}
 @media(min-width:600px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:400px){.brand{font-size:15px}.tabs{gap:4px}.tabs a{padding:0 8px}}
 @media(max-width:340px){.brand{display:none}.top .in{justify-content:flex-end}}
@@ -218,7 +232,7 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
 </svg>
 
 <header class="top"><div class="in">
-  <a class="brand" href="#new">Mechaniq</a>
+  <a class="brand" href="#new" aria-label="Mechaniq">Mechan<span class="iq">iq</span></a>
   <nav class="tabs" aria-label="Views"><a href="#new">New job</a><a href="#recent">Recent</a><a class="me" href="#settings" aria-label="My settings" title="My settings"><svg class="i"><use href="#i-user"/></svg></a></nav>
 </div></header>
 
@@ -234,28 +248,28 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
     </div>
     <div class="f"><label for="model">Model</label><select id="model" disabled><option value="">Pick year and make first</option></select>
       <input id="modelTxt" placeholder="Type the model" autocomplete="off" hidden style="margin-top:8px"><p class="note" id="modelNote" hidden></p></div>
-    <div class="f short"><label for="miles">Mileage <span class="hint">(optional)</span></label><input id="miles" class="num" inputmode="numeric" autocomplete="off" placeholder="142300"></div>
-    <details class="more" id="moreCar"><summary>VIN and engine (optional)<svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+    <details class="more" id="moreCar"><summary><span>Mileage, VIN, engine <span class="hint">(optional)</span> <span class="hint" id="moreCarN"></span></span><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+      <div class="f short"><label for="miles">Mileage</label><input id="miles" class="num" inputmode="numeric" autocomplete="off" placeholder="142300"></div>
       <div class="f"><label for="vin">VIN <span class="hint">(fills in the car)</span></label><input id="vin" class="mono" maxlength="17" autocomplete="off" autocapitalize="characters" spellcheck="false"><p class="note" id="vinNote" hidden></p></div>
       <div class="f"><label for="engine">Engine</label><input id="engine" autocomplete="off" placeholder="1.5L 4-cyl"></div>
     </details>
     <div class="recalls" id="recalls" hidden></div>
   </section>
 
-  <section class="card" aria-labelledby="h-prob">
+  <section class="card" id="probCard" aria-labelledby="h-prob">
     <h2 id="h-prob" class="sh"><span class="n" id="n-prob" data-n="2" aria-hidden="true">2</span>What's wrong</h2>
     <p class="muted small" style="font-weight:600">Tap everything that's wrong. Tap again to unselect.</p>
     <div class="tiles" id="tiles" role="group" aria-label="Problem areas"></div>
-    <div id="chipsWrap" hidden>
-      <div id="symBlocks"></div>
-      <p class="glabel" id="gl-when">When</p><div class="chips" id="whenChips" role="group" aria-labelledby="gl-when"></div>
-      <p class="glabel" id="gl-where">Where</p><div class="chips" id="whereChips" role="group" aria-labelledby="gl-where"></div>
-    </div>
+    <div id="chipsWrap" hidden><div id="symBlocks"></div></div>
     <div class="f" style="margin-top:24px"><label for="prob">In the customer's words <span class="hint">(optional)</span></label>
       <button class="btn talk" id="talk" type="button" aria-pressed="false"><svg class="i"><use href="#i-mic"/></svg><span id="talkTxt">Talk</span></button>
       <textarea id="prob" placeholder="Tap Talk and say it, or type"></textarea>
       <p class="note" id="talkNote" hidden></p></div>
-    <div class="f"><label for="codes">Scanner codes <span class="hint">(if read)</span></label><input id="codes" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="P0301 P0420"></div>
+    <details class="more" id="moreProb"><summary><span>When, where, scanner codes <span class="hint">(optional)</span> <span class="hint" id="moreProbN"></span></span><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+      <p class="glabel" id="gl-when" style="margin-top:0">When</p><div class="chips" id="whenChips" role="group" aria-labelledby="gl-when"></div>
+      <p class="glabel" id="gl-where">Where</p><div class="chips" id="whereChips" role="group" aria-labelledby="gl-where"></div>
+      <div class="f" style="margin-top:16px"><label for="codes">Scanner codes</label><input id="codes" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="P0301 P0420"></div>
+    </details>
   </section>
 
   <section class="card" aria-labelledby="h-photo">
@@ -264,15 +278,12 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
     <div class="nophoto" id="noPhoto">No photo yet.</div>
     <div class="ed" id="edWrap" hidden><canvas id="ed" aria-label="Selected photo. Draw on it with your finger to highlight the problem."></canvas></div>
     <div class="thumbs" id="thumbs"></div>
-    <div class="btns">
-      <button class="btn" id="take" type="button"><svg class="i"><use href="#i-camera"/></svg>Take photo</button>
-      <button class="btn" id="lib" type="button"><svg class="i"><use href="#i-image"/></svg>From library</button>
-    </div>
-    <div class="btns" id="editBtns" style="margin-top:8px" hidden>
+    <div class="btns" id="editBtns" style="margin-bottom:8px" hidden>
       <button class="btn" id="undo" type="button"><svg class="i"><use href="#i-undo"/></svg>Undo mark</button>
-      <button class="btn" id="retake" type="button"><svg class="i"><use href="#i-camera"/></svg>Retake</button>
-      <button class="btn" id="rmPhoto" type="button"><svg class="i"><use href="#i-x"/></svg>Remove</button>
+      <button class="btn" id="rmPhoto" type="button"><svg class="i"><use href="#i-x"/></svg>Remove photo</button>
     </div>
+    <button class="btn" id="take" type="button" style="width:100%"><svg class="i"><use href="#i-camera"/></svg>Take photo</button>
+    <button class="linkbtn" id="lib" type="button">Or pick one from the library</button>
     <p class="err" id="photoErr" hidden></p>
     <input type="file" id="fTake" accept="image/*" capture="environment" hidden>
     <input type="file" id="fLib" accept="image/*" multiple hidden>
@@ -509,13 +520,13 @@ $('#tiles').onclick = e => {
   show($('#goErr')); renderPick();
   $(`#tiles [data-area="${a}"]`)?.focus({ preventScroll: true });
 };
-$('#chipsWrap').onclick = e => {
+$('#probCard').addEventListener('click', e => {
   const b = e.target.closest('[data-g]'); if (!b) return;
   const { g, a, v } = b.dataset, set = g === 'sym' ? (pick.sym[a] ||= new Set()) : pick[g];
   set.has(v) ? set.delete(v) : set.add(v);
   show($('#goErr')); renderPick();
-  $(`#chipsWrap [data-g="${g}"]${a ? `[data-a="${a}"]` : ''}[data-v="${CSS.escape(v)}"]`)?.focus({ preventScroll: true });
-};
+  $(`#probCard [data-g="${g}"]${a ? `[data-a="${a}"]` : ''}[data-v="${CSS.escape(v)}"]`)?.focus({ preventScroll: true });
+});
 
 /* ---------- talk: speech to text where the browser has it, the keyboard mic otherwise ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -557,6 +568,9 @@ function badge(k, on) { const b = $('#n-' + k); if (b.classList.contains('done')
 function refresh() {
   const car = carDone(), prob = pick.areas.length > 0 || !!$('#prob').value.trim(), n = S.photos.length;
   badge('car', car); badge('prob', prob); badge('photo', n > 0);
+  const added = k => k ? `· ${k} added` : '';
+  $('#moreCarN').textContent = added(['miles', 'vin', 'engine'].filter(id => $('#' + id).value.trim()).length);
+  $('#moreProbN').textContent = added(pick.when.size + pick.where.size + ($('#codes').value.trim() ? 1 : 0));
   const miss = t => `<span class="miss">${t}</span>`;
   $('#sum').innerHTML = [
     car ? esc(carText()) : miss('Pick the car'),
@@ -658,7 +672,6 @@ const fTake = $('#fTake'), fLib = $('#fLib');
 const S = { photos: [], sel: -1, replaceAt: null, result: null, chosen: [], est: [], input: null, jobId: null };
 $('#take').onclick = () => { S.replaceAt = null; fTake.click(); };
 $('#lib').onclick = () => { S.replaceAt = null; fLib.click(); };
-$('#retake').onclick = () => { S.replaceAt = S.sel; fTake.click(); };
 $('#undo').onclick = () => { const p = S.photos[S.sel]; if (p?.strokes.length) { p.strokes.pop(); drawEd(); } };
 $('#rmPhoto').onclick = () => { const p = S.photos[S.sel]; if (!p) return; URL.revokeObjectURL(p.url); S.photos.splice(S.sel, 1); S.sel = Math.min(S.sel, S.photos.length - 1); renderPhotos(); };
 for (const f of [fTake, fLib]) f.addEventListener('change', async () => {
@@ -728,16 +741,13 @@ const probLabel = p => areaName(p.area) + (p.sym.length ? ': ' + p.sym.join(', '
 function sampleCauses(area, sym) {
   const tapped = new Set(sym), score = c => (c.tags || []).filter(t => tapped.has(t)).length;
   const causes = SAMPLES[area].map((c, i) => ({ ...c, parts: c.parts.map(p => ({ ...p })), i })).sort((x, y) => score(y) - score(x) || x.i - y.i);
-  const words = RECALL_WORDS[area] || [];
-  const rec = recalls.find(r => words.some(w => r.component.toUpperCase().includes(w)));
-  if (rec) causes.unshift({ title: `Open recall ${rec.campaign}: ${title(rec.component.split(':')[0])}`, reason: rec.summary.slice(0, 260) + (rec.summary.length > 260 ? '…' : ''),
-    quickCheck: 'Check whether this VIN still has the recall open. Recall repairs are done free by the dealer.', parts: [], laborHours: 0, recall: rec.campaign });
   return causes.slice(0, 3);
 }
 function sampleDx(inp) {
   const list = inp.areas.length ? inp.areas : [{ area: areaFromCodes(inp.codes), sym: [] }];
-  return { sample: true, partsInPhoto: [], vinNote: null, problems: list.map(p => ({ label: probLabel(p), causes: sampleCauses(p.area, p.sym),
-    confidence: p.area === 'other' ? 'low' : 'medium', followUp: p.area === 'other' ? 'Pick a problem area or add scanner codes to narrow this down.' : null })) };
+  return { sample: true, partsInPhoto: [], vinNote: null, problems: list.map(p => { const causes = sampleCauses(p.area, p.sym), hit = (causes[0].tags || []).filter(t => p.sym.includes(t));
+    return { label: probLabel(p), causes, confidence: p.area === 'other' ? 'low' : 'medium', followUp: p.area === 'other' ? 'Pick a problem area or add scanner codes to narrow this down.' : null,
+      why: hit.length ? `What you tapped (${hit.join(', ')}) fits ${causes[0].title.toLowerCase()} best; the others match less of it.` : 'Nothing tapped narrows it down yet, so these are the most common causes for this kind of problem, most common first.' }; }) };
 }
 
 const SYSTEM = `You help mechanics at an auto repair shop find the most likely cause of each problem on the car in front of them. They read your answer on a phone while working, so keep every field short and plain.
@@ -751,6 +761,8 @@ For each problem give 1 to 3 likely causes, most likely first, each with one con
 Never claim to have read a repair manual. Never write any URLs or links. Give only short search phrases that include the year, make and model: videoQuery for a repair video, diagramQuery for a diagram of the part or circuit (an exploded view for parts, a wiring diagram for electrical faults).
 
 Owner complaints are what owners of this model reported to NHTSA, not confirmed diagnoses. If several describe the same failure as a problem, mention in reason that owners report it often; don't let them outweigh what the mechanic sees.
+
+In why, explain in two or three short sentences how the evidence led to this order: what points to the first cause and what makes the others less likely. Use plain shop words; the mechanic reads it only if they want to know.
 
 Set confidence for each problem. Use "high" only when the evidence clearly points to one cause. When you are unsure, use "low" and say in followUp exactly which photo, angle, code or check would settle it. A confident wrong answer is worse than saying you're not sure. Use null for followUp when nothing more is needed.
 
@@ -767,7 +779,7 @@ const CAUSE = obj({
 const SCHEMA = obj({
   partsInPhoto: { type: 'array', items: obj({ name: str, observation: str }) },
   problems: { type: 'array', minItems: 1, items: obj({
-    problem: str, causes: { type: 'array', minItems: 1, items: CAUSE },
+    problem: str, causes: { type: 'array', minItems: 1, items: CAUSE }, why: str,
     confidence: { type: 'string', enum: ['high', 'medium', 'low'] }, followUp: strOrNull
   }) },
   vinNote: strOrNull
@@ -837,7 +849,7 @@ function clean(r) {
   });
   const problems = (Array.isArray(r.problems) ? r.problems : []).slice(0, 6).map(p => ({
     label: s(p?.problem) || 'Problem', causes: (Array.isArray(p?.causes) ? p.causes : []).slice(0, 3).map(cause),
-    confidence: ['high', 'medium', 'low'].includes(p?.confidence) ? p.confidence : 'low', followUp: s(p?.followUp) || null
+    confidence: ['high', 'medium', 'low'].includes(p?.confidence) ? p.confidence : 'low', followUp: s(p?.followUp) || null, why: s(p?.why) || null
   })).filter(p => p.causes.length);
   if (!problems.length) return null;
   return {
@@ -875,9 +887,9 @@ $('#go').onclick = async () => {
       d = await askClaude(local.get('key', ''), inp, images, S.ctl.signal);
     } else { await sleep(300); step(2); await sleep(400); d = sampleDx(inp); }
     S.result = d; S.input = { ...inp, photos: S.photos.length }; S.jobId = null;
-    S.chosen = d.problems.map(p => Math.max(0, p.causes.findIndex(c => c.parts.length || c.laborHours)));
+    S.chosen = d.problems.map(() => 0);
     S.est = d.problems.map((p, pi) => estFrom(p.causes[S.chosen[pi]]));
-    renderResult(); renderEstimate(); go.textContent = 'Diagnose again'; $('#act').classList.add('after');
+    $('#estProbs').innerHTML = ''; renderResult(); renderEstimate(); go.textContent = 'Diagnose again'; $('#act').classList.add('after');
     $('#result').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   } catch (e) {
     show($('#goErr'), e?.name === 'AbortError' ? 'Stopped. Tap Diagnose to try again.' : e instanceof Fail ? e.message : 'Something went wrong. Tap Diagnose to try again.');
@@ -888,46 +900,73 @@ $('#go').onclick = async () => {
   }
 };
 const CONF = { high: 'High', medium: 'Medium', low: 'Low' };
+const CONF_MEANS = { high: 'High: the evidence points clearly to one cause.', medium: 'Medium: likely, but do the check before ordering parts.', low: 'Low: not sure yet. Do the check in the note first.' };
+const CHEV = '<svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg>';
+const recallFor = area => area ? recalls.filter(r => (RECALL_WORDS[area] || []).some(w => r.component.toUpperCase().includes(w))) : [];
+const partsCost = c => c.parts.reduce((a, x) => a + x.qty * (x.low + x.high) / 2, 0);
+function causeCard(c, ci, pi, main) {
+  return `<div class="cause${main ? ' sel' : ''}">
+    <h3><span>${ci + 1}</span>${esc(c.title)}</h3>
+    ${c.quickCheck ? `<div class="chk">Check: ${esc(c.quickCheck)}</div>` : ''}
+    <div class="foot"><span class="muted" style="font-weight:600">${c.parts.length ? `Parts about <span class="num">${money(partsCost(c))}</span>` : 'No parts'} · ${esc(c.laborHours)} hr labor</span>
+      ${main ? '' : `<button class="btn" type="button" data-p="${pi}" data-c="${ci}">Price this instead</button>`}</div>
+    <details class="more"><summary>Videos, diagrams, parts${CHEV}</summary>
+      <div class="srcl">${sources(c, areaOf(pi)).map(([ic, label, sub, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-${ic}"/></svg><span>${esc(label)}<small>${esc(sub)}</small></span><svg class="i ext" aria-hidden="true"><use href="#i-ext"/></svg></a>`).join('')}</div>
+    </details></div>`;
+}
 function renderResult() {
   const d = S.result, many = d.problems.length > 1;
-  $('#dxTitle').textContent = many ? `${d.problems.length} problems, likely causes` : 'Likely causes';
+  $('#dxTitle').textContent = many ? `${d.problems.length} problems found` : 'Diagnosis';
   $('#sampleTag').hidden = !d.sample;
   let h = '';
-  if (d.cost != null) h += `<p class="small muted" style="font-weight:600">Cost of this check <span class="num">${money(d.cost)}</span></p>`;
-  if (d.sample) h += `<p class="muted small" style="font-weight:600">Prototype: sample causes, not read from your photo. Recalls come from NHTSA.</p>`;
+  if (d.sample) h += `<p class="muted small" style="font-weight:600">Prototype: sample causes, not read from your photo.</p>`;
   if (d.vinNote) h += `<div class="panel">VIN: ${esc(d.vinNote)}</div>`;
-  if (S.input.codes.length) h += `<p class="glabel">Look up the codes</p><div class="chips">${S.input.codes.map(c => `<a class="btn chip mono" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(`${c} ${S.input.car}`)}">${esc(c)}<svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>`).join('')}</div>`;
-  if (d.partsInPhoto?.length) h += `<h3 style="margin-top:16px">In the photo</h3><ul style="margin:4px 0 0;padding-left:16px;font-size:13px;font-weight:600">${d.partsInPhoto.map(p => `<li><b>${esc(p.name)}</b>: ${esc(p.observation)}</li>`).join('')}</ul>`;
-  h += d.problems.map((p, pi) => `<div class="prob">
+  h += d.problems.map((p, pi) => {
+    const ci0 = S.chosen[pi], rc = recallFor(areaOf(pi))[0], others = p.causes.map((c, ci) => [c, ci]).filter(([, ci]) => ci !== ci0);
+    return `<div class="prob">
     <h3 class="ph">${many ? `<span class="tag">Problem ${pi + 1}</span>` : ''}<span>${esc(p.label)}</span></h3>
     <span class="conf c-${p.confidence}"><b></b>Confidence: ${CONF[p.confidence]}</span>
+    ${rc ? `<div class="panel">Open recall <span class="mono">${esc(rc.campaign)}</span> on file for this model: ${esc(title(rc.component.split(':')[0]))}. Check the VIN first; recall repairs are free at the dealer. <a class="linkbtn" href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener">Look up the VIN</a></div>` : ''}
+    <p class="lbl">${ci0 === 0 ? 'Most likely' : 'Your pick'}</p>
+    ${causeCard(p.causes[ci0], ci0, pi, true)}
     ${p.followUp ? `<div class="panel">${esc(p.followUp)}</div>` : ''}
-    ${complaintBox(areaOf(pi))}
-    ${p.causes.map((c, ci) => { const on = ci === S.chosen[pi]; return `<div class="cause${on ? ' sel' : ''}">
-      <h3><span>${ci + 1}</span>${esc(c.title)}</h3>
-      ${c.reason ? `<p>${esc(c.reason)}</p>` : ''}
-      ${c.quickCheck ? `<div class="chk">Check: ${esc(c.quickCheck)}</div>` : ''}
-      <div class="foot">
-        <span class="muted" style="font-weight:600">${c.recall ? 'Recall: free at the dealer' : `${c.parts.length ? 'Parts about <span class="num">' + money(c.parts.reduce((a, x) => a + x.qty * (x.low + x.high) / 2, 0)) + '</span>' : 'No parts'} · ${esc(c.laborHours)} hr`}</span>
-        <button class="btn" type="button" data-p="${pi}" data-c="${ci}" aria-pressed="${on}">${on ? 'Pricing this one' : 'Price this one'}</button>
-      </div>
-      <details class="more"><summary>Videos, diagrams, parts<svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-        <div class="srcl">${sources(c, areaOf(pi)).map(([ic, label, sub, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-${ic}"/></svg><span>${esc(label)}<small>${esc(sub)}</small></span><svg class="i ext" aria-hidden="true"><use href="#i-ext"/></svg></a>`).join('')}</div>
-      </details></div>`; }).join('')}
-  </div>`).join('');
+    ${others.length ? `<details class="more others"><summary>${others.length} other possibilit${others.length > 1 ? 'ies' : 'y'}${CHEV}</summary>${others.map(([c, ci]) => causeCard(c, ci, pi, false)).join('')}</details>` : ''}
+    ${howBox(p, pi)}
+  </div>`; }).join('');
+  if (S.input.codes.length) h += `<p class="glabel">Look up the codes</p><div class="chips">${S.input.codes.map(c => `<a class="btn chip mono" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(`${c} ${S.input.car}`)}">${esc(c)}<svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>`).join('')}</div>`;
+  if (d.cost != null) h += `<p class="small muted" style="font-weight:600;margin:16px 0 0">This check cost <span class="num">${money(d.cost)}</span></p>`;
   $('#dx').innerHTML = h; $('#result').hidden = false;
+}
+// Optional: everything that went into the answer, for whoever wants to know.
+function howBox(p, pi) {
+  const inp = S.input, d = S.result, a = inp.areas[pi], area = areaOf(pi);
+  const used = [a ? `Tapped: ${areaName(a.area)}${a.sym.length ? ', ' + a.sym.join(', ') : ''}` : "Worked out from the customer's words, codes and photos",
+    inp.when.length && `When: ${inp.when.join(', ')}`, inp.where.length && `Where: ${inp.where.join(', ')}`,
+    inp.problem && `Customer said: "${inp.problem}"`, inp.codes.length && `Codes: ${inp.codes.join(' ')}`, inp.miles && `Mileage: ${inp.miles}`,
+    inp.photos ? `${inp.photos} photo${inp.photos > 1 ? 's' : ''}` : 'No photo'].filter(Boolean);
+  const photo = !inp.photos ? [] : d.sample ? ["Prototype: the photo isn't read in sample mode."]
+    : d.partsInPhoto.length ? d.partsInPhoto.map(x => `${x.name}: ${x.observation}`) : ['Claude named no parts in the photo.'];
+  const rcs = recallFor(area);
+  const recallTxt = !recalls.length ? 'None on file for this model.' : rcs.length ? rcs.map(r => `${r.campaign}: ${title(r.component.split(':')[0])}`).join('; ') : `${recalls.length} on file for this model, none for this part of the car.`;
+  const cm = complaintsFor(area);
+  const cmTxt = !complaints ? 'Not available right now.' : !complaints.length ? "None on file under this model name. NHTSA's data has gaps." : !area ? 'Not matched for this problem.'
+    : `${cm.length} of ${complaints.length} owner complaint${complaints.length > 1 ? 's' : ''} for the ${complaintsCar} ${cm.length === 1 ? 'is' : 'are'} about this.`;
+  const day = v => { const t = new Date(v); return isNaN(t) ? '' : t.toLocaleDateString([], { month: 'short', year: 'numeric' }); };
+  return `<details class="more how"><summary>How we got this${CHEV}</summary>
+    <h4>What we used</h4><ul>${used.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    ${photo.length ? `<h4>In the photo</h4><ul>${photo.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    <h4>Recalls (NHTSA)</h4><p>${esc(recallTxt)}</p>
+    <h4>Owner complaints (NHTSA)</h4><p>${esc(cmTxt)}</p>
+    ${cm.length ? `<ul class="cmp">${cm.slice(0, 3).map(x => `<li><b>${esc(title(x.comp.split(',')[0]))} · ${esc(day(x.date))}</b>${esc(x.text.slice(0, 260))}${x.text.length > 260 ? '…' : ''}</li>`).join('')}</ul>` : ''}
+    <h4>Why this order</h4>${p.why ? `<p>${esc(p.why)}</p>` : ''}
+    <ol>${p.causes.map(c => `<li><b>${esc(c.title)}</b>${c.reason ? ': ' + esc(c.reason) : ''}</li>`).join('')}</ol>
+    <h4>Confidence</h4><p>${esc(CONF_MEANS[p.confidence])}</p>
+  </details>`;
 }
 const areaOf = pi => S.input.areas[pi]?.area || null;
 function complaintsFor(area) {
   const rule = COMPLAINT[area]; if (!rule || !complaints) return [];
   return complaints.filter(x => rule[0].some(w => x.comp.toUpperCase().includes(w)) || (rule[1] ? rule[1].test(x.text) : false));
-}
-function complaintBox(area) {
-  const m = complaintsFor(area); if (!m.length) return '';
-  const day = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString([], { month: 'short', year: 'numeric' }); };
-  return `<details class="more"><summary>${m.length} owner complaint${m.length > 1 ? 's' : ''} like this (NHTSA)<svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-    <p class="muted small" style="font-weight:600">Filed by owners of the ${esc(complaintsCar)}. ${complaints.length} complaints in all; newest first.</p>
-    <ul class="cmp">${m.slice(0, 5).map(x => `<li><b>${esc(title(x.comp.split(',')[0]))} · ${esc(day(x.date))}</b>${esc(x.text.slice(0, 260))}${x.text.length > 260 ? '…' : ''}</li>`).join('')}</ul></details>`;
 }
 // Links only: search pages built from the car and the cause, the shop's own login, the carmaker's site. Nothing here is generated by the AI.
 function sources(c, area) {
@@ -936,7 +975,6 @@ function sources(c, area) {
   const wiring = area === 'electrical' || area === 'starting';
   const list = [];
   const svc = SVC[local.get('svc', '')]; if (svc) list.push(['login', svc[0], "The shop's login", svc[1]]);
-  if (c.recall) list.push(['search', 'Check this VIN for the recall', 'NHTSA recall lookup', 'https://www.nhtsa.gov/recalls']);
   list.push(['play', 'Repair videos', 'YouTube', `https://www.youtube.com/results?search_query=${enc(withCar(c.videoQuery || c.title))}`]);
   list.push(['image', wiring ? 'Wiring diagrams' : 'Diagrams', 'Google Images', `https://www.google.com/search?tbm=isch&q=${enc(withCar(c.diagramQuery || `${c.title} ${wiring ? 'wiring diagram' : 'diagram'}`))}`]);
   const ra = v => enc(String(v).toLowerCase()).replace(/%20/g, '+');
@@ -960,9 +998,11 @@ function estFrom(c) {
   return { title: c.title, hours: c.laborHours, lines: c.parts.map(p => ({ name: p.name, qty: p.qty, price: r2((p.low + p.high) / 2), src: `${kind} (${money(p.low)}–${money(p.high)})` })) };
 }
 function renderEstimate() {
-  const many = S.est.length > 1;
+  const many = S.est.length > 1, open = new Set([...document.querySelectorAll('#estProbs details[open]')].map(x => x.closest('.eprob').dataset.p));
   $('#estProbs').innerHTML = S.est.map((e, pi) => `<div class="eprob" data-p="${pi}">
     <h3 class="ph">${many ? `<span class="tag">Problem ${pi + 1}</span>` : ''}<span>${esc(e.title)}</span></h3>
+    <p class="edesc" data-desc></p>
+    <details class="more"${open.has(String(pi)) ? ' open' : ''}><summary>Change parts or labor${CHEV}</summary>
     ${e.lines.length ? e.lines.map((l, i) => `<div class="line" data-i="${i}">
       <div class="nm"><label for="ln${pi}_${i}">Part</label><input id="ln${pi}_${i}" data-k="name" value="${esc(l.name)}"></div>
       <div><label for="lq${pi}_${i}">Qty</label><input id="lq${pi}_${i}" data-k="qty" class="num" inputmode="numeric" value="${esc(l.qty)}"></div>
@@ -972,6 +1012,7 @@ function renderEstimate() {
       : '<p class="muted small" style="font-weight:600">No parts for this one. Add any you need.</p>'}
     <div class="erow"><button class="btn" type="button" data-add><svg class="i"><use href="#i-plus"/></svg>Add part</button>
       <div class="hrs"><label for="hr${pi}">Labor hours</label><input id="hr${pi}" data-hours class="num" inputmode="decimal" value="${esc(e.hours || '')}"></div></div>
+    </details>
   </div>`).join('');
   $('#estimate').hidden = false;
   renderTotals();
@@ -1007,10 +1048,11 @@ function stateNote() {
   show($('#stateNote'), !st ? '' : st[2] ? `${st[1]} state sales tax is ${st[2]}%. It's filled in as tax on parts. Local tax isn't included; add it if you charge it.`
     : `${st[1]} has no state sales tax, so tax on parts is 0%. Add local tax if you charge it.`);
 }
-function setLine() {
-  const r = rates(), st = $('#state').value, where = [r.location, st].filter(Boolean).join(', ');
-  $('#setLine').innerHTML = !r.laborRate ? `Add your labor rate in <a href="#settings">My settings</a> to price labor.`
-    : `${where ? esc(where) + ' · ' : ''}<span class="num">${money(r.laborRate)}</span>/hr · markup ${r.markupPct}% · supplies ${r.suppliesPct}% · tax ${r.partsTaxPct}% parts${r.laborTaxPct ? `, ${r.laborTaxPct}% labor` : ''} · <a href="#settings">Change</a>`;
+// Only shows when something needs fixing; the rates themselves live under "How the total adds up".
+function setLine() { const r = rates(); $('#setLine').hidden = !!r.laborRate; $('#setLine').innerHTML = 'Add your labor rate in <a href="#settings">My settings</a> to price labor.'; }
+function rateText() {
+  const r = rates(), where = [r.location, $('#state').value].filter(Boolean).join(', ');
+  return `${where ? esc(where) + ' · ' : ''}<span class="num">${money(r.laborRate)}</span>/hr · markup ${r.markupPct}% · supplies ${r.suppliesPct}% · tax ${r.partsTaxPct}% parts${r.laborTaxPct ? `, ${r.laborTaxPct}% labor` : ''} · <a href="#settings">Change</a>`;
 }
 function onRates() { local.set('rates', rates()); rateNote(); if (S.result) renderTotals(); }
 for (const id of Object.values(RATE_IDS)) $('#' + id).addEventListener('input', onRates);
@@ -1039,8 +1081,16 @@ function calc() {
 }
 function renderTotals() {
   const t = calc(); setLine();
+  for (const sec of document.querySelectorAll('#estProbs .eprob')) {
+    const e = S.est[+sec.dataset.p], n = e.lines.length;
+    sec.querySelector('[data-desc]').innerHTML = `${n ? `${n} part${n > 1 ? 's' : ''} <span class="num">${money(e.lines.reduce((a, l) => a + l.qty * l.price, 0))}</span>` : 'No parts'} · ${esc(Number(e.hours) || 0)} hr labor`;
+  }
   const rows = [['Parts', t.parts], [`Parts markup ${t.r.markupPct}%`, t.markup], [`Labor ${t.hours} hr × ${money(t.r.laborRate)}`, t.labor], [`Shop supplies ${t.r.suppliesPct}%`, t.supplies], ['Tax', t.tax]];
-  $('#tot').innerHTML = (S.est.length > 1 ? '<div><span><b>All problems</b></span><span></span></div>' : '') + rows.map(([a, b]) => `<div><span>${esc(a)}</span><span class="num">${esc(money(b))}</span></div>`).join('') + `<div class="big"><span>Recommended</span><span class="num">${esc(money(t.total))}</span></div>`;
+  const open = !!$('#math')?.open;
+  $('#tot').innerHTML = `<div class="big"><span>Recommended</span><span class="num">${esc(money(t.total))}</span></div>
+    <details class="more" id="math"${open ? ' open' : ''}><summary>How the total adds up${CHEV}</summary>
+    ${S.est.length > 1 ? '<div><span><b>All problems together</b></span><span></span></div>' : ''}${rows.map(([a, b]) => `<div><span>${esc(a)}</span><span class="num">${esc(money(b))}</span></div>`).join('')}
+    <p class="small muted" style="font-weight:600;margin:8px 0">${rateText()}</p></details>`;
   $('#smsTot').textContent = money(t.total);
   if (S.result) $('#sms').href = smsHref(currentJob().text);
 }
@@ -1051,6 +1101,7 @@ function currentJob() {
   const j = { id: S.jobId || 'j' + Date.now(), createdAt: Date.now(), mechanic: $('#who').value.trim(), location: t.r.location, state: $('#state').value,
     car: i.car, engine: i.engine, miles: i.miles, vin: i.vin, when: i.when, where: i.where, problem: i.problem, codes: i.codes,
     problems: d.problems.map((p, pi) => ({ label: p.label, confidence: p.confidence, causes: p.causes.map(c => c.title), chosen: S.chosen[pi], chosenTitle: S.est[pi].title,
+      recall: (rc => rc ? `${rc.campaign} ${title(rc.component.split(':')[0])}` : null)(recallFor(areaOf(pi))[0]),
       lines: S.est[pi].lines.map(l => ({ name: l.name, qty: l.qty, price: l.price, src: l.src })), hours: Number(S.est[pi].hours) || 0 })),
     rates: t.r, totals: t };
   j.text = jobText(j);
@@ -1067,6 +1118,7 @@ function jobText(j) {
   j.problems.forEach((p, pi) => {
     L.push('', many ? `PROBLEM ${pi + 1}: ${p.label}` : `Problem: ${p.label}`);
     L.push(`Likely cause: ${p.chosenTitle} (confidence ${p.confidence})`);
+    if (p.recall) L.push(`Open recall on file for this model: ${p.recall}. Check the VIN.`);
     const others = p.causes.filter((_, ci) => ci !== p.chosen);
     if (others.length) L.push(`Also possible: ${others.join('; ')}`);
     for (const l of p.lines) L.push(`${l.name} ${l.qty} × ${money(l.price)} = ${money(l.qty * l.price)}${l.src === 'Entered' ? '' : l.src.startsWith('AI') ? ' (AI estimate)' : ' (sample price)'}`);
