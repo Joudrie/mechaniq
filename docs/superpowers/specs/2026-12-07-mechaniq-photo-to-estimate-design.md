@@ -1,7 +1,7 @@
 # Mechaniq: Photo-to-Estimate — Design
 
 Date: 2026-12-07
-Status: draft, awaiting owner approval
+Status: moved to planning on "continue planning", with the defaults in §14 standing in for unanswered questions
 
 Notation: **[decided]** = said by the person commissioning this. **[proposed]** = my call, open to correction. **[builder]** = left to whoever plans and builds it.
 
@@ -245,7 +245,19 @@ Other costs: Supabase (free tier to start, then ~$25/month), hosting (free tier 
 - Screen layouts beyond the sketches here.
 - How the circle is stored and passed to the AI (e.g. drawn onto a copy of the photo).
 
-## 14. Open questions
+## 14. Defaults in place of unanswered questions [proposed]
+
+The person said "continue planning" without answering the questions below, so these defaults stand until overridden:
+
+1. **Phase 0, then option A.** If photo diagnosis misses the bar, v1 still goes ahead on car + problem + codes, with photos used only to *name the part*, not to diagnose. Pass mark: the right cause is in the top 3 at least 80% of the time, and "high confidence" is never wrong.
+2. **Reviewers:** a "reviewer" permission the owner can give per location (owner has it everywhere by default). This covers both "one owner reviews everything" and "a manager per location" without a rebuild. v1 alerts: a badge count on the queue plus an optional email per new estimate; phone push alerts later.
+3. **Phones:** mechanics' own phones, staying logged in. Photos are stored in the app, not in the phone's camera roll.
+4. **Language:** English only in v1. All screen text is kept in one place so Spanish can be added without reworking screens.
+5. **ProDemand cost and AI budget:** unknown. The app records real cost per diagnosis from day one, and the owner sees it in a monthly summary.
+6. **What ProDemand is used for:** unknown. v1 covers diagnosis, parts and labor. Specs lookup (torque, fluids) is a candidate for v1.1 once we know.
+7. **PartsTech:** v1 works without it (AI price ranges + supplier links). PartsTech is built as a plug-in that switches on once access is approved.
+
+## 15. Open questions (original list)
 
 For the person commissioning this:
 1. Confirm Phase 0 then option A. If photo diagnosis misses the bar, does v1 still go ahead on car + problem + codes alone? And agree the pass mark.
