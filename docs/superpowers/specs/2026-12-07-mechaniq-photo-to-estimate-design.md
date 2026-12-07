@@ -146,6 +146,12 @@ Per location, set by the owner [decided: save factors per location]:
 - sales tax on parts and on labor (separate, since states differ)
 - optional adjustment the owner can toggle (e.g. "busy week +10%"). [proposed; reflects the owner's point that labor cost depends on staffing]
 
+Pricing details [proposed, builder may settle]:
+- Markup is stored as **tiers by part cost** (e.g. under $50: 60%, $50–200: 40%, over $200: 25%). A single flat markup is just one tier. This costs little up front and avoids a rebuild if the shop uses tiers.
+- Shop supplies is charged on parts (after markup) + labor, with an optional cap.
+- Whether shop supplies and the owner adjustment are taxed is a per-location switch.
+- When a part only has an AI price range, the total uses the **middle of the range**, shows the range next to it, and marks the line "estimate".
+
 Each mechanic belongs to one location; their estimates use that location's factors automatically.
 
 ## 6. Learning over time [proposed]
@@ -239,6 +245,15 @@ Other costs: Supabase (free tier to start, then ~$25/month), hosting (free tier 
 - Screen layouts beyond the sketches here.
 - How the circle is stored and passed to the AI (e.g. drawn onto a copy of the photo).
 
-## 14. Open questions for the owner
+## 14. Open questions
 
-To be filled in after the builder check.
+For the person commissioning this:
+1. Confirm Phase 0 then option A. If photo diagnosis misses the bar, does v1 still go ahead on car + problem + codes alone? And agree the pass mark.
+2. Who reviews estimates: one owner for every location, or a manager or service writer at each location? How fast must reviews happen?
+3. Do mechanics use their own phones, or shared shop phones or tablets?
+4. Does anyone need the app in Spanish or another language?
+
+For the owner (may need checking):
+5. What does the shop pay for ProDemand per month, and is it bundled with the shop's invoicing software? What would be a comfortable monthly spend on AI and data?
+6. What do mechanics actually open ProDemand for: wiring diagrams, torque and fluid specs, procedures, labor times, parts? Whatever they use it for most has to be covered before it can be cancelled.
+7. Do the locations already use PartsTech, and which parts suppliers does each location buy from?
