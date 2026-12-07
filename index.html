@@ -175,6 +175,18 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
 .sendbar{position:sticky;bottom:0;background:var(--paper);padding:16px 0 8px;margin-top:8px;border-top:1px solid var(--rule)}
 .sendbar .num{font-size:15px}
 .jtxt{font:600 13px/1.45 "IBM Plex Mono",monospace;white-space:pre-wrap;margin:0 0 16px}
+/* sources: one dropdown per cause, owner complaints per problem */
+.cause .more{margin-top:8px}
+.srcl{list-style:none;margin:0;padding:0}
+.srcl a{display:flex;align-items:center;gap:16px;min-height:56px;padding:8px 0;border-top:1px solid var(--rule);text-decoration:none;font-weight:700;font-size:15px}
+.srcl a>span{flex:1;display:flex;flex-direction:column;line-height:1.25}
+.srcl small{font-size:13px;font-weight:600;color:var(--muted)}
+.srcl svg.ext{width:16px;height:16px;color:var(--muted)}
+.cmp{list-style:none;margin:0 0 8px;padding:0;font-size:13px;font-weight:600}
+.cmp li{padding:8px 0;border-top:1px solid var(--rule)}
+.cmp b{display:block}
+.chips a.chip{text-decoration:none}
+.chips a.chip svg.i{width:16px;height:16px}
 @media(min-width:600px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:400px){.brand{font-size:15px}.tabs{gap:4px}.tabs a{padding:0 8px}}
 @media(max-width:340px){.brand{display:none}.top .in{justify-content:flex-end}}
@@ -196,6 +208,12 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3"/></symbol>
+  <symbol id="i-login" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
 </svg>
 
@@ -306,6 +324,8 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
     <div class="f"><label for="who">Your name <span class="hint">(optional, goes on the text)</span></label><input id="who" autocomplete="name"></div>
     <div class="f"><label for="state">State</label><select id="state"><option value="">Pick your state</option></select><p class="note" id="stateNote" hidden></p></div>
     <div class="f"><label for="rLoc">Shop location <span class="hint">(optional)</span></label><input id="rLoc" list="locs" autocomplete="off" placeholder="Concord"><datalist id="locs"></datalist></div>
+    <div class="f"><label for="svc">Repair info the shop pays for</label><select id="svc"><option value="">None or not sure</option><option value="alldata">ALLDATA</option><option value="prodemand">Mitchell ProDemand</option><option value="identifix">Identifix</option></select>
+      <p class="note muted">Opens first under each cause's videos, diagrams and parts.</p></div>
   </section>
   <section class="card" aria-labelledby="h-rates">
     <h2 id="h-rates">Rates for the estimate</h2>
@@ -426,6 +446,32 @@ const SAMPLES = {
   other: [C('Needs a closer look', 'Pick a problem area or add scanner codes to narrow it down.', "Read codes and road test with the customer's description in mind.", [], 1.0)]
 };
 const RECALL_WORDS = { brakes: ['BRAKE'], engine: ['ENGINE', 'FUEL', 'POWER TRAIN'], starting: ['ELECTRICAL'], cooling: ['COOLING'], transmission: ['POWER TRAIN'], steering: ['STEERING', 'SUSPENSION'], noise: ['WHEEL', 'SUSPENSION', 'TIRE'], leak: ['FUEL SYSTEM', 'ENGINE'], hvac: ['AIR CONDITIONING'], exhaust: ['EXHAUST'], electrical: ['ELECTRICAL', 'LIGHTING'], other: [] };
+// Factory repair info for independent shops, by make. Each carmaker runs its own site; most charge for access.
+const OEM = (() => {
+  const m = {}, add = (makes, name, url) => { for (const k of makes) m[k] = [name, url]; };
+  add(['toyota', 'lexus', 'scion'], 'Toyota TIS', 'https://techinfo.toyota.com');
+  add(['honda', 'acura'], 'Honda and Acura Service Express', 'https://techinfo.honda.com');
+  add(['ford', 'lincoln', 'mercury'], 'Ford Motorcraft Service', 'https://www.motorcraftservice.com');
+  add(['chevrolet', 'gmc', 'buick', 'cadillac', 'pontiac', 'saturn'], 'GM ACDelco TDS', 'https://www.acdelcotds.com');
+  add(['chrysler', 'dodge', 'jeep', 'ram', 'fiat', 'alfa romeo'], 'Stellantis TechAuthority', 'https://www.techauthority.com');
+  add(['nissan'], 'Nissan TechInfo', 'https://www.nissan-techinfo.com'); add(['infiniti'], 'Infiniti TechInfo', 'https://www.infiniti-techinfo.com');
+  add(['hyundai'], 'Hyundai TechInfo', 'https://www.hyundaitechinfo.com'); add(['genesis'], 'Genesis TechInfo', 'https://www.genesistechinfo.com');
+  add(['kia'], 'Kia TechInfo', 'https://www.kiatechinfo.com'); add(['subaru'], 'Subaru STIS', 'https://techinfo.subaru.com');
+  add(['mazda'], 'Mazda Service Info', 'https://www.mazdaserviceinfo.com'); add(['mitsubishi'], 'Mitsubishi TechInfo', 'https://www.mitsubishitechinfo.com');
+  add(['volkswagen'], 'Volkswagen erWin', 'https://erwin.vw.com'); add(['audi'], 'Audi erWin', 'https://erwin.audiusa.com');
+  add(['bmw', 'mini'], 'BMW Group AOS', 'https://aos.bmwgroup.com'); add(['mercedes-benz'], 'Mercedes-Benz STAR TekInfo', 'https://www.startekinfo.com');
+  add(['volvo'], 'Volvo TechInfo', 'https://www.volvotechinfo.com'); add(['tesla'], 'Tesla Service', 'https://service.tesla.com');
+  add(['jaguar'], 'Jaguar TOPIx', 'https://topix.jaguar.jlrext.com'); add(['land rover'], 'Land Rover TOPIx', 'https://topix.landrover.jlrext.com');
+  return m;
+})();
+const NASTF = 'https://support.nastf.org/support/solutions/articles/43000761450-oem-support-information';
+const SVC = { alldata: ['ALLDATA', 'https://my.alldata.com'], prodemand: ['Mitchell ProDemand', 'https://www1.prodemand.com'], identifix: ['Identifix', 'https://www.identifix.com'] };
+// Owner complaints filed with NHTSA: match a tapped area by component name or by words in the owner's story.
+const COMPLAINT = { brakes: [['BRAKE'], /brak/i], engine: [['ENGINE', 'FUEL', 'POWER TRAIN'], /engine|stall|misfir|idle|hesitat/i],
+  starting: [['BATTERY'], /battery|won.?t start|no start|starter|crank/i], cooling: [['COOLING'], /overheat|coolant|radiator|water pump|thermostat/i],
+  transmission: [['POWER TRAIN', 'TRANSMISSION'], /transmission|shift/i], steering: [['STEERING', 'SUSPENSION'], /steer|suspension|strut/i],
+  noise: [[], /noise|vibrat|rattl|clunk|grind|\bhum/i], leak: [[], /leak/i], hvac: [['AIR CONDITIONING', 'HEATER'], /a\/c\b|air condition|heater|blower/i],
+  exhaust: [['EXHAUST'], /exhaust|catalytic|muffler/i], electrical: [['ELECTRICAL', 'LIGHTING'], /electric|wiring|fuse/i] };
 function areaFromCodes(codes) {
   const s = codes.join(' ');
   if (/P03\d\d|P017[1-4]/.test(s)) return 'engine';
@@ -506,7 +552,7 @@ $('#talk').onclick = () => {
   try { rec.start(); setTalk(true); show($('#talkNote'), 'Listening. Say what the customer told you, then tap Stop.'); }
   catch { rec = null; box.focus(); show($('#talkNote'), 'Tap the mic on your keyboard and talk.'); }
 };
-let modelReq = 0, recalls = [], recallKey = '';
+let modelReq = 0, recalls = [], recallKey = '', recallP = Promise.resolve(), complaints = null;
 const carDone = () => !!(yearSel.value && makeSel.value && (modelSel.value === '__other' ? $('#modelTxt').value.trim() : modelSel.value));
 function badge(k, on) { const b = $('#n-' + k); if (b.classList.contains('done') === on) return; b.classList.toggle('done', on); b.innerHTML = on ? CHECK : b.dataset.n; }
 function refresh() {
@@ -551,14 +597,24 @@ async function loadModels(pick) {
 yearSel.onchange = () => loadModels(); makeSel.onchange = () => loadModels();
 modelSel.onchange = () => { $('#modelTxt').hidden = modelSel.value !== '__other'; if (!$('#modelTxt').hidden) $('#modelTxt').focus(); loadRecalls(); };
 $('#modelTxt').addEventListener('change', loadRecalls);
-async function loadRecalls() {
+function loadRecalls() {
   const y = yearSel.value, mk = makeSel.value, md = modelSel.value === '__other' ? $('#modelTxt').value.trim() : modelSel.value;
   const box = $('#recalls'), key = [y, mk, md].join('|');
-  if (!y || !mk || !md) { recalls = []; recallKey = ''; box.hidden = true; return; }
-  if (key === recallKey) return;
-  recallKey = key; box.hidden = false; box.innerHTML = '<p class="small" style="margin:0;font-weight:600">Checking open recalls with NHTSA…</p>';
+  if (!y || !mk || !md) { recalls = []; complaints = null; recallKey = ''; box.hidden = true; return recallP = Promise.resolve(); }
+  if (key === recallKey) return recallP;
+  recallKey = key; complaints = null;
+  const qs = `make=${encodeURIComponent(mk)}&model=${encodeURIComponent(md)}&modelYear=${y}`;
+  const cP = fetch(`https://api.nhtsa.gov/complaints/complaintsByVehicle?${qs}`).then(r => r.json()).then(d => {
+    if (key !== recallKey) return;
+    complaints = (d.results || []).map(x => ({ comp: String(x.components || ''), text: String(x.summary || '').replace(/\s+/g, ' ').trim(), date: String(x.dateComplaintFiled || '') }))
+      .filter(x => x.text).sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
+  }).catch(() => {});
+  return recallP = Promise.all([fetchRecalls(key, qs, box), cP]);
+}
+async function fetchRecalls(key, qs, box) {
+  box.hidden = false; box.innerHTML = '<p class="small" style="margin:0;font-weight:600">Checking open recalls with NHTSA…</p>';
   try {
-    const r = await fetch(`https://api.nhtsa.gov/recalls/recallsByVehicle?make=${encodeURIComponent(mk)}&model=${encodeURIComponent(md)}&modelYear=${y}`);
+    const r = await fetch(`https://api.nhtsa.gov/recalls/recallsByVehicle?${qs}`);
     const d = await r.json();
     if (key !== recallKey) return;
     recalls = (d.results || []).map(x => ({ campaign: String(x.NHTSACampaignNumber || ''), component: String(x.Component || ''), summary: String(x.Summary || '') }));
@@ -660,7 +716,7 @@ function renderMode() {
 $('#aiOff').onclick = () => { try { localStorage.removeItem('mq.key'); } catch {} renderMode(); };
 function readInput() {
   const codes = $('#codes').value.trim().toUpperCase().split(/[\s,;]+/).filter(Boolean);
-  return { car: carText(), engine: $('#engine').value.trim(), miles: $('#miles').value.trim(), vin: $('#vin').value.trim().toUpperCase(),
+  return { car: carText(), ymm: { y: yearSel.value, mk: makeSel.value, md: modelSel.value === '__other' ? $('#modelTxt').value.trim() : modelSel.value }, engine: $('#engine').value.trim(), miles: $('#miles').value.trim(), vin: $('#vin').value.trim().toUpperCase(),
     areas: pick.areas.map(a => ({ area: a, sym: [...(pick.sym[a] || [])] })), when: [...pick.when], where: [...pick.where],
     problem: $('#prob').value.trim(), codes };
 }
@@ -688,7 +744,9 @@ The car may have more than one thing wrong. Give one entry in problems for each 
 
 For each problem give 1 to 3 likely causes, most likely first, each with one concrete quick check the mechanic can do to confirm or rule it out, such as a measurement, a sound, or what to look for. If an open recall listed for the model fits a problem, say so in that cause.
 
-Never claim to have read a repair manual. Never write any URLs or links: for videos, give only a short search phrase in videoQuery.
+Never claim to have read a repair manual. Never write any URLs or links. Give only short search phrases that include the year, make and model: videoQuery for a repair video, diagramQuery for a diagram of the part or circuit (an exploded view for parts, a wiring diagram for electrical faults).
+
+Owner complaints are what owners of this model reported to NHTSA, not confirmed diagnoses. If several describe the same failure as a problem, mention in reason that owners report it often; don't let them outweigh what the mechanic sees.
 
 Set confidence for each problem. Use "high" only when the evidence clearly points to one cause. When you are unsure, use "low" and say in followUp exactly which photo, angle, code or check would settle it. A confident wrong answer is worse than saying you're not sure. Use null for followUp when nothing more is needed.
 
@@ -698,7 +756,7 @@ If a VIN is given and its 10th character (model year) or first three characters 
 const str = { type: 'string' }, strOrNull = { anyOf: [{ type: 'string' }, { type: 'null' }] };
 const obj = props => ({ type: 'object', additionalProperties: false, required: Object.keys(props), properties: props });
 const CAUSE = obj({
-  title: str, reason: str, quickCheck: str, videoQuery: str,
+  title: str, reason: str, quickCheck: str, videoQuery: str, diagramQuery: str,
   parts: { type: 'array', items: obj({ name: str, qty: { type: 'integer' }, priceLow: { type: 'number' }, priceHigh: { type: 'number' } }) },
   laborHours: { type: 'number' }
 });
@@ -718,6 +776,8 @@ function userText(inp, n) {
     `Customer's words (may be voice-to-text, so expect transcription slips): ${inp.problem || 'none'}`,
     `Scanner codes: ${inp.codes.length ? inp.codes.join(', ') : 'none'}`,
     `Open recalls for this model (NHTSA): ${recalls.length ? recalls.slice(0, 12).map(r => `${r.campaign} ${r.component}`).join('; ') : 'none found'}`,
+    complaints ? `Owner complaints to NHTSA for this model: ${complaints.length} in total.${inp.areas.map((p, i) => { const m = complaintsFor(p.area);
+      return `\n${i + 1}. ${areaName(p.area)}: ${m.length}${m.slice(0, 3).map(x => `\n   - "${x.text.slice(0, 220)}"`).join('')}`; }).join('')}` : 'Owner complaints to NHTSA: not available.',
     n ? `${n} photo(s) above. A thick see-through red highlight, if present, marks the area in question.` : 'No photos: diagnose from the description and codes.'].join('\n');
 }
 const toB64 = p => { const c = document.createElement('canvas'); c.width = p.w; c.height = p.h; paint(c.getContext('2d'), p); return c.toDataURL('image/jpeg', 0.85).split(',')[1]; };
@@ -768,7 +828,7 @@ function clean(r) {
   const s = v => typeof v === 'string' ? v.trim() : '';
   const n = v => { const x = Number(v); return Number.isFinite(x) && x >= 0 ? x : 0; };
   const cause = c => ({
-    title: s(c?.title) || 'Unnamed cause', reason: s(c?.reason), quickCheck: s(c?.quickCheck), videoQuery: s(c?.videoQuery), laborHours: n(c?.laborHours),
+    title: s(c?.title) || 'Unnamed cause', reason: s(c?.reason), quickCheck: s(c?.quickCheck), videoQuery: s(c?.videoQuery), diagramQuery: s(c?.diagramQuery), laborHours: n(c?.laborHours),
     parts: (Array.isArray(c?.parts) ? c.parts : []).slice(0, 10).map(p => ({ name: s(p?.name) || 'Part', qty: Math.max(1, Math.round(n(p?.qty)) || 1), low: n(p?.priceLow), high: n(p?.priceHigh) }))
   });
   const problems = (Array.isArray(r.problems) ? r.problems : []).slice(0, 6).map(p => ({
@@ -802,7 +862,7 @@ $('#go').onclick = async () => {
   $('#result').hidden = false; $('#result').setAttribute('aria-busy', 'true');
   let tick = 0;
   try {
-    step(1); await loadRecalls();
+    step(1); await Promise.race([loadRecalls(), sleep(8000)]);
     let d;
     if (ai) {
       step(2); const images = S.photos.map(toB64);
@@ -832,21 +892,55 @@ function renderResult() {
   if (d.cost != null) h += `<p class="small muted" style="font-weight:600">Cost of this check <span class="num">${money(d.cost)}</span></p>`;
   if (d.sample) h += `<p class="muted small" style="font-weight:600">Prototype: sample causes, not read from your photo. Recalls come from NHTSA.</p>`;
   if (d.vinNote) h += `<div class="panel">VIN: ${esc(d.vinNote)}</div>`;
+  if (S.input.codes.length) h += `<p class="glabel">Look up the codes</p><div class="chips">${S.input.codes.map(c => `<a class="btn chip mono" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(`${c} ${S.input.car}`)}">${esc(c)}<svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>`).join('')}</div>`;
   if (d.partsInPhoto?.length) h += `<h3 style="margin-top:16px">In the photo</h3><ul style="margin:4px 0 0;padding-left:16px;font-size:13px;font-weight:600">${d.partsInPhoto.map(p => `<li><b>${esc(p.name)}</b>: ${esc(p.observation)}</li>`).join('')}</ul>`;
   h += d.problems.map((p, pi) => `<div class="prob">
     <h3 class="ph">${many ? `<span class="tag">Problem ${pi + 1}</span>` : ''}<span>${esc(p.label)}</span></h3>
     <span class="conf c-${p.confidence}"><b></b>Confidence: ${CONF[p.confidence]}</span>
     ${p.followUp ? `<div class="panel">${esc(p.followUp)}</div>` : ''}
+    ${complaintBox(areaOf(pi))}
     ${p.causes.map((c, ci) => { const on = ci === S.chosen[pi]; return `<div class="cause${on ? ' sel' : ''}">
       <h3><span>${ci + 1}</span>${esc(c.title)}</h3>
       ${c.reason ? `<p>${esc(c.reason)}</p>` : ''}
       ${c.quickCheck ? `<div class="chk">Check: ${esc(c.quickCheck)}</div>` : ''}
       <div class="foot">
-        ${c.recall ? `<a href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener">Look up VIN at NHTSA</a>` : `<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(c.videoQuery || `${S.input.car} ${c.title}`)}" target="_blank" rel="noopener">Videos</a>`}
+        <span class="muted" style="font-weight:600">${c.recall ? 'Recall: free at the dealer' : `${c.parts.length ? 'Parts about <span class="num">' + money(c.parts.reduce((a, x) => a + x.qty * (x.low + x.high) / 2, 0)) + '</span>' : 'No parts'} · ${esc(c.laborHours)} hr`}</span>
         <button class="btn" type="button" data-p="${pi}" data-c="${ci}" aria-pressed="${on}">${on ? 'Pricing this one' : 'Price this one'}</button>
-      </div></div>`; }).join('')}
+      </div>
+      <details class="more"><summary>Videos, diagrams, parts<svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+        <div class="srcl">${sources(c, areaOf(pi)).map(([ic, label, sub, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-${ic}"/></svg><span>${esc(label)}<small>${esc(sub)}</small></span><svg class="i ext" aria-hidden="true"><use href="#i-ext"/></svg></a>`).join('')}</div>
+      </details></div>`; }).join('')}
   </div>`).join('');
   $('#dx').innerHTML = h; $('#result').hidden = false;
+}
+const areaOf = pi => S.input.areas[pi]?.area || null;
+function complaintsFor(area) {
+  const rule = COMPLAINT[area]; if (!rule || !complaints) return [];
+  return complaints.filter(x => rule[0].some(w => x.comp.toUpperCase().includes(w)) || rule[1].test(x.text));
+}
+function complaintBox(area) {
+  const m = complaintsFor(area); if (!m.length) return '';
+  const day = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString([], { month: 'short', year: 'numeric' }); };
+  return `<details class="more"><summary>${m.length} owner complaint${m.length > 1 ? 's' : ''} like this (NHTSA)<svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+    <p class="muted small" style="font-weight:600">Filed by owners of this model. ${complaints.length} complaints in all; newest first.</p>
+    <ul class="cmp">${m.slice(0, 5).map(x => `<li><b>${esc(title(x.comp.split(',')[0]))} · ${esc(day(x.date))}</b>${esc(x.text.slice(0, 260))}${x.text.length > 260 ? '…' : ''}</li>`).join('')}</ul></details>`;
+}
+// Links only: search pages built from the car and the cause, the shop's own login, the carmaker's site. Nothing here is generated by the AI.
+function sources(c, area) {
+  const { car, ymm } = S.input, enc = v => encodeURIComponent(v);
+  const withCar = q => q && ymm.md && q.toLowerCase().includes(ymm.md.toLowerCase()) ? q : `${car} ${q}`;
+  const wiring = area === 'electrical' || area === 'starting';
+  const list = [];
+  const svc = SVC[local.get('svc', '')]; if (svc) list.push(['login', svc[0], "The shop's login", svc[1]]);
+  if (c.recall) list.push(['search', 'Check this VIN for the recall', 'NHTSA recall lookup', 'https://www.nhtsa.gov/recalls']);
+  list.push(['play', 'Repair videos', 'YouTube', `https://www.youtube.com/results?search_query=${enc(withCar(c.videoQuery || c.title))}`]);
+  list.push(['image', wiring ? 'Wiring diagrams' : 'Diagrams', 'Google Images', `https://www.google.com/search?tbm=isch&q=${enc(withCar(c.diagramQuery || `${c.title} ${wiring ? 'wiring diagram' : 'diagram'}`))}`]);
+  const ra = v => enc(String(v).toLowerCase()).replace(/%20/g, '+');
+  if (ymm.mk && ymm.md && ymm.y) list.push(['package', 'Parts and prices for this car', 'RockAuto catalog', `https://www.rockauto.com/en/catalog/${ra(ymm.mk)},${ymm.y},${ra(ymm.md)}`]);
+  const oem = OEM[String(ymm.mk).toLowerCase()];
+  list.push(['book', oem ? oem[0] : 'Carmaker repair sites', oem ? 'Factory repair info · usually paid' : 'Every carmaker\'s repair site (NASTF)', oem ? oem[1] : NASTF]);
+  list.push(['search', 'Forum posts', 'Google', `https://www.google.com/search?q=${enc(`${car} ${c.title} forum`)}`]);
+  return list;
 }
 $('#dx').onclick = e => {
   const b = e.target.closest('[data-c]'); if (!b) return;
@@ -917,6 +1011,7 @@ function setLine() {
 function onRates() { local.set('rates', rates()); rateNote(); if (S.result) renderTotals(); }
 for (const id of Object.values(RATE_IDS)) $('#' + id).addEventListener('input', onRates);
 $('#rLoc').addEventListener('input', () => { const known = shopRates.find(x => x.location === $('#rLoc').value.trim()); if (known) fillRates(known); onRates(); });
+$('#svc').addEventListener('change', () => local.set('svc', $('#svc').value));
 $('#state').addEventListener('change', () => {
   local.set('state', $('#state').value);
   const st = STATES.find(s => s[0] === $('#state').value); if (st) $('#rTaxP').value = st[2];
@@ -926,8 +1021,8 @@ for (const id of ['who', 'owner']) $('#' + id).addEventListener('input', () => {
 $('#clearMe').onclick = () => {
   const b = $('#clearMe');
   if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to clear'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Clear my settings from this phone'; }, 4000); return; }
-  for (const k of ['rates', 'who', 'owner', 'state']) { try { localStorage.removeItem('mq.' + k); } catch {} }
-  $('#who').value = $('#owner').value = $('#rLoc').value = $('#state').value = ''; fillRates(null); stateNote(); rateNote();
+  for (const k of ['rates', 'who', 'owner', 'state', 'svc']) { try { localStorage.removeItem('mq.' + k); } catch {} }
+  $('#who').value = $('#owner').value = $('#rLoc').value = $('#state').value = $('#svc').value = ''; fillRates(null); stateNote(); rateNote();
   b.dataset.sure = ''; b.textContent = 'Clear my settings from this phone'; show($('#setOk'), 'Cleared from this phone.');
 };
 function calc() {
@@ -1040,10 +1135,10 @@ function route() {
   for (const a of document.querySelectorAll('.tabs a')) a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false');
   if (v === 'recent') renderRecent();
   if (v === 'settings') { show($('#setOk'), 'Saved on this phone as you type.'); scrollTo(0, 0); }
-  if (v === 'new' && S.result) renderTotals();
+  if (v === 'new' && S.result) { renderResult(); renderTotals(); }
 }
 addEventListener('hashchange', route);
-$('#who').value = local.get('who', ''); $('#owner').value = local.get('owner', ''); $('#state').value = local.get('state', '');
+$('#who').value = local.get('who', ''); $('#owner').value = local.get('owner', ''); $('#svc').value = local.get('svc', ''); $('#state').value = local.get('state', '');
 const saved = local.get('rates', null); fillRates(saved); $('#rLoc').value = saved?.location || '';
 renderPhotos(); renderPick(); route(); rateNote(); stateNote();
 fetch('rates.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(v => {
