@@ -237,12 +237,16 @@ Other costs: Supabase (free tier to start, then ~$25/month), hosting (free tier 
 4. Run alongside ProDemand; track how often mechanics still open it.
 5. Decide on cancelling ProDemand.
 
+## 12a. Visual design [decided]
+
+Every screen follows `docs/design/ui-principles.md`, which is built on the owner's anti-vibe-coded reference (`docs/design/anti-vibe-coded-reference.md`). A design pass with mockups comes before the first v1 screen. Phase 0 has no screens.
+
 ## 13. Left to the builder
 
 - Framework details, hosting provider, PDF library.
 - Exact AI prompts and response format.
 - Image size and compression.
-- Screen layouts beyond the sketches here.
+- Screen layouts beyond the sketches here, within the rules in `docs/design/ui-principles.md`.
 - How the circle is stored and passed to the AI (e.g. drawn onto a copy of the photo).
 
 ## 14. Defaults in place of unanswered questions [proposed]
