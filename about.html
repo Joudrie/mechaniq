@@ -28,6 +28,9 @@ p{margin:0 0 16px;max-width:66ch}
 .muted{color:var(--muted)}
 .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
 .top{padding-bottom:24px}
+.wm{background:var(--ink);padding:16px max(5vw,16px)}
+.wm a{color:#FFD400;font-weight:700;font-size:18px;text-transform:uppercase;text-decoration:none}
+.wm span{color:#fff}
 .ask{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:8px;color:var(--muted);font-size:15px}
 .ask b{color:var(--ink);font-weight:600}
 /* picture band */
@@ -114,6 +117,7 @@ footer.end{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 </head>
 <body>
 
+<div class="wm"><a href="./" aria-label="Mechaniq, open the app">Mechan<span>iq</span></a></div>
 <header class="band top"><div class="wrap">
   <h1>Photo to estimate, right at the car</h1>
   <p class="lede">A phone tool that looks at a photo of the problem, names the likely cause, and drafts the estimate for the owner. We're also testing how accurate the AI is, and we need your help with about 20 cars. <a href="./" style="color:inherit;font-weight:600">Open the app</a></p>
