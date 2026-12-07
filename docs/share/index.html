@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mechaniq for the Shop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a plain brief for the crew, conclusion first
+   IDEA a shop repair ticket: boxed fields, exact numbers, a safety-orange stamp
+   PICTURE the phone at the car (photo, red circle, likely causes) beside the owner's printed estimate
+   COLOUR white ground, near-black ink, safety orange field, red only for the hand-drawn circle
+   TYPE IBM Plex Sans + IBM Plex Mono (VINs, codes, money)
+   LAYOUT title across the top; orange band with phone + ticket side by side; stacks on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101214);--ink:light-dark(#15171a,#eceef0);--muted:light-dark(#4a5058,#a7adb4);--line:light-dark(#d6d9de,#2c3035);--panel:light-dark(#f3f4f6,#181b1e);--orange:#f05a00;--orange-ink:light-dark(#b23f00,#ff8a45);--paper:light-dark(#ffffff,#1c1f22);--circle:#e3241b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1160px;margin:0 auto}
+.band{padding-block:clamp(32px,5vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+h1{font-size:clamp(34px,5vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 16px;font-weight:700;text-wrap:balance;max-width:18ch}
+h2{font-size:clamp(26px,3vw,32px);line-height:1.1;letter-spacing:-.015em;margin:0 0 16px;font-weight:700;text-wrap:balance}
+h3{font-size:17px;margin:0 0 4px;font-weight:600}
+p{margin:0 0 16px;max-width:66ch}
+.lede{font-size:20px;color:var(--ink);max-width:56ch}
+.muted{color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.top{padding-bottom:24px}
+.ask{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:8px;color:var(--muted);font-size:15px}
+.ask b{color:var(--ink);font-weight:600}
+/* picture band */
+.field{background:var(--orange)}
+.pic{display:grid;grid-template-columns:minmax(0,340px) auto minmax(0,400px);gap:24px;align-items:center;justify-content:center}
+.phone{background:#0d0f11;border-radius:36px;padding:12px;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.screen{background:var(--paper);border-radius:26px;overflow:hidden;color:var(--ink)}
+.bar{display:flex;justify-content:space-between;font:600 13px "IBM Plex Sans",sans-serif;padding:10px 20px 4px}
+.car{padding:4px 16px 8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.car b{font-size:16px}
+.car span{font-size:13px;color:var(--muted)}
+.photo{display:block;width:100%;height:auto;aspect-ratio:4/3;background:#1b1d20}
+.dx{padding:12px 16px 16px}
+.part{font-size:15px;margin:0 0 8px}
+.conf{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:8px;padding:2px 8px;margin-bottom:8px}
+.conf i{width:8px;height:8px;border-radius:50%;background:#1f8a4c;display:block}
+.causes{list-style:none;margin:0;padding:0;counter-reset:c}
+.causes li{counter-increment:c;display:grid;grid-template-columns:24px 1fr;gap:0 8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.4}
+.causes li::before{content:counter(c);font:600 13px "IBM Plex Mono",monospace;color:var(--muted);padding-top:1px}
+.causes small{grid-column:2;color:var(--muted);font-size:13px}
+.arrow{color:#15171a;font:600 15px "IBM Plex Sans",sans-serif;text-align:center;display:grid;gap:8px;justify-items:center}
+.arrow svg{width:56px;height:24px}
+.ticket{background:var(--paper);color:var(--ink);border-radius:8px;padding:20px;font-size:14px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.ticket h3{font-size:15px;display:flex;justify-content:space-between;gap:8px;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:8px}
+.ticket .meta{color:var(--muted);font-size:13px;margin:0 0 8px}
+.ticket table{width:100%;border-collapse:collapse}
+.ticket td{padding:4px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.ticket td:last-child{text-align:right;white-space:nowrap;font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+.ticket .src{color:var(--muted);font-size:12px;display:block}
+.ticket .tot td{border-bottom:0;border-top:2px solid var(--ink);font-weight:600;padding-top:8px}
+.ticket .owner td{border-bottom:0;color:var(--muted)}
+.ticket .owner td:last-child{border-bottom:1px solid var(--ink);min-width:7em}
+.note{color:#15171a;font-size:13px;text-align:center;margin:16px auto 0}
+/* route */
+.route{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;position:relative}
+.route li{border-top:4px solid var(--ink);padding-top:16px;position:relative}
+.route li::before{content:"";position:absolute;top:-12px;left:0;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}
+.route li.hot{border-top-color:var(--orange)}
+.route li.hot::before{border-color:var(--orange)}
+.route p{font-size:15px;color:var(--muted);margin:0}
+.route .who{display:inline-block;font-size:13px;color:var(--orange-ink);font-weight:600;margin-top:8px}
+/* two columns */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:start}
+.panel{background:var(--panel);border-radius:8px;padding:24px}
+.why{list-style:none;padding:0;margin:0;display:grid;gap:16px}
+.why li{padding-left:16px;border-left:4px solid var(--orange)}
+.why p{margin:0;color:var(--muted);font-size:16px}
+/* pass bar */
+.slots{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;margin:16px 0 8px;max-width:520px}
+.slot{aspect-ratio:1;border-radius:8px;border:2px solid var(--ink)}
+.slot.y{background:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px;color:var(--muted);margin-bottom:16px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:14px;height:14px;border-radius:4px;border:2px solid var(--ink);display:block}
+.legend i.y{background:var(--ink)}
+.rules{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.rules li{display:grid;grid-template-columns:5.5em 1fr;gap:12px;align-items:baseline}
+.rules b{font:600 15px "IBM Plex Mono",monospace;white-space:nowrap}
+/* checklist + sample case */
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.checks li{display:grid;grid-template-columns:24px 1fr;gap:12px}
+.checks li::before{content:"";width:20px;height:20px;border:2px solid var(--ink);border-radius:4px;margin-top:3px}
+.checks p{margin:0;color:var(--muted);font-size:16px}
+.card{background:var(--paper);border:2px solid var(--ink);border-radius:8px;overflow:hidden}
+.card header{background:var(--ink);color:var(--bg);padding:8px 16px;font-weight:600;display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.card dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr)}
+.card dt,.card dd{margin:0;padding:10px 16px;border-top:1px solid var(--line);font-size:15px}
+.card dt{color:var(--muted);border-right:1px solid var(--line)}
+.card dd.mono{font-size:14px;overflow-wrap:anywhere}
+.card .hide{background:var(--panel)}
+.card footer{padding:8px 16px;font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
+/* outcomes */
+.outs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.out{border:2px solid var(--line);border-radius:8px;padding:20px}
+.out.go{border-color:var(--ink)}
+.out p{margin:0;color:var(--muted);font-size:16px}
+.not{columns:2 260px;column-gap:48px;padding-left:20px;margin:0}
+.not li{margin-bottom:12px;break-inside:avoid}
+footer.end{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+@media(max-width:900px){.pic{grid-template-columns:minmax(0,340px);justify-items:center}.ticket{width:100%;max-width:400px}.arrow svg{transform:rotate(90deg);margin-block:16px}}
+@media(max-width:760px){.route{grid-template-columns:minmax(0,1fr);gap:0;padding-left:28px;border-left:4px solid var(--ink);margin-left:8px}.route li{border-top:0;padding:0 0 24px}.route li::before{left:-42px;top:2px}.route li.hot::before{border-color:var(--orange)}.cols,.outs{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.lede{font-size:18px}.slots{gap:6px}.card dl{grid-template-columns:minmax(0,1fr)}.card dt{border-right:0;padding-bottom:0}.card dd{border-top:0;padding-top:2px}}
+</style>
+</head>
+<body>
+
+<header class="band top"><div class="wrap">
+  <h1>Photo to estimate, right at the car</h1>
+  <p class="lede">We're building a phone tool that looks at a photo of the problem, names the likely cause, and drafts the estimate for the owner. Before we build it, we're testing whether the AI is accurate enough, and we need your help with about 20 cars.</p>
+  <div class="ask"><span><b>What we need:</b> cars where you already know the fix</span><span><b>Time:</b> a few minutes per car</span><span><b>Customers:</b> never see any of it</span></div>
+</div></header>
+
+<section class="band field" aria-label="How it looks at the car">
+  <div class="wrap">
+  <div class="pic">
+    <div class="phone" role="img" aria-label="Phone screen: photo of a front brake with the pad area circled in red, and the likely causes listed below">
+      <div class="screen">
+        <div class="bar"><span>9:41</span><span>Mechaniq</span></div>
+        <div class="car"><b>2010 Toyota Yaris</b><span class="mono">…2345</span></div>
+        <svg class="photo" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <radialGradient id="lamp" cx="38%" cy="42%" r="70%"><stop offset="0" stop-color="#5a5e63"/><stop offset="1" stop-color="#141618"/></radialGradient>
+            <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9ccd0"/><stop offset="1" stop-color="#6d7278"/></linearGradient>
+            <linearGradient id="cal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8402a"/><stop offset="1" stop-color="#6e2216"/></linearGradient>
+          </defs>
+          <rect width="400" height="300" fill="url(#lamp)"/>
+          <circle cx="170" cy="160" r="128" fill="url(#steel)"/>
+          <circle cx="170" cy="160" r="128" fill="none" stroke="#3b3f44" stroke-width="3"/>
+          <g stroke="#8d9298" stroke-width="1.5" fill="none" opacity=".7">
+            <circle cx="170" cy="160" r="112"/><circle cx="170" cy="160" r="104"/><circle cx="170" cy="160" r="95"/><circle cx="170" cy="160" r="88"/>
+          </g>
+          <circle cx="170" cy="160" r="56" fill="#3a3e43"/>
+          <g fill="#202326"><circle cx="170" cy="128" r="7"/><circle cx="200" cy="150" r="7"/><circle cx="189" cy="186" r="7"/><circle cx="151" cy="186" r="7"/><circle cx="140" cy="150" r="7"/></g>
+          <circle cx="170" cy="160" r="20" fill="#55595f"/>
+          <path d="M268 64 Q330 120 322 214 L292 220 Q298 132 244 84 Z" fill="url(#cal)"/>
+          <path d="M248 88 Q292 128 288 208 L280 209 Q283 132 241 95 Z" fill="#2a2c2f"/>
+          <path d="M241 95 Q283 132 280 209 L276 209 Q278 138 238 101 Z" fill="#9a9a96"/>
+          <path d="M268 64 Q330 120 322 214" fill="none" stroke="#e07a62" stroke-width="2" opacity=".6"/>
+          <path d="M236 80 C262 66 308 92 316 140 C324 190 300 236 270 236 C236 236 222 190 224 140 C225 112 228 92 244 82" fill="none" stroke="#e3241b" stroke-width="6" stroke-linecap="round"/>
+        </svg>
+        <div class="dx">
+          <p class="part"><b>Front left brake pad</b> — lining almost gone, rotor scored.</p>
+          <span class="conf"><i></i>Confidence: high</span>
+          <ol class="causes">
+            <li>Worn front pads<small>Check: pad lining under 3 mm</small></li>
+            <li>Scored rotor<small>Check: grooves you can feel with a fingernail</small></li>
+            <li>Sticking caliper slide<small>Check: wheel drags when spun by hand</small></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow" aria-hidden="true">
+      <svg viewBox="0 0 56 24"><path d="M2 12 H48 M38 3 L50 12 L38 21" fill="none" stroke="#15171a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>to the owner</span>
+    </div>
+
+    <div class="ticket" role="img" aria-label="Printed estimate breakdown for the owner, total 390 dollars 65 cents recommended, with a blank for the owner's price">
+      <h3><span>Estimate breakdown</span><span class="mono">Concord, NH</span></h3>
+      <p class="meta">2010 Toyota Yaris · 142,300 mi · Mechanic: Jake<br>Front brake pads worn, rotors scored</p>
+      <table>
+        <tr><td>Front pad set<span class="src">local parts store, in stock</span></td><td>$42.10</td></tr>
+        <tr><td>Rotors ×2<span class="src">local parts store</span></td><td>$96.40</td></tr>
+        <tr><td>Parts markup 30%</td><td>$41.55</td></tr>
+        <tr><td>Labor 1.6 hr × $120<span class="src">hours estimated</span></td><td>$192.00</td></tr>
+        <tr><td>Shop supplies 5%</td><td>$18.60</td></tr>
+        <tr><td>Tax (NH: none)</td><td>$0.00</td></tr>
+        <tr class="tot"><td>Recommended</td><td>$390.65</td></tr>
+        <tr class="owner"><td>Owner's price</td><td></td></tr>
+      </table>
+    </div>
+  </div>
+  <p class="note">Example screens for one brake job. Not built yet.</p>
+  </div>
+</section>
+
+<section class="band"><div class="wrap">
+  <h2>Five steps, all on the phone</h2>
+  <p class="muted">You can jump in at any step. If you already know the problem, go straight to the estimate.</p>
+  <ol class="route">
+    <li><h3>Car</h3><p>Scan the VIN with the camera. Year, make, model and engine fill in, and open recalls are checked.</p></li>
+    <li><h3>Problem</h3><p>Type or say what's wrong. Add scanner codes if you've read them; they help a lot.</p></li>
+    <li><h3>Photo</h3><p>Flashlight on, take the shot, circle the spot with your thumb. Retake as often as you like.</p></li>
+    <li class="hot"><h3>Diagnosis</h3><p>The part is named and up to three likely causes appear, each with a quick check. If it isn't sure, it asks for another angle or a check.</p><span class="who">This is what we're testing</span></li>
+    <li><h3>Estimate</h3><p>Parts, where to get them, labor and total, printed for the owner. The owner sets the real price.</p></li>
+  </ol>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap cols">
+  <div>
+    <h2>Why we're doing this</h2>
+    <ul class="why">
+      <li><h3>No more walking back to the computer</h3><p>Look it up, diagnose it and price it standing at the car.</p></li>
+      <li><h3>Same answer, whoever's on the car</h3><p>The newest hire and a 20-year tech should land on the same diagnosis.</p></li>
+      <li><h3>Every price goes through the owner</h3><p>The app only recommends. Nobody quotes a customer from it.</p></li>
+      <li><h3>Less paid software over time</h3><p>Every job we log teaches it our real labor times and fixes.</p></li>
+    </ul>
+  </div>
+  <div class="panel">
+    <h2>What it won't do</h2>
+    <ul class="not">
+      <li>Show anything to customers.</li>
+      <li>Set prices. The owner does.</li>
+      <li>Replace your judgment. It points you at what to check first.</li>
+      <li>Pretend to know. When it's unsure, it says so and asks for more.</li>
+      <li>See inside the engine. Photos show what's visible; codes and symptoms cover the rest.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap cols">
+  <div>
+    <h2>First, a test: is it right often enough?</h2>
+    <p>We run 20 cars with a known fix through the AI, twice each: once with your photos and once from the description alone. Then we mark each answer right or wrong.</p>
+    <div class="slots" role="img" aria-label="The pass bar: right cause in the top three for at least 16 of 20 cars">
+      <div class="slot y"></div><div class="slot y"></div><div class="slot y"></div><div class="slot y"></div><div class="slot y"></div><div class="slot y"></div><div class="slot y"></div><div class="slot y"></div><div class="slot y"></div><div class="slot y"></div>
+      <div class="slot y"></div><div class="slot y"></div><div class="slot y"></div><div class="slot y"></div><div class="slot y"></div><div class="slot y"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div>
+    </div>
+    <div class="legend"><span><i class="y"></i>Right cause in its top 3</span><span><i></i>Missed</span></div>
+    <p class="muted">That's the bar to pass, not a result. We haven't run it yet.</p>
+  </div>
+  <div>
+    <h2>To pass, it needs both</h2>
+    <ul class="rules">
+      <li><b>16 of 20</b><span>cars with the right cause somewhere in its top three.</span></li>
+      <li><b>0</b><span>times saying "high confidence" and being wrong. A confident wrong answer is worse than "not sure".</span></li>
+    </ul>
+    <p style="margin-top:24px">Running it with and without photos also tells us whether photos actually help, or whether they're best used just to name the part.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap cols">
+  <div>
+    <h2>What we need from you</h2>
+    <ul class="checks">
+      <li><div><h3>Cars where the fix is already confirmed</h3><p>A finished job, or one where the cause is certain. A mix: brakes, no-starts, charging, leaks, suspension, belts, engine codes, electrical.</p></div></li>
+      <li><div><h3>One to three photos per car</h3><p>Flashlight on. Circle the problem in red with your phone's built-in Markup or Edit tool. A car with no photo still counts.</p></div></li>
+      <li><div><h3>iPhone: set photos to JPEG first</h3><p>Settings → Camera → Formats → Most Compatible.</p></div></li>
+      <li><div><h3>The problem as it was first described</h3><p>Before anyone knew the fix, like "grinding from the front when braking". Plus any scanner codes.</p></div></li>
+      <li><div><h3>No customer names</h3><p>VIN, mileage, the problem and the fix are all we need.</p></div></li>
+    </ul>
+  </div>
+  <div>
+    <article class="card" aria-label="Example of one test car">
+      <header><span>Test car</span><span class="mono">case-01</span></header>
+      <dl>
+        <dt>VIN</dt><dd class="mono">JTDBT923XA1012345</dd>
+        <dt>Mileage</dt><dd class="mono">142,300</dd>
+        <dt>Problem</dt><dd>Grinding noise from front when braking</dd>
+        <dt>Codes</dt><dd class="mono">none</dd>
+        <dt>Photos</dt><dd>2, front left brake circled</dd>
+        <dt class="hide">Real fix</dt><dd class="hide">Front pads worn to the backing plate; replaced pads and rotors</dd>
+      </dl>
+      <footer>Example. The real fix is only used to mark the answer; the AI never sees it.</footer>
+    </article>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>After the test</h2>
+  <div class="outs">
+    <div class="out go"><h3>It passes with photos</h3><p>We build the phone app and try it at one location with two or three of you first.</p></div>
+    <div class="out"><h3>Only the text version passes</h3><p>We still build it, and use photos just to name the part you're pointing at.</p></div>
+    <div class="out"><h3>Neither passes</h3><p>We stop and rethink before anyone spends time on an app.</p></div>
+  </div>
+</div></section>
+
+<footer class="band end"><div class="wrap">
+  <p style="margin:0">Mechaniq · internal to the shop · December 2026. Questions or a good test car? Tell whoever sent you this link.</p>
+</div></footer>
+
+</body>
+</html>
