@@ -9,13 +9,12 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: a plain brief for the crew, conclusion first
-   IDEA a shop repair ticket: boxed fields, exact numbers, a safety-orange stamp
-   PICTURE the phone at the car (photo, red circle, likely causes) beside the owner's printed estimate
-   COLOUR white ground, near-black ink, safety orange field, red only for the hand-drawn circle
+   IDEA a shop repair ticket: boxed fields, exact numbers, a shop-yellow stamp
+   PICTURE the phone at the car (photo, red highlight, likely causes) beside the owner's printed estimate
+   COLOUR white ground, black ink, shop yellow field, see-through red only for the highlight
    TYPE IBM Plex Sans + IBM Plex Mono (VINs, codes, money)
-   LAYOUT title across the top; orange band with phone + ticket side by side; stacks on a phone */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101214);--ink:light-dark(#15171a,#eceef0);--muted:light-dark(#4a5058,#a7adb4);--line:light-dark(#d6d9de,#2c3035);--panel:light-dark(#f3f4f6,#181b1e);--orange:#f05a00;--orange-ink:light-dark(#b23f00,#ff8a45);--paper:light-dark(#ffffff,#1c1f22);--circle:#e3241b}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+   LAYOUT title across the top; yellow band with phone + ticket side by side; stacks on a phone */
+:root{color-scheme:light;--bg:#ffffff;--ink:#0b0b0b;--muted:#3d3d3d;--line:#d6d9de;--panel:#f3f4f6;--orange:#FFD400;--orange-ink:#0b0b0b;--paper:#ffffff;--circle:rgba(255,0,0,.45)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:16px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
@@ -124,7 +123,7 @@ footer.end{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 <section class="band field" aria-label="How it looks at the car">
   <div class="wrap">
   <div class="pic">
-    <div class="phone" role="img" aria-label="Phone screen: photo of a front brake with the pad area circled in red, and the likely causes listed below">
+    <div class="phone" role="img" aria-label="Phone screen: photo of a front brake with the pad area highlighted in red, and the likely causes listed below">
       <div class="screen">
         <div class="bar"><span>9:41</span><span>Mechaniq</span></div>
         <div class="car"><b>2010 Toyota Yaris</b><span class="mono">…2345</span></div>
@@ -147,7 +146,7 @@ footer.end{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
           <path d="M248 88 Q292 128 288 208 L280 209 Q283 132 241 95 Z" fill="#2a2c2f"/>
           <path d="M241 95 Q283 132 280 209 L276 209 Q278 138 238 101 Z" fill="#9a9a96"/>
           <path d="M268 64 Q330 120 322 214" fill="none" stroke="#e07a62" stroke-width="2" opacity=".6"/>
-          <path d="M236 80 C262 66 308 92 316 140 C324 190 300 236 270 236 C236 236 222 190 224 140 C225 112 228 92 244 82" fill="none" stroke="#e3241b" stroke-width="6" stroke-linecap="round"/>
+          <path d="M236 80 C262 66 308 92 316 140 C324 190 300 236 270 236 C236 236 222 190 224 140 C225 112 228 92 244 82" fill="none" stroke="rgba(255,0,0,.45)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <div class="dx">
           <p class="part"><b>Front left brake pad</b> — lining almost gone, rotor scored.</p>
@@ -191,7 +190,7 @@ footer.end{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
   <ol class="route">
     <li><h3>Car</h3><p>Scan the VIN with the camera. Year, make, model and engine fill in, and open recalls are checked.</p></li>
     <li><h3>Problem</h3><p>Type or say what's wrong. Add scanner codes if you've read them; they help a lot.</p></li>
-    <li><h3>Photo</h3><p>Flashlight on, take the shot, circle the spot with your thumb. Retake as often as you like.</p></li>
+    <li><h3>Photo</h3><p>Flashlight on, take the shot, highlight the spot with your finger. Retake as often as you like.</p></li>
     <li class="hot"><h3>Diagnosis</h3><p>The part is named and up to three likely causes appear, each with a quick check. If it isn't sure, it asks for another angle or a check.</p><span class="who">This is what we're testing</span></li>
     <li><h3>Estimate</h3><p>Parts, where to get them, labor and total, printed for the owner. The owner sets the real price.</p></li>
   </ol>
@@ -259,7 +258,7 @@ footer.end{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
         <dt>Mileage</dt><dd class="mono">142,300</dd>
         <dt>Problem</dt><dd>Grinding noise from front when braking</dd>
         <dt>Codes</dt><dd class="mono">none</dd>
-        <dt>Photos</dt><dd>2, front left brake circled</dd>
+        <dt>Photos</dt><dd>2, front left brake highlighted</dd>
         <dt class="hide">Real fix</dt><dd class="hide">Front pads worn to the backing plate; replaced pads and rotors</dd>
       </dl>
       <footer>Example. The real fix is only used to mark the answer; the AI never sees it.</footer>
