@@ -234,7 +234,7 @@ const N=[
   done:'A mechanic signs in once and the rates are already right.',
   say:REPO+'add simple logins per shop location with two roles, mechanic and owner. The owner sets labor rate, markup, supplies and tax per location; mechanics get them automatically. Start with a short plan before building.'},
  {id:'owner',p:0,l:1,r:2,t:'Owner page',w:'Claude',s:'Big',i:'file',needs:['login'],
-  why:'The owner can get the marked photo through the phone\'s share sheet, but can\'t open, change or print the estimate.',
+  why:'The owner can get the photo and a one-page PDF, but can\'t change the price or mark it reviewed from their own phone.',
   do:['Put a link in the text that opens the estimate with its photos.','Let the owner change the total and mark it reviewed.','Add a clean one-page printout.'],
   done:'The owner can review, change and print an estimate from the text.',
   say:REPO+'build the owner review page from the design doc (section 5.6). The text to the owner links to the estimate with the marked photos, the owner can adjust the total, mark it Reviewed, and print a one-page breakdown.'},
@@ -262,6 +262,11 @@ const N=[
   do:['Open the app with no signal.','Hold the job and say plainly that it is waiting.','Send it when the signal returns.'],
   done:'You can fill in a whole job in airplane mode, then send it.',
   say:REPO+'make the app work with weak signal. It should open offline, keep the job, say plainly that it is waiting for a connection, and run the diagnosis when the connection returns. Test it offline in a browser.'},
+ {id:'pdf',p:2,l:1,r:2,t:'One-page PDF',w:'Claude',s:'Medium',i:'file',needs:['photo'],
+  why:'A text gets buried. One sheet with the photo, the cause and the price is something an owner can print, sign or file.',
+  do:['Put the marked photo, the cause, the parts, the labor and the total on one page.','Leave lines for the owner\'s price and signature.','Make it from a new job or any job in History.'],
+  done:'The owner can read the whole job on one printed page.',
+  say:REPO+'improve the one-page PDF estimate in site/pdf.js. Keep a normal job to one page.'},
  {id:'film',p:3,l:1,r:1,t:'Film 60 seconds',w:'You',s:'Small',i:'video',needs:['key','photo'],
   why:'A shop owner will watch a minute of video before reading anything.',
   do:['Use a real car and one take.','Show the photo, the red highlight, the answer, then the owner\'s phone getting the text.','Keep license plates, faces and customer details out.'],
@@ -324,7 +329,7 @@ const BOSS={id:'paid',p:0,l:3,r:0,t:'First paid shop',w:'You',s:'Small',i:'flag'
   done:'They paid you, and they still use it when you are not there.',
   say:'You\'ve had it for two weeks. Want to keep it? It\'s $__ to set up and $__ a month.'};
 const ALL=[...N,BOSS], by=Object.fromEntries(ALL.map(n=>[n.id,n]));
-const ORDER={Claude:['labor','samples','keep','brain','short','photo','signal','tap','fix','history','key','login','owner','page','three'],You:['book','five','line','old','twenty','film','test','price','pilot','watch','number','case','paid']};
+const ORDER={Claude:['labor','samples','keep','brain','short','photo','signal','pdf','tap','fix','history','key','login','owner','page','three'],You:['book','five','line','old','twenty','film','test','price','pilot','watch','number','case','paid']};
 const $=s=>document.querySelector(s), esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // Saved in two places: progress.json (the shared record of what has shipped) and this phone's own checkmarks on top of it.
 const KEY='mq.plan.v2', VIEWS=['tree','list','plan'];
