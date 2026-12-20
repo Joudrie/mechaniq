@@ -5,7 +5,8 @@
     "samples": "2026-12-20",
     "keep": "2026-12-20",
     "brain": "2026-12-20",
-    "short": "2026-12-20"
+    "short": "2026-12-20",
+    "photo": "2026-12-20"
   },
   "gamePlan": {
     "title": "Software first",
@@ -16,7 +17,7 @@
       { "name": "Test the real app", "steps": ["brain"], "check": "Nothing looks different on your phone. The accuracy test now sends the AI exactly what the app sends, and a check fails if they ever stop matching." },
       { "name": "Shorter answer", "steps": ["short"], "check": "Do one job with one hand. Tell Claude anything you had to scroll to find." },
       { "name": "Hide the AI key", "steps": ["key"], "check": "Open the app on a phone that never had the setup link. Real AI should work without one." },
-      { "name": "Photo in the answer", "steps": ["photo"], "check": "Run a job with a photo. Your marked photo should sit at the top of the answer." },
+      { "name": "Photo in the answer", "steps": ["photo"], "check": "Run a job with a photo and highlight a part. The answer should open on that part of the photo. Tap it to see the whole photo." },
       { "name": "Weak-signal mode", "steps": ["signal"], "check": "Turn on airplane mode and open the app. It should load and tell you the job is waiting." }
     ],
     "yours": ["book", "line"],
