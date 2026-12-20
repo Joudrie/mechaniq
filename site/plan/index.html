@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mechaniq plan: road to the first paid shop</title>
+<meta name="description" content="The progress tree for Mechaniq: build, proof, polish and market, all leading to the first paid shop.">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Mechaniq plan">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mechaniq: road to the first paid shop">
+<meta property="og:description" content="Four paths, three gates, one finish line.">
+<meta property="og:url" content="https://joudrie.github.io/mechaniq/plan/">
+<meta property="og:image" content="https://joudrie.github.io/mechaniq/plan/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#0b0b0b;--yel:#FFD400;--paper:#fff;--mute:#3d3d3d;--off:#8f8f8f;--wire:#454545;--build:#FFD400;--proof:#62B5FF;--polish:#fff;--market:#4BD88A}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--yel);color:var(--ink);font:500 15px/1.45 "IBM Plex Sans",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #1463ff;outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+.bar{background:var(--ink);color:#fff;padding:16px 0;font-weight:700;font-size:18px}
+.bar b{color:var(--yel)}
+h1{font-size:32px;line-height:1.1;letter-spacing:-.02em;margin:24px 0 8px;text-wrap:balance}
+h2{font-size:18px;line-height:1.25;margin:0}
+p{margin:0}
+.num{font-variant-numeric:tabular-nums}
+.meter{display:flex;align-items:center;gap:16px;margin:16px 0 24px}
+.meter .t{flex:1;height:16px;border:2px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ink);width:0;transition:width .2s ease-out}
+.next{display:grid;gap:8px;margin:8px 0 24px}
+.nx{display:grid;grid-template-columns:1fr 24px;align-items:center;gap:8px;text-align:left;width:100%;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:8px 16px;min-height:64px}
+.nx small{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.nx b{font-size:16px;line-height:1.3}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:#fff;margin-bottom:16px}
+.seg button{border:0;background:none;min-height:48px;padding:0 4px;font-weight:700}.seg button+button{border-left:2px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+/* tree */
+.board{background:var(--ink);color:#fff;padding:0 8px 32px}
+.in{position:relative;max-width:560px;margin:0 auto}
+.lanes{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--ink);padding:16px 0 8px;border-bottom:2px solid var(--wire)}
+.lane{text-align:center;font-weight:700;font-size:15px;line-height:1.3}
+.lane span{display:block;font:600 13px/1.4 "IBM Plex Mono",monospace;color:#d0d0d0}
+.lane::before{content:"";display:block;width:32px;height:4px;border-radius:4px;background:var(--c);margin:0 auto 4px}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding-top:40px;position:relative;z-index:1}
+.node{border:0;background:none;padding:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.box{width:56px;height:56px;border-radius:8px;border:2px solid var(--wire);background:#1b1b1b;color:var(--off);display:grid;place-items:center;transition:background-color .2s ease-out}
+.lab{background:var(--ink);font-size:13px;line-height:1.2;font-weight:700;min-height:48px;padding:0 2px 4px;width:100%;color:#bdbdbd;overflow-wrap:break-word}
+.lab small{display:block;font-size:12px;font-weight:600;margin-top:2px;color:#a8a8a8}
+.ready .box{border-color:var(--c);color:#fff;border-width:4px}
+.ready .lab,.done .lab{color:#fff}.ready .lab small,.done .lab small{color:#d0d0d0}
+.done .box{background:var(--c);border-color:var(--c);color:var(--ink)}
+.gate{position:relative;z-index:1;margin-top:40px;border-radius:8px;border:2px solid var(--off);background:#1b1b1b;color:#fff;padding:8px 16px 8px 40px;font-weight:700;overflow:hidden}
+.gate::before{content:"";position:absolute;inset:0 auto 0 0;width:24px;background:repeating-linear-gradient(135deg,var(--yel) 0 8px,var(--ink) 8px 16px)}
+.gate small{display:block;font-weight:600;font-size:13px;color:#d0d0d0}
+.gate.open{background:var(--yel);color:var(--ink);border-color:var(--yel)}.gate.open small{color:var(--ink)}
+.gate.open::before{background:var(--ink)}
+.boss{position:relative;z-index:1;margin-top:40px;width:100%;border:4px solid var(--off);border-radius:8px;background:#1b1b1b;color:#fff;padding:24px 16px;display:grid;justify-items:center;gap:8px;text-align:center}
+.boss b{font-size:24px;line-height:1.2}.boss .ic{width:32px;height:32px}
+.boss.ready{border-color:var(--yel)}.boss.done{background:var(--yel);border-color:var(--yel);color:var(--ink)}
+svg.w{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:visible}
+svg.w path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+/* list */
+.list{padding-bottom:32px}
+.lv{background:#fff;border:2px solid var(--ink);border-radius:8px;margin-bottom:16px;overflow:hidden}
+.lv header{background:var(--ink);color:#fff;padding:16px}
+.lv header p{color:#d0d0d0;font-size:13px;font-weight:600}
+.li{display:grid;grid-template-columns:56px 1fr;border-top:1px solid #d6d9de;align-items:center}
+.li:first-of-type{border-top:0}
+.tick{border:0;background:none;min-height:56px;display:grid;place-items:center}
+.tick span{width:24px;height:24px;border:2px solid var(--ink);border-radius:8px;display:grid;place-items:center;background:#fff;color:#fff}
+.tick[aria-checked=true] span{background:var(--ink)}
+.tick:disabled{cursor:default}.tick:disabled span{border-color:#9a9a9a;background:#f3f4f6;color:#5a5a5a}.tick .ic{width:16px;height:16px;stroke-width:3}
+.op{border:0;background:none;text-align:left;padding:8px 16px 8px 0;min-height:56px;font-weight:700}
+.op small{display:block;font-weight:600;font-size:13px;color:var(--mute)}
+.isdone .op b{text-decoration:line-through}
+.isdone .op b,.locked .op b{font-weight:600}
+/* game plan */
+.gp{margin-bottom:16px}
+.gp p{margin-top:4px}
+.chk{padding:16px;border-top:1px solid #d6d9de;display:grid;gap:8px}
+.chk p b{display:block}
+/* foot */
+.foot{padding:24px 16px 48px;display:grid;gap:8px}
+.btn{background:#fff;border:2px solid var(--ink);border-radius:8px;min-height:48px;padding:8px 16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.btn.pri{background:var(--ink);color:#fff}
+.small{font-size:13px;font-weight:600}
+/* sheet */
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:88dvh;background:#fff;color:var(--ink);border-radius:8px 8px 0 0;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.sh{display:grid;grid-template-columns:1fr 48px;gap:8px;padding:16px 8px 16px 16px;border-top:8px solid var(--c,#FFD400)}
+.sh h2{font-size:24px;letter-spacing:-.01em}
+.sh p{font-size:13px;font-weight:600;color:var(--mute);margin-top:4px}
+.x{border:0;background:none;width:48px;height:48px;display:grid;place-items:center}
+.bd{overflow:auto;padding:0 16px 16px;display:grid;gap:16px;overscroll-behavior:contain}
+.bd h3{font-size:15px;margin:0 0 4px}
+.bd ol{margin:0;padding-left:24px}.bd li{margin-bottom:4px}
+.dw{background:var(--yel);border-radius:8px;padding:8px 16px 16px;padding-top:8px}
+.cp{border:2px solid var(--ink);border-radius:8px;overflow:hidden}
+.cp p{padding:8px 16px;white-space:pre-wrap;font-size:14px}
+.cp button{width:100%;border:0;border-top:2px solid var(--ink);background:#f3f4f6;min-height:48px;font-weight:700}
+.bd a{color:var(--ink);font-weight:700}
+.ft{padding:8px 16px calc(16px + env(safe-area-inset-bottom));border-top:1px solid #d6d9de;display:grid;gap:8px}
+.lk{background:#f3f4f6;border-radius:8px;padding:8px 16px}
+.lk button{display:block;width:100%;text-align:left;border:0;background:none;min-height:48px;padding:0;font-weight:700;text-decoration:underline}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (min-width:700px){.row,.lanes{gap:16px}dialog{margin:auto;border-radius:8px}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="wrap"><b>MECHAN</b>IQ</div></div>
+<div class="wrap">
+  <h1>Road to the first paid shop</h1>
+  <p>Four paths, three gates. A gate opens when every path above it is done.</p>
+  <div class="meter"><div class="t" role="progressbar" aria-label="Steps done" aria-valuemin="0" id="pb"><i id="pf"></i></div><b class="num" id="pt"></b></div>
+  <h2>Do next</h2>
+  <div class="next" id="next"></div>
+  <div class="seg" role="group" aria-label="View"><button type="button" id="vTree" aria-pressed="true">Tree</button><button type="button" id="vList" aria-pressed="false">Checklist</button><button type="button" id="vPlan" aria-pressed="false">Game plan</button></div>
+</div>
+<main>
+  <section class="board" id="board" aria-label="Progress tree"><div class="in" id="tree"></div></section>
+  <section class="wrap list" id="list" aria-label="Checklist" hidden></section>
+  <section class="wrap list" id="plan" aria-label="Game plan" hidden></section>
+</main>
+<div class="wrap foot">
+  <button class="btn pri" type="button" id="backup">Save a backup link</button>
+  <button class="btn" type="button" id="copyAll">Copy progress for Claude</button>
+  <p class="small" id="note" aria-live="polite">Your checkmarks save on this phone. Steps that ship are added to this page for you.</p>
+  <p class="small" id="ios" hidden>On iPhone, tap Share, then Add to Home Screen, and check things off there. Safari can clear a site's saved data if you don't open it for about a week.</p>
+</div>
+<dialog id="dlg" aria-labelledby="dT"></dialog>
+<div class="vh" aria-live="polite" id="live"></div>
+<script>
+{
+const I={ // Lucide
+ dollar:'<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+ save:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+ key:'<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>',
+ store:'<path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-8h10v8"/><path d="M7 17h10"/>',
+ file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/>',
+ wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+ checks:'<path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8"/>',
+ link:'<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/>',
+ car:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+ timer:'<path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/>',
+ stack:'<path d="m16 6 4 14M12 6v14M8 8v12M4 4v16"/>',
+ gauge:'<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+ cal:'<path d="M8 2v4M16 2v4M3 10h18"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="m9 16 2 2 4-4"/>',
+ chart:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>',
+ tag:'<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
+ shrink:'<path d="M12 22v-6M12 8V2M4 12H2M10 12H8M16 12h-2M22 12h-2"/><path d="m15 19-3-3-3 3M15 5l-3 3-3-3"/>',
+ cam:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+ signal:'<path d="M12 20h.01M8.5 16.429a5 5 0 0 1 7 0M5 12.859a10 10 0 0 1 5.17-2.69M19 12.859a10 10 0 0 0-2.007-1.523M2 8.82a15 15 0 0 1 4.177-2.643M22 8.82a15 15 0 0 0-11.288-3.764M2 2l20 20"/>',
+ eye:'<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+ hammer:'<path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/>',
+ msg:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+ phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+ video:'<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
+ globe:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="M2 9h20M6 6.5h.01M9 6.5h.01"/>',
+ price:'<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
+ book:'<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+ flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/>',
+ ok:'<path d="M20 6 9 17l-5-5"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',lock:'<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',go:'<path d="m9 18 6-6-6-6"/>'};
+const ic=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+const PATHS=[['build','Build','var(--build)'],['proof','Proof','var(--proof)'],['polish','Polish','var(--polish)'],['market','Market','var(--market)']];
+const REPO='In my repo Joudrie/mechaniq (read CLAUDE.md first), ';
+const LEVELS=[
+ {name:'Fix what would embarrass you',gate:'Safe to show a mechanic'},
+ {name:'Make it ready for a shop',gate:'Ready for one shop'},
+ {name:'Prove it in one shop',gate:'Proven on real cars'}];
+// id, path, level, row, label, who, size, icon, why, steps, done, copy text, needs inside the level
+const N=[
+ {id:'labor',p:0,l:0,r:0,t:'Price the labor',w:'Claude',s:'Small',i:'dollar',
+  why:'With no labor rate saved, the example job used to text the owner "RECOMMENDED: $197.50" with 2.8 hours of labor priced at $0.',
+  do:['Block Text owner and Copy until a labor rate is saved.','Ask for the rate right there, not in settings.','If someone skips it, the text says "Parts only".'],
+  done:'No estimate can leave the phone with free labor by accident.',
+  say:REPO+'fix the missing labor rate. Right now an estimate with no labor rate still texts the owner a "RECOMMENDED" total with labor at $0. Block Text owner and Copy until a rate is saved, ask for it inline in the estimate, and label the total "Parts only" if it is skipped. Test it at 375 px.'},
+ {id:'keep',p:0,l:0,r:1,t:'Keep the job',w:'Claude',s:'Medium',i:'save',needs:['labor'],
+  why:'Refresh the page in the middle of a job and everything is gone: the car, the problem, the photos and the answer.',
+  do:['Save the job on the phone with every tap.','Bring it all back when the app opens, photos included.','Clear it only with New job.'],
+  done:'You refresh in the middle of a job and lose nothing.',
+  say:REPO+'autosave the job in progress on the phone, including photos, highlights, the diagnosis and estimate edits (use IndexedDB for photos). Restore it on reload. Only New job clears it. Add a browser test that reloads mid-job.'},
+ {id:'brain',p:0,l:0,r:2,t:'Test the real app',w:'Claude',s:'Medium',i:'link',needs:['keep'],
+  why:'The accuracy test uses different AI instructions from the app. The app adds owner complaints, several problems per car and the red highlight, so the test score would not describe what mechanics get. All 92 tests pass, but none of them open the app page.',
+  do:['Put the AI instructions in one place that both use.','Make a test fail if they ever drift apart.','Add a test that runs the example job from start to text.'],
+  done:'The test and the app send the AI the same thing.',
+  say:REPO+'the Phase 0 accuracy test uses src/diagnosis/prompt.ts, but the app uses a different prompt and schema inside site/index.html. Make one shared source for both so the test measures what mechanics actually get, and add a test that fails if they drift. Also add a browser test that runs the example job end to end.'},
+ {id:'five',p:1,l:0,r:1,t:'First 5 repairs',w:'You',s:'Small',i:'car',needs:['book'],
+  why:'The accuracy test has no real repairs in it yet, only a blank example.',
+  do:['Pick 5 cars being fixed this week.','Before the repair: take the photo and write the symptom the way it was first described.','After the repair: write what was actually wrong and how many hours it took.','Leave out customer names.'],
+  done:'You have 5 cars with a photo, a symptom and the real fix.',
+  say:'Car (year, make, model):\nMileage:\nWhat the customer said:\nScanner codes:\nWhat was actually wrong:\nHours it took:'},
+ {id:'samples',p:2,l:0,r:0,t:'Label the samples',w:'Claude',s:'Small',i:'tag',
+  why:'With the AI off, the text used to say "confidence medium" like a real diagnosis, even though nothing looked at the car.',
+  do:['Start the text with "SAMPLE, DO NOT QUOTE".','Take the confidence rating off samples.','Put a sample tag next to the total.'],
+  done:'Nobody could mistake a sample for a real diagnosis.',
+  say:REPO+'make sample mode impossible to mistake for a real diagnosis. When AI is off, start the text and copy with "SAMPLE, DO NOT QUOTE", remove the confidence rating, and keep the sample tag next to the total.'},
+ {id:'short',p:2,l:0,r:1,t:'Shorter answer',w:'Claude',s:'Medium',i:'shrink',needs:['samples'],
+  why:'After a diagnosis, the example job is about five phone screens long.',
+  do:['Fold the form into one line with an Edit button.','Put the cause, the check and the price together at the top.','Pin Text owner to the bottom of the screen.'],
+  done:'For one problem, the cause, check and price fit on one phone screen.',
+  say:REPO+'shorten the result. After Diagnose, collapse the input form to one summary line with Edit, and show the most likely cause, its check and the total on the first 375 x 812 screen for a one-problem job. Pin Text owner to the bottom. Follow docs/design/ui-principles.md.'},
+ {id:'line',p:3,l:0,r:1,t:'One sentence',w:'You',s:'Small',i:'msg',needs:['book'],
+  why:'ALLDATA launched its own AI diagnosis tool this year, so "AI diagnosis" will not set you apart. Photo at the car to a priced estimate is a clearer reason to care.',
+  do:['Say the sentence below to 3 people who are not in tech.','Ask them to tell you what it does.','Change it until they get it right.'],
+  done:'Three people can explain it back to you.',
+  say:'Mechaniq turns a photo at the car into a priced estimate on the owner\'s phone.',
+  src:[['ALLDATA Diagnostic Intelligence','https://www.vehicleservicepros.com/industry-news/service-repair/company-association-news/news/55410112/alldata-corp-diagnostic-intelligence-alldatas-new-ai-diagnostic-tool']]},
+ {id:'book',p:3,l:0,r:0,t:'Book the shop',w:'You',s:'Small',i:'phone',
+  why:'Your design doc still has open questions that only the shop can answer.',
+  do:['Send the message below.','Ask who reviews estimates, and how fast.','Ask what they open their repair software for most, and what they pay for it.','Ask whose phones the mechanics use.','Agree on what counts as accurate enough.','Ask if you can photograph 5 cars before they get fixed.'],
+  done:'A visit is booked and you have their answers written down.',
+  say:'Hey, the estimate app is working as a prototype. Could I stop by for 20 minutes this week to ask a few questions and watch how you write one up now?'},
+
+ {id:'key',p:0,l:1,r:0,t:'Hide the AI key',w:'Claude',s:'Medium',i:'key',
+  why:'The setup link carries your AI key inside it. Anyone who gets that link can spend your money.',
+  do:['Move the key to a small server. Phones talk to the server.','Set a daily spending limit for each shop.','Delete the old key.'],
+  done:'No phone holds the key, and checks stop at the daily limit.',
+  say:REPO+'move the Anthropic API key off the phone. Today it is passed in the URL as #k= and kept in localStorage. Put it behind a server function (the design doc proposes Supabase), add a per-shop daily spending cap, and remove the setup-link flow. Tell me before creating anything that costs money.'},
+ {id:'login',p:0,l:1,r:1,t:'Shop logins',w:'Claude',s:'Big',i:'store',needs:['key'],
+  why:'The shared rates file is empty, so each mechanic would have to type five rates by hand.',
+  do:['Give each location its own login.','Let the owner set labor rate, markup, supplies and tax once.','Load them for every mechanic at that location.'],
+  done:'A mechanic signs in once and the rates are already right.',
+  say:REPO+'add simple logins per shop location with two roles, mechanic and owner. The owner sets labor rate, markup, supplies and tax per location; mechanics get them automatically. Start with a short plan before building.'},
+ {id:'owner',p:0,l:1,r:2,t:'Owner page',w:'Claude',s:'Big',i:'file',needs:['login'],
+  why:'The owner only gets a text. The photos are never sent or saved.',
+  do:['Put a link in the text that opens the estimate with its photos.','Let the owner change the total and mark it reviewed.','Add a clean one-page printout.'],
+  done:'The owner can review, change and print an estimate from the text.',
+  say:REPO+'build the owner review page from the design doc (section 5.6). The text to the owner links to the estimate with the marked photos, the owner can adjust the total, mark it Reviewed, and print a one-page breakdown.'},
+ {id:'old',p:1,l:1,r:0,t:'Time the old way',w:'You',s:'Small',i:'timer',
+  why:'You cannot prove it is faster unless you know how long it takes today.',
+  do:['Watch 5 estimates get made the way they do it now.','Time each one from "car is in" to "we have a price".','Write down all 5 times.'],
+  done:'You have 5 real times.',
+  say:'Estimate 1:    min\nEstimate 2:    min\nEstimate 3:    min\nEstimate 4:    min\nEstimate 5:    min'},
+ {id:'twenty',p:1,l:1,r:1,t:'20 finished repairs',w:'You',s:'Medium',i:'stack',needs:['old'],
+  why:'Five cars tell you if it works at all. Twenty give you a score you can repeat to an owner.',
+  do:['Add 15 more cars the same way as the first 5.','Mix them: brakes, no-starts, leaks, suspension, belts, codes, electrical.'],
+  done:'You have 20 cars with the real fix written down.'},
+ {id:'test',p:1,l:1,r:2,t:'Pass the test',w:'Both',s:'Medium',i:'gauge',needs:['twenty'],
+  why:'This decides whether the idea works. It also settles the cost: the app says 10 to 20 cents a check, and your design doc says 20 to 50.',
+  do:['Run all 20 cars through it.','You mark each answer right or wrong.','Pass means the right cause is in the top 3 at least 80% of the time, and it is never highly confident and wrong.','If it fails, fix the worst type of problem and run it again.'],
+  done:'The report says PASS and shows the cost per check.',
+  say:REPO+'run the Phase 0 accuracy test on my 20 cases. Tell me the estimated cost before starting. Then show me the score, which problem types it gets wrong, and the real cost per check.'},
+ {id:'photo',p:2,l:1,r:0,t:'Photo in the answer',w:'Claude',s:'Small',i:'cam',
+  why:'Seeing your own marked photo beside the cause is the moment people will remember. The answer leaves it out today.',
+  do:['Put the marked photo at the top of the answer.','Name the part it found right under the photo.','Use the same photo on the owner page.'],
+  done:'One screenshot of the answer explains the whole app.',
+  say:REPO+'show the mechanic\'s marked photo at the top of the diagnosis, with the part it identified named under it, and keep cause, check and price on the same first screen.'},
+ {id:'signal',p:2,l:1,r:1,t:'Weak-signal mode',w:'Claude',s:'Medium',i:'signal',needs:['photo'],
+  why:'The app has no offline mode. Your own design rules say it should keep the work and send it when the signal is back.',
+  do:['Open the app with no signal.','Hold the job and say plainly that it is waiting.','Send it when the signal returns.'],
+  done:'You can fill in a whole job in airplane mode, then send it.',
+  say:REPO+'make the app work with weak signal. It should open offline, keep the job, say plainly that it is waiting for a connection, and run the diagnosis when the connection returns. Test it offline in a browser.'},
+ {id:'film',p:3,l:1,r:1,t:'Film 60 seconds',w:'You',s:'Small',i:'video',needs:['key','photo'],
+  why:'A shop owner will watch a minute of video before reading anything.',
+  do:['Use a real car and one take.','Show the photo, the red highlight, the answer, then the owner\'s phone getting the text.','Keep license plates, faces and customer details out.'],
+  done:'Someone watching with the sound off can tell you what it does.',
+  say:'Shot 1: the problem on the car.\nShot 2: take the photo and highlight it.\nShot 3: the cause, the check and the price.\nShot 4: the owner\'s phone gets the estimate.'},
+ {id:'page',p:3,l:1,r:2,t:'Page for owners',w:'Claude',s:'Medium',i:'globe',needs:['film'],
+  why:'The current page explains the accuracy test to coworkers. It does not sell the app to a shop owner.',
+  do:['Lead with the video and your one sentence.','Show the test score and how you measured it.','Give one way to reach you.'],
+  done:'You can text one link to an owner and it makes sense without you.',
+  say:REPO+'write a one-page site for shop owners: my 60-second video, one sentence on what it does, the accuracy score with how it was measured, and one contact button. Only use real numbers. Follow docs/design/ui-principles.md.'},
+
+ {id:'fix',p:0,l:2,r:0,t:'Record the real fix',w:'Claude',s:'Medium',i:'wrench',
+  why:'This measures accuracy on real cars and slowly builds the shop\'s own labor times.',
+  do:['After the repair, ask one thing: was it right?','If not, take the real cause by voice or tap.','Ask for the actual hours.'],
+  done:'Every pilot job ends with right or wrong, and the real hours.',
+  say:REPO+'add the outcome step from the design doc (section 6). After a repair, the mechanic taps whether the diagnosis was right, gives the real cause if not, and the actual hours. Show a simple accuracy and hours report to the owner.'},
+ {id:'tap',p:0,l:2,r:1,t:'Tap through checks',w:'Claude',s:'Medium',i:'checks',needs:['fix'],
+  why:'Your design calls for a checklist that narrows down the cause. Today the check is only text.',
+  do:['Make each check a Yes or No tap.','Move the causes up or down based on the answer.'],
+  done:'One tap on a check changes which cause is on top.',
+  say:REPO+'make quick checks interactive. Each check gets a pass or fail tap that reorders the causes and updates the estimate, as described in the design doc (section 5.4).'},
+ {id:'pilot',p:1,l:2,r:1,t:'Two-week pilot',w:'You',s:'Big',i:'cal',needs:['fix'],
+  why:'People trust "a shop used this" far more than a demo.',
+  do:['Use one location and two or three mechanics.','Run it beside what they use now. Nothing gets turned off.','The owner still checks every price.'],
+  done:'They used it on real cars for two weeks without you there.'},
+ {id:'number',p:1,l:2,r:2,t:'Get one number',w:'Both',s:'Small',i:'chart',needs:['pilot'],
+  why:'One true number beats a page of features.',
+  do:['Compare the pilot times with the 5 you timed at the start.','Check how often the first answer was right.','Use the result even if it is smaller than you hoped.'],
+  done:'You can finish this sentence with real numbers.',
+  say:'It used to take __ minutes to get a price. With Mechaniq it takes __.'},
+ {id:'watch',p:2,l:2,r:1,t:'Watch, don\'t help',w:'You',s:'Small',i:'eye',
+  why:'Where a mechanic stops and squints is your real to-do list.',
+  do:['Watch 3 mechanics do one job each.','Say nothing, even when they get stuck.','Write down every pause, wrong tap and question.'],
+  done:'You have a list of where people got stuck.'},
+ {id:'three',p:2,l:2,r:2,t:'Fix the top 3',w:'Claude',s:'Medium',i:'hammer',needs:['watch'],
+  why:'Three real problems fixed is worth more than ten new features.',
+  do:['Pick the 3 that happened most.','Fix only those.','Watch one more mechanic to check.'],
+  done:'The next mechanic gets through without those 3 problems.',
+  say:REPO+'fix only these three problems I saw mechanics hit, then stop:\n1.\n2.\n3.'},
+ {id:'price',p:3,l:2,r:0,t:'Set the price',w:'You',s:'Small',i:'price',
+  why:'MECH AI advertises $59.99 a month for a whole shop. ProDemand is reported at about $169 to $220 a month. Your own cost is the price per check times how many checks they run.',
+  do:['Work out your monthly AI cost from the test result.','Pick a setup price and a monthly price that covers it.','Say it out loud until it does not feel weird.'],
+  done:'You can say your price in one sentence.',
+  say:'It\'s $__ to set up and $__ a month for the shop.',
+  src:[['MECH AI pricing','https://mechai.app/alternatives/mitchell-1/'],['ProDemand price report','https://www.workshopdata.pro/es/blog/prodemand-login-tutorial-pricing']]},
+ {id:'case',p:3,l:2,r:3,t:'Case study',w:'Both',s:'Small',i:'book',needs:['price','number'],
+  why:'This is what you send to the next shop, and what you show an employer.',
+  do:['Write the problem, what you built and your one number.','Ask the shop for one sentence you can quote.','Get their OK before using their name.'],
+  done:'One page with a real number and a real quote.',
+  say:'Write a one-page case study for Mechaniq. Ask me for the shop\'s problem, the before and after times, the accuracy score and the quote. Use only what I give you.'}
+];
+const BOSS={id:'paid',p:0,l:3,r:0,t:'First paid shop',w:'You',s:'Small',i:'flag',
+  why:'This is the proof that someone values what you built.',
+  do:['Show the owner your one number.','Say the line below, then stop talking.','If it is a no, ask what would make it a yes. Fix that and ask again.'],
+  done:'They paid you, and they still use it when you are not there.',
+  say:'You\'ve had it for two weeks. Want to keep it? It\'s $__ to set up and $__ a month.'};
+const ALL=[...N,BOSS], by=Object.fromEntries(ALL.map(n=>[n.id,n]));
+const ORDER={Claude:['labor','samples','keep','brain','short','key','photo','login','signal','owner','page','fix','tap','three'],You:['book','five','line','old','twenty','film','test','price','pilot','watch','number','case','paid']};
+const $=s=>document.querySelector(s), esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Saved in two places: progress.json (the shared record of what has shipped) and this phone's own checkmarks on top of it.
+const KEY='mq.plan.v2', VIEWS=['tree','list','plan'];
+let base={done:{}}, mine={}, view='tree', done=new Set();
+try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');mine=d.mine||{};base=d.base||base;if(VIEWS.includes(d.view))view=d.view}catch{}
+const inBase=id=>!!(base.done||{})[id];
+function merge(){for(const id of Object.keys(mine))if(!by[id]||mine[id]===inBase(id))delete mine[id];done=new Set(ALL.map(n=>n.id).filter(id=>id in mine?mine[id]:inBase(id)))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({mine,base,view}))}catch{$('#note').textContent='This browser is not saving your checkmarks. Use Save a backup link before you close the page.'}}
+async function sync(){try{const r=await fetch('progress.json',{cache:'no-cache'});if(!r.ok)return;base=await r.json();merge();save();render()}catch{}}
+merge();
+{const m=/^#p=([a-z.]*)$/.exec(location.hash);if(m){const ids=m[1].split('.').filter(i=>by[i]);for(const i of ids)mine[i]=true;merge();save();history.replaceState(null,'',location.pathname+location.search);$('#note').textContent=`Loaded ${ids.length} finished step${ids.length===1?'':'s'} from your backup link.`}}
+const inL=l=>N.filter(n=>n.l===l), gateOpen=l=>l<0||(inL(l).every(n=>done.has(n.id))&&gateOpen(l-1));
+const blockers=n=>{const b=(n.needs||[]).filter(i=>!done.has(i)).map(i=>by[i]);if(!gateOpen(n.l-1)){const g=Array.from({length:n.l},(_,i)=>i).find(i=>!gateOpen(i));return inL(g).filter(x=>!done.has(x.id))}return b};
+const state=n=>done.has(n.id)?'done':blockers(n).length?'locked':'ready';
+const who=n=>n.w==='You'?'You':n.w==='Both'?'You + Claude':'Claude';
+const lane=n=>n===BOSS?'var(--yel)':PATHS[n.p][2];
+
+function nodeBtn(n){const s=state(n);return `<button type="button" class="node ${s}" data-id="${n.id}" style="--c:${lane(n)};grid-column:${n.p+1}" aria-label="${esc(n.t)}. ${PATHS[n.p][1]}. ${s==='done'?'Done':s==='ready'?'Ready':'Locked'}. ${who(n)}."><span class="box">${ic(s==='done'?'ok':n.i)}</span><span class="lab">${esc(n.t)}<small>${who(n)}</small></span></button>`}
+const rowLi=n=>{const st=state(n);return `<div class="li ${st==='done'?'isdone':st}"><button type="button" class="tick" role="checkbox" aria-checked="${st==='done'}" aria-label="${esc(n.t)}${st==='locked'?', locked':''}" data-tick="${n.id}" ${st==='locked'?'disabled':''}><span>${st==='locked'?ic('lock'):ic('ok')}</span></button><button type="button" class="op" data-id="${n.id}"><b>${esc(n.t)}</b><small>${n===BOSS?'':PATHS[n.p][1]+' · '}${who(n)}</small></button></div>`};
+const SEG=[['#vTree','tree'],['#vList','list'],['#vPlan','plan']];
+function render(){
+ const total=ALL.length;
+ $('#pt').textContent=`${done.size} of ${total}`;$('#pf').style.width=done.size/total*100+'%';$('#pb').setAttribute('aria-valuemax',total);$('#pb').setAttribute('aria-valuenow',done.size);
+ const pick=k=>ORDER[k].map(i=>by[i]).find(n=>state(n)==='ready'), a=pick('Claude'), b=pick('You');
+ $('#next').innerHTML=done.has('paid')?'<div class="nx"><span><small>You did it</small><b>Take the case study to five more shops, or put it at the top of every job application.</b></span></div>'
+  :[[a,'Claude builds'],[b,'You do']].filter(x=>x[0]).map(([n,t])=>`<button type="button" class="nx" data-id="${n.id}"><span><small>${n.w==='Both'?'You and Claude':t}</small><b>${esc(n.t)}</b></span>${ic('go')}</button>`).join('');
+ // tree
+ let h=`<svg class="w" id="w" aria-hidden="true"></svg><div class="lanes">${PATHS.map((p,i)=>{const m=N.filter(n=>n.p===i);return `<div class="lane" style="--c:${p[2]}">${p[1]}<span>${m.filter(n=>done.has(n.id)).length}/${m.length}</span></div>`}).join('')}</div>`;
+ LEVELS.forEach((L,l)=>{const ns=inL(l),rows=Math.max(...ns.map(n=>n.r))+1;
+  for(let r=0;r<rows;r++)h+=`<div class="row" data-l="${l}" data-r="${r}">${ns.filter(n=>n.r===r).map(nodeBtn).join('')}</div>`;
+  const d=ns.filter(n=>done.has(n.id)).length;
+  h+=`<div class="gate${gateOpen(l)?' open':''}" data-g="${l}">${esc(L.gate)}<small class="num">${gateOpen(l)?`Gate ${l+1} is open`:`Gate ${l+1}: ${d} of ${ns.length} done`}</small></div>`});
+ h+=`<button type="button" class="boss ${state(BOSS)}" data-id="paid">${ic(done.has('paid')?'ok':'flag')}<b>First paid shop</b><span class="small">${state(BOSS)==='locked'?'Opens after gate 3':state(BOSS)==='done'?'Done':'Go ask'}</span></button>`;
+ $('#tree').innerHTML=h;
+ // list
+ $('#list').innerHTML=[...LEVELS.map((L,l)=>[L.name,`Opens gate ${l+1}: ${L.gate}`,inL(l).sort((x,y)=>x.p-y.p||x.r-y.r)]),['The finish line','Opens after gate 3',[BOSS]]].map(([t,s,ns])=>`<section class="lv"><header><h2>${esc(t)}</h2><p>${esc(s)}</p></header>${ns.map(rowLi).join('')}</section>`).join('');
+ const g=base.gamePlan;
+ $('#plan').innerHTML=!g?'<p>The game plan loads when you are online.</p>':`<div class="gp"><h2>${esc(g.title)}</h2><p>${esc(g.intro)}</p></div>`+g.rounds.map((x,i)=>{const ns=x.steps.map(id=>by[id]).filter(Boolean),ok=ns.every(n=>done.has(n.id));
+  return `<section class="lv"><header><h2>Round ${i+1}: ${esc(x.name)}</h2><p>${ok?'Live now':'Claude builds'}</p></header>${ns.map(rowLi).join('')}<div class="chk"><p class="small"><b>Check it yourself</b>${esc(x.check)}</p>${ok?'':`<button class="btn" type="button" data-say="In my repo Joudrie/mechaniq, do round ${i+1} of the game plan in site/plan/progress.json. The steps are in site/plan/index.html. When it ships, add the finished steps to progress.json.">Copy what to tell Claude</button>`}</div></section>`}).join('')
+  +`<section class="lv"><header><h2>Your part</h2><p>Do these while Claude builds</p></header>${g.yours.map(id=>by[id]).filter(Boolean).map(rowLi).join('')}</section>`+(g.after?`<p>${esc(g.after)}</p>`:'');
+ $('#board').hidden=view!=='tree';$('#list').hidden=view!=='list';$('#plan').hidden=view!=='plan';
+ for(const [i,v] of SEG)$(i).setAttribute('aria-pressed',view===v);
+ wires();
+}
+function wires(){
+ if(view!=='tree')return;const T=$('#tree'),o=T.getBoundingClientRect(),W=$('#w');if(!o.width)return;
+ const R=e=>{const r=e.getBoundingClientRect();return{x:r.left-o.left+r.width/2,t:r.top-o.top,b:r.bottom-o.top}};
+ const el=id=>R(T.querySelector(`.node[data-id="${id}"]`)), gate=l=>R(T.querySelector(`[data-g="${l}"]`)), OFF='#454545';
+ const colR=T.querySelector('.lanes').children, X=[...colR].map(e=>{const r=e.getBoundingClientRect();return r.left-o.left+r.width/2});
+ const off=[],on=[];const add=(d,lit,c)=>(lit?on:off).push([d,lit?c:OFF]);
+ const top={b:R(T.querySelector('.row')).t};
+ LEVELS.forEach((L,l)=>{PATHS.forEach((p,pi)=>{
+  const ns=inL(l).filter(n=>n.p===pi).sort((a,b)=>a.r-b.r), open=gateOpen(l-1);
+  ns.forEach((n,i)=>{const a=el(n.id),prev=ns[i-1];
+   if(!prev)add(`M${X[pi]} ${l?gate(l-1).b:top.b}V${a.t}`,open,p[2]);else add(`M${X[pi]} ${el(prev.id).b}V${a.t}`,done.has(prev.id),p[2])});
+  const last=ns[ns.length-1];add(`M${X[pi]} ${el(last.id).b}V${gate(l).t}`,done.has(last.id),p[2]);
+ })});
+ add(`M${o.width/2} ${gate(2).b}V${R(T.querySelector('.boss')).t}`,gateOpen(2),'var(--yel)');
+ // wires that jump to another path, with hops over the ones they cross
+ const cross=N.flatMap(n=>(n.needs||[]).map(i=>by[i]).filter(s=>s.p!==n.p).map(s=>[s,n])),seen={};
+ for(const [s,n] of cross){const a=el(s.id),b=el(n.id),k=n.l+'.'+n.r,j=seen[k]=(seen[k]??-1)+1,rowTop=b.t,y=rowTop-28+j*12,dir=b.x>a.x?1:-1,ex=b.x-dir*(12+(1-j)*8);
+  const sx=a.x+dir*8;let d=`M${sx} ${a.b}V${y}`;for(let q=s.p+dir;q!==n.p;q+=dir)d+=`H${X[q]-dir*6}a6 6 0 0 ${dir>0?1:0} ${dir*12} 0`;d+=`H${ex}V${rowTop}`;add(d,done.has(s.id),PATHS[s.p][2])}
+ W.innerHTML=[...off,...on].map(([d,c])=>`<path d="${d}" stroke="#0b0b0b" stroke-width="10"/><path d="${d}" style="stroke:${c}" stroke-width="4"/>`).join('');
+}
+let last=null;
+function open(id){const n=by[id],s=state(n),D=$('#dlg'),b=blockers(n);
+ D.style.setProperty('--c',n.p===2&&n!==BOSS?'#0b0b0b':lane(n));
+ D.innerHTML=`<div class="sh"><div><h2 id="dT" tabindex="-1">${esc(n.t)}</h2><p>${n===BOSS?'The finish line':PATHS[n.p][1]+' path'} · ${who(n)} · ${n.s} job${s==='done'&&inBase(id)?` · Done ${esc(new Date(base.done[id]+'T12:00').toLocaleDateString([],{month:'short',day:'numeric'}))}`:''}</p></div><button class="x" type="button" data-x aria-label="Close">${ic('x')}</button></div>
+ <div class="bd">${b.length?`<div class="lk"><h3>Finish ${b.length>3?`these ${b.length}`:'this'} first</h3>${b.slice(0,3).map(x=>`<button type="button" data-id="${x.id}">${esc(x.t)}</button>`).join('')}${b.length>3?`<p class="small">and ${b.length-3} more before this gate</p>`:''}</div>`:''}
+ <div><h3>Why</h3><p>${esc(n.why)}</p>${n.src?`<p class="small" style="margin-top:4px">Source: ${n.src.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join(', ')}</p>`:''}</div>
+ <div><h3>Do this</h3><ol>${n.do.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>
+ <div class="dw"><h3>Done when</h3><p>${esc(n.done)}</p></div>
+ ${n.say?`<div><h3>${n.say.startsWith('In my repo')||n.id==='case'?'Give this to Claude':'Copy this'}</h3><div class="cp"><p>${esc(n.say)}</p><button type="button" data-copy>Copy</button></div></div>`:''}</div>
+ <div class="ft">${s==='locked'?`<button class="btn" type="button" data-x>Close</button>`:`<button class="btn ${s==='done'?'':'pri'}" type="button" data-done="${n.id}">${s==='done'?'Mark as not done':'Mark done'}</button>`}</div>`;
+ if(!D.open)D.showModal();D.querySelector('.bd').scrollTop=0;D.querySelector('#dT').focus()}
+function toggle(id){const was=LEVELS.map((_,l)=>gateOpen(l));mine[id]=!done.has(id);merge();save();render();
+ const g=LEVELS.findIndex((_,l)=>!was[l]&&gateOpen(l));$('#live').textContent=g>=0?`Gate ${g+1} is open: ${LEVELS[g].gate}`:`${by[id].t} ${done.has(id)?'done':'not done'}. ${done.size} of ${ALL.length}.`}
+async function copy(t,b){const o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{const a=document.createElement('textarea');a.value=t;(b.closest('dialog')||document.body).append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();b.textContent=ok?'Copied':'Press and hold the text to copy'}setTimeout(()=>b.textContent=o,2000)}
+document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
+ if(e.target===$('#dlg')||q('[data-x]'))return $('#dlg').close();
+ if(b=q('[data-tick]')){const id=b.dataset.tick;toggle(id);return $(`#${view} [data-tick="${id}"]`)?.focus()}
+ if(b=q('[data-say]'))return copy(b.dataset.say,b);
+ if(b=q('[data-done]')){const id=b.dataset.done;$('#dlg').close();return toggle(id)}
+ if(b=q('[data-copy]'))return copy(b.previousElementSibling.textContent,b);
+ if(b=q('[data-id]')){if(!$('#dlg').open)last=b.dataset.id;return open(b.dataset.id)}});
+$('#dlg').addEventListener('close',()=>{$(`#${view==='tree'?'board':view} [data-id="${last}"]`)?.focus({preventScroll:true})});
+for(const [i,v] of SEG)$(i).onclick=()=>{view=v;save();render()};
+$('#copyAll').onclick=e=>copy(`Mechaniq progress: ${done.size} of ${ALL.length}\n`+[...LEVELS.map((L,l)=>`\n${L.name}\n`+inL(l).map(n=>`[${done.has(n.id)?'x':' '}] ${n.t} (${PATHS[n.p][1]}, ${who(n)})`).join('\n')),`\nThe finish line\n[${done.has('paid')?'x':' '}] First paid shop`].join('\n'),e.currentTarget);
+new ResizeObserver(wires).observe($('#tree'));document.fonts?.ready.then(wires);
+$('#backup').onclick=async e=>{const b=e.currentTarget,url=location.origin+location.pathname+'#p='+[...done].join('.');if(navigator.share){try{await navigator.share({title:'Mechaniq plan backup',url});return}catch(x){if(x.name==='AbortError')return}}copy(url,b)};
+$('#ios').hidden=!/iPhone|iPad/.test(navigator.userAgent)||navigator.standalone===true;
+render();sync();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#dlg').open)sync()});
+}
+</script>
+</body>
+</html>
