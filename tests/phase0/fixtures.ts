@@ -13,6 +13,9 @@ export const sampleCase: TestCase = {
   make: null,
   model: null,
   mileage: 142300,
+  tapped: [{ area: "brakes", symptoms: ["Grinding"] }],
+  when: ["When braking"],
+  where: ["Front left"],
   symptom: "Grinding noise from front when braking",
   codes: ["C1241"],
   actualFix: "Front pads worn to backing plate",
@@ -23,6 +26,7 @@ export function fakeDeps(overrides: Partial<CaseDeps> = {}): CaseDeps & { [K in 
   return {
     decodeVin: vi.fn(async () => yaris),
     fetchRecalls: vi.fn(async () => []),
+    fetchComplaints: vi.fn(async () => null),
     prepareImage: vi.fn(async () => ({ mediaType: "image/jpeg" as const, data: "AAAA" })),
     ...overrides,
   } as never;

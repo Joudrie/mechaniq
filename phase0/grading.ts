@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { parse } from "csv-parse/sync";
 import { stringify } from "csv-stringify/sync";
+import { INSTRUCTIONS } from "../src/diagnosis/diagnose.js";
 import type { Variant } from "./cases.js";
 import type { SavedResult } from "./run.js";
 
@@ -16,6 +17,7 @@ export type GradingRow = {
   cause_1: string;
   cause_2: string;
   cause_3: string;
+  also_listed: string;
   cost_usd: string;
   seconds: string;
   top1_correct: Mark;
@@ -23,35 +25,47 @@ export type GradingRow = {
 };
 
 const COLUMNS: (keyof GradingRow)[] = [
-  "case_id", "variant", "actual_fix", "status", "confidence", "cause_1", "cause_2", "cause_3",
+  "case_id", "variant", "actual_fix", "status", "confidence", "cause_1", "cause_2", "cause_3", "also_listed",
   "cost_usd", "seconds", "top1_correct", "top3_correct",
 ];
 
 const RESULT_FILE = /^(.+)\.(with-photos|no-photos)\.json$/;
 
-export async function buildRows(resultsDir: string): Promise<GradingRow[]> {
+/**
+ * One row per answer. Each test car is one problem, so the first problem in the answer is the one graded;
+ * anything else the AI added is shown in also_listed. Answers from older AI instructions are left out and counted.
+ */
+export async function buildRows(resultsDir: string): Promise<{ rows: GradingRow[]; outdated: number }> {
   const files = (await fs.readdir(resultsDir).catch(() => [] as string[])).filter((f) => RESULT_FILE.test(f));
   const rows: GradingRow[] = [];
+  let outdated = 0;
   for (const file of files) {
     const saved = JSON.parse(await fs.readFile(path.join(resultsDir, file), "utf8")) as SavedResult;
     const { result } = saved;
-    const titles = result.status === "ok" ? result.diagnosis.causes.map((c) => c.title) : [];
+    if (saved.instructions !== INSTRUCTIONS) {
+      outdated++;
+      continue;
+    }
+    const [first, ...others] = result.status === "ok" ? result.diagnosis.problems : [];
+    const titles = first?.causes.map((c) => c.title) ?? [];
     rows.push({
       case_id: saved.caseId,
       variant: saved.variant,
       actual_fix: saved.actualFix,
       status: result.status,
-      confidence: result.status === "ok" ? result.diagnosis.confidence : "",
+      confidence: first?.confidence ?? "",
       cause_1: titles[0] ?? "",
       cause_2: titles[1] ?? "",
       cause_3: titles[2] ?? "",
+      also_listed: others.map((p) => `${p.label}: ${p.causes.map((c) => c.title).join(", ")}`).join(" | "),
       cost_usd: result.costUsd.toFixed(2),
       seconds: result.seconds.toFixed(1),
       top1_correct: "",
       top3_correct: "",
     });
   }
-  return rows.sort((a, b) => a.case_id.localeCompare(b.case_id) || a.variant.localeCompare(b.variant));
+  rows.sort((a, b) => a.case_id.localeCompare(b.case_id) || a.variant.localeCompare(b.variant));
+  return { rows, outdated };
 }
 
 function normaliseMark(value: string | undefined): Mark {

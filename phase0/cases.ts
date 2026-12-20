@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { AREAS, makeName, SYM, WHEN, WHERE, type fetchComplaints } from "../site/diagnosis.js";
 import type { prepareImage } from "../src/images/prepare.js";
 import type { DiagnosisInput } from "../src/diagnosis/schema.js";
 import type { fetchRecalls } from "../src/vehicle/recalls.js";
@@ -14,6 +15,9 @@ export type TestCase = {
   make: string | null;
   model: string | null;
   mileage: number | null;
+  tapped: DiagnosisInput["tapped"];
+  when: string[];
+  where: string[];
   symptom: string;
   codes: string[];
   actualFix: string;
@@ -25,6 +29,7 @@ export type Variant = "with-photos" | "no-photos";
 export type CaseDeps = {
   decodeVin: typeof decodeVin;
   fetchRecalls: typeof fetchRecalls;
+  fetchComplaints: typeof fetchComplaints;
   prepareImage: typeof prepareImage;
 };
 
@@ -36,6 +41,24 @@ function text(value: unknown): string | null {
 
 function num(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+const list = (value: unknown): string[] => (Array.isArray(value) ? value.map(String).filter((s) => s.trim()) : []);
+
+/** A word the app doesn't have would quietly change what the AI is asked, so refuse it. */
+function pickFrom(value: unknown, allowed: readonly string[], where: string): string[] {
+  return list(value).map((v) => {
+    const match = allowed.find((a) => a.toLowerCase() === v.trim().toLowerCase());
+    if (!match) throw new Error(`${where} has "${v}". Use one of: ${allowed.join(", ") || "none"}`);
+    return match;
+  });
+}
+
+function tapped(value: unknown, id: string): TestCase["tapped"] {
+  return (Array.isArray(value) ? value : []).map((t: { area?: unknown; symptoms?: unknown }) => {
+    const area = pickFrom([t?.area], AREAS.map((a) => a[0]!), `${id}: tapped area`)[0]!;
+    return { area, symptoms: pickFrom(t?.symptoms, SYM[area] ?? [], `${id}: ${area} symptoms`) };
+  });
 }
 
 export async function loadCase(dir: string): Promise<TestCase> {
@@ -55,8 +78,11 @@ export async function loadCase(dir: string): Promise<TestCase> {
     make: text(raw.make),
     model: text(raw.model),
     mileage: num(raw.mileage),
+    tapped: tapped(raw.tapped, id),
+    when: pickFrom(raw.when, WHEN, `${id}: when`),
+    where: pickFrom(raw.where, WHERE, `${id}: where`),
     symptom: text(raw.symptom) ?? "",
-    codes: Array.isArray(raw.codes) ? raw.codes.map(String).filter((s) => s.trim()) : [],
+    codes: list(raw.codes),
     actualFix: text(raw.actualFix) ?? "",
     photoFiles: [],
   };
@@ -93,7 +119,11 @@ async function resolveVehicle(c: TestCase, deps: CaseDeps): Promise<VehicleInfo>
 /** Builds what the AI sees. Copies field by field so actualFix can't slip through. */
 export async function toDiagnosisInput(c: TestCase, variant: Variant, deps: CaseDeps): Promise<DiagnosisInput> {
   const vehicle = await resolveVehicle(c, deps);
-  const recalls = await deps.fetchRecalls(vehicle);
+  const car = { ...vehicle, make: makeName(vehicle.make) };
+  const [recalls, complaints] = await Promise.all([deps.fetchRecalls(car), deps.fetchComplaints(car)]);
   const photos = variant === "with-photos" ? await Promise.all(c.photoFiles.map((f) => deps.prepareImage(f))) : [];
-  return { vehicle, mileage: c.mileage, symptom: c.symptom, codes: c.codes, recalls, photos };
+  return {
+    vehicle, vin: c.vin, mileage: c.mileage, tapped: c.tapped, when: c.when, where: c.where,
+    symptom: c.symptom, codes: c.codes, recalls, complaints, photos,
+  };
 }

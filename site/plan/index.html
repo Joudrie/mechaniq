@@ -192,7 +192,7 @@ const N=[
   done:'You refresh in the middle of a job and lose nothing.',
   say:REPO+'autosave the job in progress on the phone, including photos, highlights, the diagnosis and estimate edits (use IndexedDB for photos). Restore it on reload. Only New job clears it. Add a browser test that reloads mid-job.'},
  {id:'brain',p:0,l:0,r:2,t:'Test the real app',w:'Claude',s:'Medium',i:'link',needs:['keep'],
-  why:'The accuracy test uses different AI instructions from the app. The app adds owner complaints, several problems per car and the red highlight, so the test score would not describe what mechanics get. All 92 tests pass, but none of them open the app page.',
+  why:'The accuracy test used different AI instructions from the app. The app adds owner complaints, several problems per car and the red highlight, so the test score would not have described what mechanics get.',
   do:['Put the AI instructions in one place that both use.','Make a test fail if they ever drift apart.','Add a test that runs the example job from start to text.'],
   done:'The test and the app send the AI the same thing.',
   say:REPO+'the Phase 0 accuracy test uses src/diagnosis/prompt.ts, but the app uses a different prompt and schema inside site/index.html. Make one shared source for both so the test measures what mechanics actually get, and add a test that fails if they drift. Also add a browser test that runs the example job end to end.'},

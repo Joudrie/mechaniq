@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { listCases, loadCase, toDiagnosisInput } from "../../phase0/cases.js";
-import { buildUserContent } from "../../src/diagnosis/prompt.js";
+import { requestFor } from "../../src/diagnosis/diagnose.js";
 import { InvalidVinError } from "../../src/vehicle/vin.js";
 import { fakeDeps, sampleCase, validJson, writeCase, yaris } from "./fixtures.js";
 
@@ -15,7 +15,7 @@ describe("toDiagnosisInput", () => {
   test("does not send actualFix", async () => {
     const input = await toDiagnosisInput({ ...sampleCase, actualFix: "UNIQUE-FIX-MARKER" }, "with-photos", fakeDeps());
     expect(JSON.stringify(input)).not.toContain("UNIQUE-FIX-MARKER");
-    expect(JSON.stringify(buildUserContent(input))).not.toContain("UNIQUE-FIX-MARKER");
+    expect(JSON.stringify(requestFor(input))).not.toContain("UNIQUE-FIX-MARKER");
   });
 
   test("with-photos prepares every photo", async () => {
@@ -94,6 +94,18 @@ describe("loadCase", () => {
   test("rejects a folder with neither VIN nor year/make/model", async () => {
     const dir = await writeCase(root, "case-05", { ...validJson, vin: null });
     await expect(loadCase(dir)).rejects.toThrow(/case-05/);
+  });
+
+  test("keeps what would be tapped, spelled the app's way", async () => {
+    const dir = await writeCase(root, "case-07", { ...validJson, tapped: [{ area: "Brakes", symptoms: ["grinding"] }], when: ["when braking"], where: ["Front left"] });
+    expect(await loadCase(dir)).toMatchObject({ tapped: [{ area: "brakes", symptoms: ["Grinding"] }], when: ["When braking"], where: ["Front left"] });
+  });
+
+  test("refuses a word the app has no button for, and lists the ones it has", async () => {
+    const area = await writeCase(root, "case-08", { ...validJson, tapped: [{ area: "breaks", symptoms: [] }] });
+    await expect(loadCase(area)).rejects.toThrow(/case-08: tapped area has "breaks".*brakes/);
+    const sym = await writeCase(root, "case-09", { ...validJson, tapped: [{ area: "brakes", symptoms: ["Whine"] }] });
+    await expect(loadCase(sym)).rejects.toThrow(/brakes symptoms has "Whine".*Squeal/);
   });
 
   test("bad JSON names the folder", async () => {

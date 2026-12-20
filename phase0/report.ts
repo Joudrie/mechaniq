@@ -1,4 +1,4 @@
-import { readSheet } from "./grading.js";
+import { buildRows, readSheet } from "./grading.js";
 import { scoreRows, type VariantScore } from "./score.js";
 
 const rows = await readSheet("phase0/results/grading.csv");
@@ -27,3 +27,11 @@ for (const [label, value] of lines) {
   console.log(`${label.padEnd(w)}${value(byVariant["with-photos"]).padEnd(14)}${value(byVariant["no-photos"])}`);
 }
 console.log(`\n${verdict}`);
+
+const { rows: current, outdated } = await buildRows("phase0/results");
+const key = (r: { case_id: string; variant: string }) => `${r.case_id}|${r.variant}`;
+const live = new Set(current.map(key));
+if (outdated || rows.some((r) => !live.has(key(r)))) {
+  console.log("\nDon't use this score yet: some answers came from older AI instructions than the app uses now.");
+  console.log("Run: npm run diagnose -- --redo, then npm run sheet, then mark the new rows.");
+}

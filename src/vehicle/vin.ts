@@ -1,3 +1,5 @@
+import { engineText } from "../../site/diagnosis.js";
+
 export type VehicleInfo = { year: number; make: string; model: string; engine: string | null };
 
 export class InvalidVinError extends Error {
@@ -49,8 +51,6 @@ export async function decodeVin(vin: string, fetchFn: typeof fetch = fetch): Pro
   const model = result?.Model?.trim();
   if (!year || !make || !model) return null;
 
-  const displacement = result?.DisplacementL?.trim();
-  const cylinders = result?.EngineCylinders?.trim();
-  const engine = displacement && cylinders ? `${Number(displacement)}L ${cylinders}-cyl` : null;
+  const engine = engineText(result?.DisplacementL, result?.EngineCylinders?.trim()) || null;
   return { year, make, model, engine };
 }

@@ -1,6 +1,5 @@
+import type { Recall } from "../../site/diagnosis.js";
 import type { VehicleInfo } from "./vin.js";
-
-export type Recall = { campaign: string; component: string; summary: string };
 
 type NhtsaRecall = { NHTSACampaignNumber?: string; Component?: string; Summary?: string };
 
