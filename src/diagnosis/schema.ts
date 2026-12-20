@@ -1,37 +1,40 @@
-import { z } from "zod";
+import { makeName, type Complaint, type Diagnosis, type Job, type Nhtsa, type Recall } from "../../site/diagnosis.js";
 import type { PreparedImage } from "../images/prepare.js";
-import type { Recall } from "../vehicle/recalls.js";
 import type { VehicleInfo } from "../vehicle/vin.js";
+
+export type { Diagnosis };
 
 /** Everything the diagnosis sees about one job. The real fix is never part of it. */
 export type DiagnosisInput = {
   vehicle: VehicleInfo;
+  vin: string | null;
   mileage: number | null;
+  /** What the mechanic would tap: problem areas with their symptoms, when, and where. */
+  tapped: { area: string; symptoms: string[] }[];
+  when: string[];
+  where: string[];
   symptom: string;
   codes: string[];
   recalls: Recall[];
+  complaints: { car: string; list: Complaint[] } | null;
   photos: PreparedImage[];
 };
 
-export const DiagnosisSchema = z.object({
-  partsInPhoto: z
-    .array(z.object({ name: z.string(), observation: z.string() }))
-    .describe("Parts inside the circled area and what is visibly wrong with each; empty when there are no photos."),
-  causes: z
-    .array(
-      z.object({
-        title: z.string().describe("The likely cause, in a few words."),
-        reason: z.string().describe("One sentence: why it's on the list."),
-        quickCheck: z.string().describe("One concrete check that confirms or rules it out."),
-        source: z.enum(["recall", "ai_reasoning"]),
-        recallCampaign: z.string().nullable().describe("NHTSA campaign number when source is recall, else null."),
-        videoQuery: z.string().describe("Short search phrase for a repair video, without the car's name."),
-      }),
-    )
-    .min(1)
-    .describe("1 to 3 likely causes, most likely first."),
-  confidence: z.enum(["high", "medium", "low"]),
-  followUp: z.string().nullable().describe("When unsure: the photo, angle, code or check that would settle it."),
-});
-
-export type Diagnosis = z.infer<typeof DiagnosisSchema>;
+/** A test car, written the way the phone app writes a job. */
+export function toJob(input: DiagnosisInput): { job: Job; nhtsa: Nhtsa } {
+  const { vehicle } = input;
+  return {
+    job: {
+      car: `${vehicle.year} ${makeName(vehicle.make)} ${vehicle.model}`,
+      engine: vehicle.engine ?? "",
+      miles: input.mileage === null ? "" : String(input.mileage),
+      vin: (input.vin ?? "").trim().toUpperCase(),
+      areas: input.tapped.map((t) => ({ area: t.area, sym: t.symptoms })),
+      when: input.when,
+      where: input.where,
+      problem: input.symptom,
+      codes: input.codes.map((c) => c.trim().toUpperCase()),
+    },
+    nhtsa: { recalls: input.recalls, complaints: input.complaints?.list ?? null, complaintsCar: input.complaints?.car ?? "" },
+  };
+}

@@ -4,9 +4,11 @@ import { buildRows, mergeMarks, readSheet, writeSheet } from "./grading.js";
 const RESULTS = "phase0/results";
 const file = path.join(RESULTS, "grading.csv");
 
-const { rows, reset } = mergeMarks(await buildRows(RESULTS), await readSheet(file));
+const { rows: fresh, outdated } = await buildRows(RESULTS);
+const { rows, reset } = mergeMarks(fresh, await readSheet(file));
+if (outdated) console.log(`${outdated} answer(s) left out: they came from older AI instructions. Redo them with: npm run diagnose -- --redo`);
 if (!rows.length) {
-  console.log("No results yet. Run: npm run diagnose");
+  console.log("No current results. Run: npm run diagnose");
   process.exit(0);
 }
 await writeSheet(file, rows);

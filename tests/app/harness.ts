@@ -6,7 +6,7 @@ import type { AddressInfo } from "node:net";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright-core";
 
 const SITE = fileURLToPath(new URL("../../site/", import.meta.url));
-const TYPES: Record<string, string> = { ".html": "text/html", ".json": "application/json", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 
 export async function startApp(): Promise<{ browser: Browser; url: string; stop: () => Promise<void> }> {
   const server: Server = createServer(async (req, res) => {
@@ -48,6 +48,7 @@ export async function newPhone(browser: Browser, opts: { signal?: boolean } = {}
 
 export async function openApp(phone: BrowserContext, url: string): Promise<{ page: Page; errors: string[] }> {
   const page = await phone.newPage();
+  page.setDefaultTimeout(6000); // name the stuck step instead of timing out the whole test
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(url);

@@ -1,10 +1,7 @@
+import { createHash } from "node:crypto";
 import type Anthropic from "@anthropic-ai/sdk";
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-import { costUsd } from "./cost.js";
-import { buildUserContent, SYSTEM_PROMPT } from "./prompt.js";
-import { DiagnosisSchema, type Diagnosis, type DiagnosisInput } from "./schema.js";
-
-export const MODEL = "claude-opus-5-5";
+import { BETA, buildRequest, costUsd, readAnswer } from "../../site/diagnosis.js";
+import { toJob, type Diagnosis, type DiagnosisInput } from "./schema.js";
 
 /**
  * `failed`: the AI answered but the answer is unusable (refusal, cut off, invalid) — counts as wrong.
@@ -15,8 +12,33 @@ export type DiagnosisResult =
   | { status: "failed"; reason: string; costUsd: number; seconds: number }
   | { status: "error"; reason: string; costUsd: 0; seconds: number };
 
-const MAX_CAUSES = 3;
-const format = zodOutputFormat(DiagnosisSchema);
+/** Exactly what the phone app would send for this job (site/diagnosis.js builds it for both). */
+export function requestFor(input: DiagnosisInput) {
+  const { job, nhtsa } = toJob(input);
+  return buildRequest(job, nhtsa, input.photos.map((p) => p.data));
+}
+
+/** Changes whenever the AI would be asked differently, so an old score can't pass for the current app's. */
+export const INSTRUCTIONS = createHash("sha256")
+  .update(
+    JSON.stringify(
+      requestFor({
+        vehicle: { year: 2010, make: "Toyota", model: "Yaris", engine: "1.5L 4-cyl" },
+        vin: "JTDBT923X71012345",
+        mileage: 142300,
+        tapped: [{ area: "brakes", symptoms: ["Grinding"] }],
+        when: ["When braking"],
+        where: ["Front left"],
+        symptom: "Grinding",
+        codes: ["C1241"],
+        recalls: [{ campaign: "10V999000", component: "BRAKES", summary: "s" }],
+        complaints: { car: "2010 Toyota Yaris", list: [{ comp: "SERVICE BRAKES", text: "t", date: "01/01/2012" }] },
+        photos: [{ mediaType: "image/jpeg", data: "AAAA" }],
+      }),
+    ),
+  )
+  .digest("hex")
+  .slice(0, 12);
 
 /**
  * One diagnosis call. Never throws: refusals, truncated or invalid answers come
@@ -28,32 +50,15 @@ export async function diagnose(input: DiagnosisInput, client: Anthropic): Promis
 
   let response: Anthropic.Message;
   try {
-    response = await client.messages.create({
-      model: MODEL,
-      max_tokens: 16000,
-      system: SYSTEM_PROMPT,
-      output_config: { effort: "high", format },
-      messages: [{ role: "user", content: buildUserContent(input) }],
-    });
+    const request = requestFor(input) as unknown as Anthropic.MessageCreateParamsNonStreaming;
+    response = await client.messages.create(request, { headers: { "anthropic-beta": BETA } });
   } catch (error) {
     return { status: "error", reason: `API error: ${(error as Error).message}`, costUsd: 0, seconds: seconds() };
   }
 
   const cost = costUsd(response.usage);
-  if (response.stop_reason !== "end_turn") {
-    return { status: "failed", reason: `stopped early: ${response.stop_reason}`, costUsd: cost, seconds: seconds() };
-  }
-
-  const text = response.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("");
-  try {
-    const diagnosis = format.parse(text);
-    return {
-      status: "ok",
-      diagnosis: { ...diagnosis, causes: diagnosis.causes.slice(0, MAX_CAUSES) },
-      costUsd: cost,
-      seconds: seconds(),
-    };
-  } catch (error) {
-    return { status: "failed", reason: (error as Error).message, costUsd: cost, seconds: seconds() };
-  }
+  const { dx, bad } = readAnswer(response);
+  return dx
+    ? { status: "ok", diagnosis: dx, costUsd: cost, seconds: seconds() }
+    : { status: "failed", reason: bad, costUsd: cost, seconds: seconds() };
 }

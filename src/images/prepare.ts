@@ -1,5 +1,6 @@
 import path from "node:path";
 import sharp from "sharp";
+import { PHOTO_QUALITY, PHOTO_SIDE } from "../../site/diagnosis.js";
 
 export type PreparedImage = { mediaType: "image/jpeg"; data: string };
 
@@ -10,12 +11,9 @@ export class UnsupportedImageError extends Error {
   }
 }
 
-/** Longest side sent to the API, in pixels. */
-const MAX_SIDE = 1568;
-
 /**
  * Turns a phone photo into what the API accepts: upright (EXIF rotation
- * applied), JPEG, longest side at most 1568 px, base64-encoded.
+ * applied), JPEG, the same size and quality the phone app sends, base64-encoded.
  */
 export async function prepareImage(filePath: string): Promise<PreparedImage> {
   const name = path.basename(filePath);
@@ -28,8 +26,8 @@ export async function prepareImage(filePath: string): Promise<PreparedImage> {
   try {
     const buffer = await sharp(filePath)
       .rotate()
-      .resize({ width: MAX_SIDE, height: MAX_SIDE, fit: "inside", withoutEnlargement: true })
-      .jpeg({ quality: 85 })
+      .resize({ width: PHOTO_SIDE, height: PHOTO_SIDE, fit: "inside", withoutEnlargement: true })
+      .jpeg({ quality: PHOTO_QUALITY })
       .toBuffer();
     return { mediaType: "image/jpeg", data: buffer.toString("base64") };
   } catch (error) {

@@ -3,45 +3,53 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { buildRows, mergeMarks, readSheet, writeSheet, type GradingRow } from "../../phase0/grading.js";
+import { INSTRUCTIONS } from "../../src/diagnosis/diagnose.js";
 import type { SavedResult } from "../../phase0/run.js";
 
 let dir: string;
 beforeEach(async () => { dir = await fs.mkdtemp(path.join(os.tmpdir(), "grading-")); });
 afterEach(async () => { await fs.rm(dir, { recursive: true, force: true }); });
 
-const cause = (title: string) => ({ title, reason: "r", quickCheck: "c", source: "ai_reasoning" as const, recallCampaign: null, videoQuery: "q" });
+const cause = (title: string) => ({ title, reason: "r", quickCheck: "c", videoQuery: "q", diagramQuery: "d", laborHours: 1, parts: [] });
+const problem = (label: string, ...titles: string[]) => ({ label, causes: titles.map(cause), confidence: "high" as const, followUp: null, why: null });
 
 async function save(r: SavedResult) {
-  await fs.writeFile(path.join(dir, `${r.caseId}.${r.variant}.json`), JSON.stringify(r));
+  await fs.writeFile(path.join(dir, `${r.caseId}.${r.variant}.json`), JSON.stringify({ instructions: INSTRUCTIONS, ...r }));
 }
 
 function blank(caseId: string, variant: GradingRow["variant"]): GradingRow {
   return {
     case_id: caseId, variant, actual_fix: "f", status: "ok", confidence: "medium",
-    cause_1: "a", cause_2: "", cause_3: "", cost_usd: "0.10", seconds: "1.0", top1_correct: "", top3_correct: "",
+    cause_1: "a", cause_2: "", cause_3: "", also_listed: "", cost_usd: "0.10", seconds: "1.0", top1_correct: "", top3_correct: "",
   };
 }
 
 test("builds rows from saved results, sorted by case then variant", async () => {
   await save({
     caseId: "case-02", variant: "with-photos", actualFix: "Pads worn",
-    result: { status: "ok", diagnosis: { partsInPhoto: [], causes: [cause("Pads"), cause("Rotor")], confidence: "high", followUp: null }, costUsd: 0.2345, seconds: 12.34 },
+    result: { status: "ok", diagnosis: { partsInPhoto: [], problems: [problem("Grinding", "Pads", "Rotor"), problem("Oil leak", "Valve cover gasket")], vinNote: null }, costUsd: 0.2345, seconds: 12.34 },
   });
   await save({ caseId: "case-01", variant: "no-photos", actualFix: "Battery", result: { status: "failed", reason: "refusal", costUsd: 0.01, seconds: 2 } });
   await save({ caseId: "case-02", variant: "no-photos", actualFix: "Pads worn", result: { status: "failed", reason: "x", costUsd: 0, seconds: 0 } });
   await fs.writeFile(path.join(dir, "grading.csv"), "ignored");
 
-  const rows = await buildRows(dir);
+  const { rows, outdated } = await buildRows(dir);
+  expect(outdated).toBe(0);
   expect(rows.map((r) => `${r.case_id}.${r.variant}`)).toEqual(["case-01.no-photos", "case-02.no-photos", "case-02.with-photos"]);
   expect(rows[2]).toEqual({
     case_id: "case-02", variant: "with-photos", actual_fix: "Pads worn", status: "ok", confidence: "high",
-    cause_1: "Pads", cause_2: "Rotor", cause_3: "", cost_usd: "0.23", seconds: "12.3", top1_correct: "", top3_correct: "",
+    cause_1: "Pads", cause_2: "Rotor", cause_3: "", also_listed: "Oil leak: Valve cover gasket", cost_usd: "0.23", seconds: "12.3", top1_correct: "", top3_correct: "",
   });
 });
 
 test("failed result has empty causes and status failed", async () => {
   await save({ caseId: "case-01", variant: "no-photos", actualFix: "Battery", result: { status: "failed", reason: "refusal", costUsd: 0.01, seconds: 2 } });
-  expect((await buildRows(dir))[0]).toMatchObject({ status: "failed", confidence: "", cause_1: "", cause_2: "", cause_3: "" });
+  expect((await buildRows(dir)).rows[0]).toMatchObject({ status: "failed", confidence: "", cause_1: "", cause_2: "", cause_3: "" });
+});
+
+test("answers from older AI instructions never reach the sheet", async () => {
+  await save({ caseId: "case-01", variant: "no-photos", actualFix: "Battery", instructions: "older", result: { status: "failed", reason: "refusal", costUsd: 0.01, seconds: 2 } });
+  expect(await buildRows(dir)).toEqual({ rows: [], outdated: 1 });
 });
 
 test("regenerating keeps marks already entered", () => {
@@ -77,7 +85,7 @@ test("reading a sheet that doesn't exist gives no rows", async () => {
 });
 
 test("a results folder that doesn't exist gives no rows", async () => {
-  expect(await buildRows(path.join(dir, "nope"))).toEqual([]);
+  expect(await buildRows(path.join(dir, "nope"))).toEqual({ rows: [], outdated: 0 });
 });
 
 test("marks are dropped when the AI's answer changed, and counted", () => {

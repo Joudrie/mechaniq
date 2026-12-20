@@ -3,7 +3,8 @@
   "done": {
     "labor": "2026-12-20",
     "samples": "2026-12-20",
-    "keep": "2026-12-20"
+    "keep": "2026-12-20",
+    "brain": "2026-12-20"
   },
   "gamePlan": {
     "title": "Software first",
@@ -11,7 +12,7 @@
     "rounds": [
       { "name": "Stop bad estimates", "steps": ["labor", "samples"], "check": "Open the app, tap Try an example, then Diagnose. It should ask for your labor rate and say Sample next to the total." },
       { "name": "Never lose a job", "steps": ["keep"], "check": "Tap Try an example, then Diagnose. Close the app and open it again. The car, the problem and the estimate should still be there." },
-      { "name": "Test the real app", "steps": ["brain"], "check": "Nothing to try on your phone. Ask Claude to show you the example job passing from start to text." },
+      { "name": "Test the real app", "steps": ["brain"], "check": "Nothing looks different on your phone. The accuracy test now sends the AI exactly what the app sends, and a check fails if they ever stop matching." },
       { "name": "Shorter answer", "steps": ["short"], "check": "Do one job with one hand. Tell Claude anything you had to scroll to find." },
       { "name": "Hide the AI key", "steps": ["key"], "check": "Open the app on a phone that never had the setup link. Real AI should work without one." },
       { "name": "Photo in the answer", "steps": ["photo"], "check": "Run a job with a photo. Your marked photo should sit at the top of the answer." },

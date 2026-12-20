@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { runAll } from "../../phase0/run.js";
-import type { DiagnosisResult } from "../../src/diagnosis/diagnose.js";
+import { INSTRUCTIONS, type DiagnosisResult } from "../../src/diagnosis/diagnose.js";
 import { fakeDeps, validJson, writeCase } from "./fixtures.js";
 
 let root: string;
@@ -20,6 +20,8 @@ function deps() {
   return { ...fakeDeps(), diagnose: vi.fn(async () => stubResult), log: vi.fn() };
 }
 const cases = () => path.join(root, "cases");
+/** A result saved by an earlier run. */
+const done = (instructions = INSTRUCTIONS) => JSON.stringify({ instructions });
 const written = async () => (await fs.readdir(results)).sort();
 
 test("writes one result per case and variant, with the real fix alongside", async () => {
@@ -27,7 +29,7 @@ test("writes one result per case and variant, with the real fix alongside", asyn
   await runAll(cases(), results, { force: false }, deps());
   expect(await written()).toEqual(["case-01.no-photos.json", "case-01.with-photos.json"]);
   const saved = JSON.parse(await fs.readFile(path.join(results, "case-01.with-photos.json"), "utf8"));
-  expect(saved).toEqual({ caseId: "case-01", variant: "with-photos", actualFix: "Pads worn", result: stubResult });
+  expect(saved).toEqual({ caseId: "case-01", variant: "with-photos", actualFix: "Pads worn", instructions: INSTRUCTIONS, result: stubResult });
 });
 
 test("case without photos only runs no-photos", async () => {
@@ -39,17 +41,17 @@ test("case without photos only runs no-photos", async () => {
 test("skips cases that already have results", async () => {
   await writeCase(cases(), "case-01", validJson, ["1.jpg"]);
   await fs.mkdir(results, { recursive: true });
-  await fs.writeFile(path.join(results, "case-01.with-photos.json"), "{}");
+  await fs.writeFile(path.join(results, "case-01.with-photos.json"), done());
   const d = deps();
   await runAll(cases(), results, { force: false }, d);
   expect(d.diagnose).toHaveBeenCalledTimes(1);
-  expect(await fs.readFile(path.join(results, "case-01.with-photos.json"), "utf8")).toBe("{}");
+  expect(await fs.readFile(path.join(results, "case-01.with-photos.json"), "utf8")).toBe(done());
 });
 
 test("--force re-runs everything", async () => {
   await writeCase(cases(), "case-01", validJson, ["1.jpg"]);
   await fs.mkdir(results, { recursive: true });
-  await fs.writeFile(path.join(results, "case-01.with-photos.json"), "{}");
+  await fs.writeFile(path.join(results, "case-01.with-photos.json"), done());
   const d = deps();
   await runAll(cases(), results, { force: true }, d);
   expect(d.diagnose).toHaveBeenCalledTimes(2);
@@ -88,7 +90,7 @@ test("returns a summary of what ran, failed and was skipped", async () => {
   await writeCase(cases(), "case-01", validJson, ["1.jpg"]);
   await writeCase(cases(), "case-02", "{ broken");
   const d = deps();
-  d.diagnose.mockResolvedValueOnce({ status: "ok", diagnosis: { partsInPhoto: [], causes: [], confidence: "low", followUp: null }, costUsd: 0.2, seconds: 3 });
+  d.diagnose.mockResolvedValueOnce({ status: "ok", diagnosis: { partsInPhoto: [], problems: [], vinNote: null }, costUsd: 0.2, seconds: 3 });
   const summary = await runAll(cases(), results, { force: false }, d);
   expect(summary).toMatchObject({ ok: 1, failed: 1, alreadyDone: 0, stoppedBy: null });
   expect(summary.skipped).toEqual([expect.stringMatching(/case-02/)]);
@@ -97,6 +99,20 @@ test("returns a summary of what ran, failed and was skipped", async () => {
 test("already-finished results are counted, not re-run", async () => {
   await writeCase(cases(), "case-01", validJson);
   await fs.mkdir(results, { recursive: true });
-  await fs.writeFile(path.join(results, "case-01.no-photos.json"), "{}");
+  await fs.writeFile(path.join(results, "case-01.no-photos.json"), done());
   expect(await runAll(cases(), results, { force: false }, deps())).toMatchObject({ alreadyDone: 1, ok: 0, failed: 0 });
+});
+
+test("answers from older AI instructions are reported, and only --redo spends money on them", async () => {
+  await writeCase(cases(), "case-01", validJson);
+  await writeCase(cases(), "case-02", validJson);
+  await fs.mkdir(results, { recursive: true });
+  await fs.writeFile(path.join(results, "case-01.no-photos.json"), done("older"));
+  await fs.writeFile(path.join(results, "case-02.no-photos.json"), done());
+  const first = deps();
+  expect(await runAll(cases(), results, { force: false }, first)).toMatchObject({ alreadyDone: 1, outdated: ["case-01 no-photos"] });
+  expect(first.diagnose).not.toHaveBeenCalled();
+  const second = deps();
+  expect(await runAll(cases(), results, { force: false, redo: true }, second)).toMatchObject({ alreadyDone: 1, outdated: [], failed: 1 });
+  expect(second.diagnose).toHaveBeenCalledTimes(1);
 });

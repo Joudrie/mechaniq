@@ -14,7 +14,7 @@ function row(i: number, variant: Variant, confidence: string, top1: Mark, top3: 
     confidence,
     cause_1: "a",
     cause_2: "",
-    cause_3: "",
+    cause_3: "", also_listed: "",
     cost_usd: "0.20",
     seconds: "10.0",
     top1_correct: top1,
