@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { BrowserContext, Page } from "playwright-core";
-import { newPhone, openApp, startApp, type App } from "./harness.js";
+import { newPhone, openApp, savedJobs, startApp, type App } from "./harness.js";
 
 let app: App;
 beforeAll(async () => { app = await startApp(); });
@@ -13,7 +13,7 @@ async function recent(jobs: unknown[]): Promise<{ phone: BrowserContext; page: P
   const { phone } = await newPhone(app.browser);
   await phone.grantPermissions(["clipboard-read", "clipboard-write"]);
   await phone.addInitScript((list) => { if (!localStorage.getItem("mq.jobs")) localStorage.setItem("mq.jobs", list); }, JSON.stringify(jobs));
-  const { page, errors } = await openApp(phone, app.url + "#recent");
+  const { page, errors } = await openApp(phone, app.url + "#history");
   return { phone, page, errors };
 }
 const card = (page: Page, id: string) => page.locator(`.job[data-id="${id}"]`);
@@ -42,8 +42,8 @@ describe("recording the real fix", () => {
     await one.getByLabel("What was it?").fill("Seized caliper");
     await two.locator("summary").first().tap(); await two.getByRole("button", { name: "Right" }).tap();
     expect(await one.locator("[data-ocsum]").innerText()).toBe("Wrong: Seized caliper");
-    const fresh = await openApp(phone, app.url + "#recent");
-    expect(await fresh.page.evaluate(() => scrollY)).toBe(0); // opening Recent starts at the score
+    const fresh = await openApp(phone, app.url + "#recent"); // the old address still works
+    expect(await fresh.page.evaluate(() => scrollY)).toBe(0); // opening History starts at the score
     await fresh.page.close();
     expect(await page.locator("#scoreTop").innerText()).toBe("Right on 1 of 2");
     expect(await page.locator("#scoreMore").innerText()).toBe("Its first answer was right on 0 of 2."); // the battery was its second answer
@@ -88,9 +88,19 @@ describe("recording the real fix", () => {
     await page.waitForFunction(() => (document.querySelector("#model") as HTMLSelectElement).value === "Yaris");
     await page.locator("#go").click(); await page.locator("#sendbar").waitFor({ state: "visible" });
     await page.locator("#partsOnly").click(); await page.locator("#copy").click();
-    await page.evaluate(() => { const l = JSON.parse(localStorage.getItem("mq.jobs")!); l[0].problems[0].outcome = { right: true, hours: 2 }; localStorage.setItem("mq.jobs", JSON.stringify(l)); });
-    await page.locator("#copy").click();
-    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("mq.jobs")!).map((j: any) => j.problems[0].outcome))).toEqual([{ right: true, hours: 2 }]);
+    await page.locator('.tabs a[href="#history"]').click();
+    expect(await page.locator(".job").count()).toBe(1);
+    await page.waitForTimeout(150);
+    const [first] = await savedJobs(page);
+    expect(first.sample).toBe(true);
+    // record on it directly (samples never ask), then send again
+    await page.evaluate((j) => new Promise<void>((ok) => { const q = indexedDB.open("mechaniq-history", 1); q.onsuccess = () => { j.problems[0].outcome = { right: true, hours: 2 }; const t = q.result.transaction("jobs", "readwrite"); t.objectStore("jobs").put(j, j.id); t.oncomplete = () => { q.result.close(); ok(); }; }; }), first);
+    await page.reload(); await page.waitForTimeout(700);
+    await page.locator('.tabs a[href="#new"]').click();
+    await page.locator("#copy").click(); await page.waitForTimeout(150);
+    const after = await savedJobs(page);
+    expect(after.map((j) => j.problems[0].outcome)).toEqual([{ right: true, hours: 2 }]);
+    expect(after[0].createdAt).toBe(first.createdAt); // still filed under the day it was done
     await phone.close();
   });
 });
