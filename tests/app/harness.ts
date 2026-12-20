@@ -8,11 +8,19 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 const SITE = fileURLToPath(new URL("../../site/", import.meta.url));
 const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 
-export async function startApp(): Promise<{ browser: Browser; url: string; stop: () => Promise<void> }> {
+export type App = { browser: Browser; url: string; stop: () => Promise<void>; setServer: (up: boolean | "stuck") => void; publish: (path: string, body: string | null) => void };
+
+/** `setServer(false)` is no signal at all, "stuck" is a connection that never answers. `publish` swaps one file for a new version, or for a failure when the body is null. */
+export async function startApp(): Promise<App> {
+  let up: boolean | "stuck" = true;
+  const published = new Map<string, string | null>();
   const server: Server = createServer(async (req, res) => {
+    if (up === "stuck") return;
+    if (!up) return void req.socket.destroy();
     const path = normalize(new URL(req.url ?? "/", "http://x").pathname).replace(/\/$/, "/index.html");
     try {
-      const body = await readFile(join(SITE, path));
+      if (published.get(path) === null) return void req.socket.destroy();
+      const body = published.get(path) ?? (await readFile(join(SITE, path)));
       res.writeHead(200, { "content-type": TYPES[extname(path)] ?? "application/octet-stream" }).end(body);
     } catch {
       res.writeHead(404).end();
@@ -22,18 +30,21 @@ export async function startApp(): Promise<{ browser: Browser; url: string; stop:
   const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" });
   return {
     browser,
+    setServer: (v) => void (up = v),
+    publish: (path, body) => void published.set(path, body),
     url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/`,
     stop: async () => {
       await browser.close();
+      server.closeAllConnections();
       await new Promise((ok) => server.close(ok));
     },
   };
 }
 
 /** A fresh phone. NHTSA is answered here, so tests never touch the network. `signal: false` is a dead spot. */
-export async function newPhone(browser: Browser, opts: { signal?: boolean } = {}): Promise<{ phone: BrowserContext; setSignal: (on: boolean) => void }> {
+export async function newPhone(browser: Browser, opts: { signal?: boolean; offlineMode?: boolean } = {}): Promise<{ phone: BrowserContext; setSignal: (on: boolean) => void }> {
   let on = opts.signal ?? true;
-  const phone = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+  const phone = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true, serviceWorkers: opts.offlineMode ? "allow" : "block" });
   const json = (body: unknown) => ({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body) });
   await phone.route(/^https:/, (route) => {
     const url = route.request().url();
@@ -91,8 +102,8 @@ const NHTSA: [string, unknown][] = [
 ];
 export const nhtsa = (url: string) => NHTSA.find(([part]) => url.includes(part))?.[1];
 /** A phone with AI on. Claude and NHTSA are stood in, and every request to Claude is kept in `sent`. */
-export async function phoneWithAi(browser: Browser, reply: { status?: number; body: unknown }) {
-  const { phone } = await newPhone(browser);
+export async function phoneWithAi(browser: Browser, reply: { status?: number; body: unknown }, opts: { offlineMode?: boolean } = {}) {
+  const { phone } = await newPhone(browser, opts);
   const sent: { body: any; beta: string | undefined }[] = [];
   const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
   await phone.route(/nhtsa/, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify(nhtsa(r.request().url()) ?? {}) }));

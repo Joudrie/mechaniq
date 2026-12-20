@@ -270,6 +270,7 @@ p.card.err{margin-top:0}
   <p id="stale" role="status" hidden>You changed the job after this answer. Tap Edit, then Diagnose again.</p>
   <div class="proto fm"><span id="modeTxt"></span><button class="linkbtn" id="example" type="button">Try an example</button></div>
   <div class="card resume fm" id="resume" hidden><p><b>Your last job</b><br><span class="small" id="resumeTxt"></span></p><button class="btn" id="resumeNew" type="button">New job</button></div>
+  <p class="card fm" id="offline" role="status" style="font-weight:600" hidden></p>
   <p class="card err" id="noSave" role="alert" hidden>This phone isn't saving the job. Send the estimate before you close the app.</p>
 
   <section class="card fm" aria-labelledby="h-car">
@@ -325,6 +326,7 @@ p.card.err{margin-top:0}
     <p class="sum" id="sum"></p>
     <button class="btn pri" id="go" type="button">Diagnose</button>
     <ol class="steps" id="steps" hidden></ol>
+    <p class="small" id="waitTxt" role="status" hidden style="font-weight:600;margin:8px 0 0">No signal. Your job is saved on this phone. It runs when the signal is back and this app is open.</p>
     <p class="small" id="keepOpen" hidden style="font-weight:600;margin:8px 0 0">Keep this screen open. Claude usually takes 20 to 60 seconds.</p>
     <button class="linkbtn" id="stop" type="button" hidden>Stop</button>
     <button class="linkbtn" id="back" type="button" hidden>Back to the answer</button>
@@ -408,7 +410,7 @@ p.card.err{margin-top:0}
 
 <p class="card err" id="noLoad" role="alert" style="margin:16px" hidden>Mechaniq didn't finish loading. Check your signal, then reload the page.</p>
 <script type="module" onerror="document.getElementById('noLoad').hidden = false">
-import { AREAS, BETA, MAKES, PHOTO_QUALITY, PHOTO_SIDE, SYM, WHEN, WHERE, areaName, buildRequest, complaintsFor, costUsd, engineText, fetchComplaints, makeName, readAnswer, title } from './diagnosis.js?v=d9db1462';
+import { AREAS, BETA, MAKES, PHOTO_QUALITY, PHOTO_SIDE, SYM, WHEN, WHERE, areaName, buildRequest, complaintsFor, costUsd, engineText, fetchComplaints, fetchRecalls, makeName, readAnswer, title } from './diagnosis.js?v=0def19d3';
 {
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -579,7 +581,7 @@ $('#talk').onclick = () => {
   try { rec.start(); setTalk(true); show($('#talkNote'), 'Listening. Say what the customer told you, then tap Stop.'); }
   catch { rec = null; box.focus(); show($('#talkNote'), 'Tap the mic on your keyboard and talk.'); }
 };
-let modelReq = 0, kept = null, recalls = [], recallKey = '', recallP = Promise.resolve(), complaints = null, complaintsCar = '';
+let modelReq = 0, kept = null, recalls = [], recallsOk = false, lookupFailed = false, modelsFailed = false, recallKey = '', recallP = Promise.resolve(), complaints = null, complaintsCar = '';
 const carDone = () => !!(yearSel.value && makeSel.value && (modelSel.value === '__other' ? $('#modelTxt').value.trim() : modelSel.value));
 function badge(k, on) { const b = $('#n-' + k); if (b.classList.contains('done') === on) return; b.classList.toggle('done', on); b.innerHTML = on ? CHECK : b.dataset.n; }
 const jobView = $('[data-view=new]');
@@ -612,13 +614,14 @@ async function loadModels(pick) {
   modelSel.innerHTML = ''; show($('#modelNote'));
   if (!y || !mk) { modelSel.add(new Option('Pick year and make first', '')); modelSel.disabled = true; $('#modelTxt').hidden = true; refresh(); return; }
   modelSel.add(new Option(pick || 'Loading models…', pick || '')); modelSel.disabled = true; $('#modelTxt').hidden = true; refresh();
-  let names = [];
+  let names = [], failed = false;
   try {
     const r = await fetch(`https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMakeYear/make/${encodeURIComponent(mk)}/modelyear/${y}?format=json`);
     const d = await r.json();
     names = [...new Set((d.Results || []).map(x => String(x.Model_Name || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  } catch {}
+  } catch { failed = true; }
   if (id !== modelReq) return;
+  modelsFailed = failed;
   modelSel.innerHTML = '';
   modelSel.add(new Option(names.length ? 'Pick the model' : 'No list found, type it below', ''));
   for (const n of names) modelSel.add(new Option(n, n));
@@ -634,33 +637,26 @@ async function loadModels(pick) {
 }
 yearSel.onchange = () => loadModels(); makeSel.onchange = () => loadModels();
 modelSel.onchange = () => { $('#modelTxt').hidden = modelSel.value !== '__other'; if (!$('#modelTxt').hidden) $('#modelTxt').focus(); loadRecalls(); };
-$('#modelTxt').addEventListener('change', loadRecalls);
+// Leaving this box is usually a tap on something below. Wait for that tap to land before the recall line moves it.
+$('#modelTxt').addEventListener('change', () => setTimeout(loadRecalls, 350));
 function loadRecalls() {
   const y = yearSel.value, mk = makeSel.value, md = modelSel.value === '__other' ? $('#modelTxt').value.trim() : modelSel.value;
   const box = $('#recalls'), key = [y, mk, md].join('|');
-  if (!y || !mk || !md) { recalls = []; complaints = null; recallKey = ''; box.hidden = true; return recallP = Promise.resolve(); }
-  if (key === recallKey) return recallP;
-  recallKey = key;
+  if (!y || !mk || !md) { recalls = []; recallsOk = lookupFailed = false; complaints = null; recallKey = ''; box.hidden = true; return recallP = Promise.resolve(); }
+  if (key === recallKey && !lookupFailed) return recallP;
+  recallKey = key; lookupFailed = false;
   const had = kept?.key === key ? kept : null; // looked up before the app was closed
-  recalls = had ? had.recalls : []; complaints = had ? had.complaints : null; if (had) complaintsCar = had.complaintsCar;
-  const qs = `make=${encodeURIComponent(mk)}&model=${encodeURIComponent(md)}&modelYear=${y}`;
-  const cP = fetchComplaints({ year: y, make: mk, model: md }).then(c => { if (c && key === recallKey) { complaintsCar = c.car; complaints = c.list; } });
-  return recallP = Promise.all([fetchRecalls(key, qs, box), cP]).then(queueSave);
-}
-async function fetchRecalls(key, qs, box) {
-  box.hidden = false; box.innerHTML = '<p class="small" style="margin:0;font-weight:600">Checking open recalls with NHTSA…</p>';
-  try {
-    const r = await fetch(`https://api.nhtsa.gov/recalls/recallsByVehicle?${qs}`);
-    const d = await r.json();
+  recalls = had ? had.recalls : []; recallsOk = had ? had.recallsOk ?? had.recalls.length > 0 : false; complaints = had ? had.complaints : null; if (had) complaintsCar = had.complaintsCar;
+  const car = { year: y, make: mk, model: md }, line = t => `<p class="small" style="margin:0;font-weight:600">${t}</p>`;
+  box.hidden = false; box.innerHTML = line('Checking open recalls with NHTSA…');
+  const rP = fetchRecalls(car).then(list => {
     if (key !== recallKey) return;
-    recalls = (d.results || []).map(x => ({ campaign: String(x.NHTSACampaignNumber || ''), component: String(x.Component || ''), summary: String(x.Summary || '') }));
-    box.innerHTML = recalls.length
-      ? `<details><summary>${recalls.length} recall${recalls.length > 1 ? 's' : ''} on record for this model (NHTSA)</summary><ul>${recalls.map(x => `<li><span class="mono">${esc(x.campaign)}</span> · <b>${esc(title(x.component))}</b><br><span class="muted">${esc(x.summary.slice(0, 240))}${x.summary.length > 240 ? '…' : ''}</span></li>`).join('')}</ul></details>`
-      : '<p class="small" style="margin:0;font-weight:600">No recalls on record for this model (NHTSA).</p>';
-  } catch {
-    if (key !== recallKey) return;
-    box.innerHTML = '<p class="small" style="margin:0;font-weight:600">Couldn\'t reach NHTSA for recalls right now.</p>';
-  }
+    if (list) { recalls = list; recallsOk = true; } else lookupFailed = true;
+    box.innerHTML = !recallsOk ? line("Recalls not checked: couldn't reach NHTSA.") : !recalls.length ? line('No recalls on record for this model (NHTSA).')
+      : `<details><summary>${recalls.length} recall${recalls.length > 1 ? 's' : ''} on record for this model (NHTSA)</summary><ul>${recalls.map(x => `<li><span class="mono">${esc(x.campaign)}</span> · <b>${esc(title(x.component))}</b><br><span class="muted">${esc(x.summary.slice(0, 240))}${x.summary.length > 240 ? '…' : ''}</span></li>`).join('')}</ul></details>`;
+  });
+  const cP = fetchComplaints(car).then(c => { if (key !== recallKey) return; if (c) { complaintsCar = c.car; complaints = c.list; } else lookupFailed = true; });
+  return recallP = Promise.all([rP, cP]).then(queueSave);
 }
 $('#vin').addEventListener('input', async () => {
   const v = $('#vin').value.trim().toUpperCase(); show($('#vinNote')); $('#vinNote').classList.remove('bad');
@@ -769,8 +765,9 @@ function sampleDx(inp) {
 
 const toB64 = p => { const c = document.createElement('canvas'); c.width = p.w; c.height = p.h; paint(c.getContext('2d'), p); return c.toDataURL('image/jpeg', PHOTO_QUALITY / 100).split(',')[1]; };
 class Fail extends Error {}
+class NoSignal extends Error {}
 async function askClaude(key, inp, images, signal) {
-  const body = buildRequest(inp, { recalls, complaints, complaintsCar }, images);
+  const body = buildRequest(inp, { recalls: recallsOk ? recalls : null, complaints, complaintsCar }, images);
   let res;
   try {
     res = await fetch('https://api.anthropic.com/v1/messages', {
@@ -780,7 +777,7 @@ async function askClaude(key, inp, images, signal) {
     });
   } catch (e) {
     if (e?.name === 'AbortError') throw e;
-    throw new Fail('No connection to Claude. Check your signal and tap Diagnose again.');
+    throw new NoSignal();
   }
   let data = null; try { data = await res.json(); } catch {}
   if (!res.ok) {
@@ -798,8 +795,37 @@ async function askClaude(key, inp, images, signal) {
 }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-$('#stop').onclick = () => S.ctl?.abort();
-$('#go').onclick = async () => {
+$('#stop').onclick = () => { if (S.waiting) stopWaiting(); else S.ctl?.abort(); };
+// No signal: hold the job, look for a connection, and run it once there is one. Gives up after 3 dropped tries, since each could cost money.
+const MAX_TRIES = 3, WAIT_FOR = 12 * 3600e3;
+let waitTimer = 0, probing = false;
+function startWaiting(w) {
+  S.waiting = w; clearInterval(waitTimer); waitTimer = setInterval(tryWaiting, 15000);
+  const go = $('#go'); go.disabled = true; go.setAttribute('aria-busy', 'true'); go.textContent = 'Waiting for signal'; $('#waitTxt').hidden = $('#stop').hidden = false; $('#stop').textContent = 'Stop waiting';
+  queueSave();
+}
+function stopWaiting() {
+  clearInterval(waitTimer); S.waiting = null; $('#waitTxt').hidden = $('#stop').hidden = true; $('#stop').textContent = 'Stop';
+  const go = $('#go'); go.disabled = false; go.removeAttribute('aria-busy'); go.textContent = S.result ? 'Diagnose again' : 'Diagnose'; queueSave();
+}
+async function tryWaiting() {
+  if (!S.waiting || probing || navigator.onLine === false) return;
+  probing = true;
+  const up = await fetch('manifest.webmanifest?ping=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout?.(8000) }).then(r => r.ok, () => false);
+  probing = false;
+  if (up && S.waiting) { const w = S.waiting; stopWaiting(); await saveNow(); diagnose(w); } // saved as no longer waiting first, so reopening can't run it again
+}
+function signal() {
+  const off = navigator.onLine === false;
+  show($('#offline'), !off ? '' : 'No signal. Keep going, the job saves on this phone.' + (aiOn() ? ' Diagnose runs when the signal is back.' : ''));
+  if (off) return;
+  if (modelsFailed && document.activeElement !== $('#modelTxt')) loadModels($('#modelTxt').value.trim()); else if (lookupFailed) loadRecalls();
+  tryWaiting();
+}
+addEventListener('online', signal); addEventListener('offline', signal);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tryWaiting(); });
+$('#go').onclick = () => diagnose();
+async function diagnose(waited) {
   stopTalk();
   const inp = readInput(); show($('#goErr'));
   if (!carDone() || !(inp.areas.length || inp.problem)) {
@@ -807,6 +833,7 @@ $('#go').onclick = async () => {
     (!yearSel.value ? yearSel : !makeSel.value ? makeSel : !carDone() ? (modelSel.value === '__other' ? $('#modelTxt') : modelSel) : $('#tiles .tile')).focus(); return;
   }
   const ai = aiOn(), go = $('#go');
+  if (ai && navigator.onLine === false) { startWaiting(waited || { since: Date.now(), tries: 0 }); return; }
   const names = ai ? ['Checking open recalls with NHTSA', 'Preparing photos', 'Claude is looking'] : ['Checking open recalls with NHTSA', 'Matching sample causes'];
   $('#steps').innerHTML = names.map((t, i) => `<li data-s="${i + 1}">${t}${ai && i === 2 ? ' <span class="num" id="secs"></span>' : ''}</li>`).join('');
   const step = n => { for (const li of $('#steps').children) { const k = +li.dataset.s; li.className = k < n ? 'done' : k === n ? 'on' : ''; } };
@@ -816,29 +843,35 @@ $('#go').onclick = async () => {
   $('#dxPhoto').hidden = $('#dxParts').hidden = true;
   $('#dx').innerHTML = '<p class="muted small" style="font-weight:600">Causes show up here when the check is done.</p>' + [1, 2, 3].map(() => '<div class="cause" aria-hidden="true"><div class="skel t"></div><div class="skel"></div><div class="skel" style="width:80%"></div></div>').join('');
   $('#result').hidden = false; $('#result').setAttribute('aria-busy', 'true');
-  let tick = 0;
+  let tick = 0, hold = null;
   try {
     step(1); await Promise.race([loadRecalls(), sleep(8000)]);
     let d;
     if (ai) {
       step(2); const images = S.photos.map(toB64);
       step(3); const t0 = Date.now(); tick = setInterval(() => { const el = $('#secs'); if (el) el.textContent = Math.round((Date.now() - t0) / 1000) + ' s'; }, 1000);
-      S.ctl = new AbortController();
-      d = await askClaude(local.get('key', ''), inp, images, S.ctl.signal);
+      const ctl = S.ctl = new AbortController(); let late = false;
+      const limit = setTimeout(() => { late = true; ctl.abort(); }, 240000);
+      try { d = await askClaude(local.get('key', ''), inp, images, ctl.signal); }
+      catch (e) { throw late ? new Fail('No answer after 4 minutes. Check your signal and tap Diagnose again.') : e; }
+      finally { clearTimeout(limit); }
     } else { await sleep(300); step(2); await sleep(400); d = sampleDx(inp); }
     S.result = d; S.input = { ...inp, photos: S.photos.length }; S.jobId = null; S.partsOnly = false;
     S.chosen = d.problems.map(() => 0);
     S.est = d.problems.map((p, pi) => estFrom(p.causes[S.chosen[pi]]));
+    await saveNow(); // an answer that cost money is on the phone before it's on the screen
     $('#estProbs').innerHTML = ''; renderResult(); renderEstimate(); go.textContent = 'Diagnose again'; $('#resume').hidden = true;
     refresh(); if (jobView.hidden) jobView.dataset.mode = 'answer'; else { setMode('answer'); $('#dxTitle').focus({ preventScroll: true }); }
   } catch (e) {
-    show($('#goErr'), e?.name === 'AbortError' ? 'Stopped. Tap Diagnose to try again.' : e instanceof Fail ? e.message : 'Something went wrong. Tap Diagnose to try again.');
+    if (e instanceof NoSignal) { const tries = (waited?.tries || 0) + 1; if (tries < MAX_TRIES) hold = { since: waited?.since || Date.now(), tries }; else e = new Fail('The signal keeps dropping. Tap Diagnose to try again.'); }
+    show($('#goErr'), hold ? '' : e?.name === 'AbortError' ? 'Stopped. Tap Diagnose to try again.' : e instanceof Fail ? e.message : 'Something went wrong. Tap Diagnose to try again.');
     go.textContent = S.result ? 'Diagnose again' : 'Diagnose';
     $('#dxTitle').textContent = prev.title; $('#dx').innerHTML = prev.dx; $('#sampleTag').hidden = prev.sample; $('#result').hidden = prev.result; $('#estimate').hidden = prev.est; if (S.result) renderDxPhoto();
   } finally {
     clearInterval(tick); S.ctl = null; go.disabled = false; go.removeAttribute('aria-busy'); $('#steps').hidden = $('#keepOpen').hidden = $('#stop').hidden = true; $('#back').hidden = !S.result; $('#result').removeAttribute('aria-busy');
+    if (hold) startWaiting(hold);
   }
-};
+}
 const CONF = { high: 'High', medium: 'Medium', low: 'Low' };
 const CONF_MEANS = { high: 'High: the evidence points clearly to one cause.', medium: 'Medium: likely, but do the check before ordering parts.', low: 'Low: not sure yet. Do the check in the note first.' };
 const CHEV = '<svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg>';
@@ -926,7 +959,7 @@ function howBox(p, pi) {
   const photo = !inp.photos ? [] : d.sample ? ["Prototype: the photo isn't read in sample mode."]
     : d.partsInPhoto.length ? d.partsInPhoto.map(x => `${x.name}: ${x.observation}`) : ['Claude named no parts in the photo.'];
   const rcs = recallFor(area);
-  const recallTxt = !recalls.length ? 'None on file for this model.' : rcs.length ? rcs.map(r => `${r.campaign}: ${title(r.component.split(':')[0])}`).join('; ') : `${recalls.length} on file for this model, none for this part of the car.`;
+  const recallTxt = !recallsOk ? "Not checked: couldn't reach NHTSA. Look up the VIN before you quote." : !recalls.length ? 'None on file for this model.' : rcs.length ? rcs.map(r => `${r.campaign}: ${title(r.component.split(':')[0])}`).join('; ') : `${recalls.length} on file for this model, none for this part of the car.`;
   const cm = complaintsFor(area, complaints);
   const cmTxt = !complaints ? 'Not available right now.' : !complaints.length ? "None on file under this model name. NHTSA's data has gaps." : !area ? 'Not matched for this problem.'
     : `${cm.length} of ${complaints.length} owner complaint${complaints.length > 1 ? 's' : ''} for the ${complaintsCar} ${cm.length === 1 ? 'is' : 'are'} about this.`;
@@ -1138,6 +1171,7 @@ $('#copy').onclick = async () => {
   catch { $('#copyTxt').value = txt; $('#copyBox').hidden = false; $('#copyTxt').focus(); $('#copyTxt').select(); }
 };
 function resetJob() {
+  if (S.waiting) stopWaiting();
   for (const id of ['miles', 'engine', 'vin', 'prob', 'codes', 'modelTxt']) $('#' + id).value = '';
   yearSel.value = ''; makeSel.value = ''; show($('#vinNote')); loadModels();
   stopTalk(); show($('#talkNote')); pick.areas = []; pick.sym = {}; pick.when.clear(); pick.where.clear(); renderPick();
@@ -1204,7 +1238,7 @@ function snapshot() {
   const i = readInput();
   return { v: 1, at: Date.now(), ymm: i.ymm, fields: Object.fromEntries(FIELDS.map(id => [id, $('#' + id).value])), areas: i.areas, when: i.when, where: i.where,
     photos: S.photos.map(p => ({ id: p.id, w: p.w, h: p.h, strokes: p.strokes.map(s => s.map(([x, y]) => [Math.round(x), Math.round(y)])) })), sel: S.sel,
-    result: S.result, chosen: S.chosen, est: S.est, input: S.input, jobId: S.jobId, partsOnly: S.partsOnly, nhtsa: recallKey ? { key: recallKey, recalls, complaints, complaintsCar } : kept };
+    result: S.result, chosen: S.chosen, est: S.est, input: S.input, jobId: S.jobId, partsOnly: S.partsOnly, waiting: S.waiting || null, nhtsa: recallKey ? { key: recallKey, recalls, recallsOk, complaints, complaintsCar } : kept };
 }
 function queueSave() { if (ready && !saveT) saveT = setTimeout(saveNow, 250); }
 async function saveNow() {
@@ -1228,7 +1262,7 @@ async function bringBack() {
   try { j = await idb('job', 'readonly', o => o.get('now')); } catch { saveFailed(); }
   if (!j || j.v !== 1 || hasWork()) { ready = true; return; }
   const { y, mk, md } = j.ymm; kept = j.nhtsa;
-  if (kept) ({ recalls, complaints, complaintsCar } = kept);
+  if (kept) { ({ recalls, complaints, complaintsCar } = kept); recallsOk = kept.recallsOk ?? recalls.length > 0; }
   if (y && ![...yearSel.options].some(o => o.value === y)) yearSel.add(new Option(y, y));
   if (mk && ![...makeSel.options].some(o => o.value === mk)) makeSel.add(new Option(mk, mk));
   yearSel.value = y; makeSel.value = mk;
@@ -1251,6 +1285,7 @@ async function bringBack() {
   const d = new Date(j.at), today = d.toDateString() === new Date().toDateString();
   $('#resumeTxt').textContent = [[y, mk, md].filter(Boolean).join(' '), `saved ${d.toLocaleString([], today ? { hour: 'numeric', minute: '2-digit' } : { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`].filter(Boolean).join(', ');
   $('#resume').hidden = !!S.result; ready = true;
+  if (j.waiting && aiOn() && Date.now() - j.waiting.since < WAIT_FOR) { startWaiting(j.waiting); tryWaiting(); }
 }
 // Phones close background apps without warning, so save the moment this one is hidden.
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
@@ -1272,7 +1307,8 @@ function route() {
 addEventListener('hashchange', route);
 $('#who').value = local.get('who', ''); $('#owner').value = local.get('owner', ''); $('#svc').value = local.get('svc', ''); $('#state').value = local.get('state', '');
 const saved = local.get('rates', null); fillRates(saved); $('#rLoc').value = saved?.location || '';
-renderPhotos(); renderPick(); route(); rateNote(); stateNote(); bringBack();
+renderPhotos(); renderPick(); route(); rateNote(); stateNote(); signal(); bringBack();
+navigator.serviceWorker?.register('sw.js').catch(() => {});
 fetch('rates.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(v => {
   shopRates = Array.isArray(v?.locations) ? v.locations.filter(x => x && typeof x.location === 'string') : [];
   $('#locs').innerHTML = shopRates.map(x => `<option value="${esc(x.location)}"></option>`).join('');

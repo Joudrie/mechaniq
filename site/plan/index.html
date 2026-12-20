@@ -258,7 +258,7 @@ const N=[
   done:'One screenshot of the answer explains the whole app.',
   say:REPO+'show the mechanic\'s marked photo at the top of the diagnosis, with the part it identified named under it, and keep cause, check and price on the same first screen.'},
  {id:'signal',p:2,l:1,r:1,t:'Weak-signal mode',w:'Claude',s:'Medium',i:'signal',needs:['photo'],
-  why:'The app has no offline mode. Your own design rules say it should keep the work and send it when the signal is back.',
+  why:'The app had no offline mode. Your own design rules say it should keep the work and send it when the signal is back.',
   do:['Open the app with no signal.','Hold the job and say plainly that it is waiting.','Send it when the signal returns.'],
   done:'You can fill in a whole job in airplane mode, then send it.',
   say:REPO+'make the app work with weak signal. It should open offline, keep the job, say plainly that it is waiting for a connection, and run the diagnosis when the connection returns. Test it offline in a browser.'},

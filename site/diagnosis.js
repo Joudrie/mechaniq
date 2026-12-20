@@ -11,7 +11,7 @@ const PRICE = { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 }; // dollar
  * @typedef {{ campaign: string, component: string, summary: string }} Recall
  * @typedef {{ comp: string, text: string, date: string }} Complaint
  * @typedef {{ car: string, engine: string, miles: string, vin: string, areas: { area: string, sym: string[] }[], when: string[], where: string[], problem: string, codes: string[] }} Job
- * @typedef {{ recalls: Recall[], complaints: Complaint[] | null, complaintsCar: string }} Nhtsa
+ * @typedef {{ recalls: Recall[] | null, complaints: Complaint[] | null, complaintsCar: string }} Nhtsa
  * @typedef {{ title: string, reason: string, quickCheck: string, videoQuery: string, diagramQuery: string, laborHours: number, parts: { name: string, qty: number, low: number, high: number }[] }} Cause
  * @typedef {{ label: string, causes: Cause[], confidence: 'high' | 'medium' | 'low', followUp: string | null, why: string | null }} Problem
  * @typedef {{ partsInPhoto: { name: string, observation: string }[], problems: Problem[], vinNote: string | null }} Diagnosis
@@ -47,7 +47,18 @@ export const WHERE = ['Front left', 'Front right', 'Rear left', 'Rear right', 'E
 /** @param {string} k */
 export const areaName = k => (AREAS.find(a => a[0] === k) || [, ''])[1];
 
-/* ---------- owner complaints (NHTSA) ---------- */
+/* ---------- recalls and owner complaints (NHTSA) ---------- */
+/**
+ * Recalls on file for a car. Null when NHTSA can't be reached, which is not the same as none.
+ * @param {{ year: string | number, make: string, model: string }} car @returns {Promise<Recall[] | null>}
+ */
+export async function fetchRecalls({ year, make, model }, fetchFn = fetch) {
+  try {
+    const r = await fetchFn(`https://api.nhtsa.gov/recalls/recallsByVehicle?${new URLSearchParams({ make, model, modelYear: String(year) })}`), d = await r.json();
+    if (!Array.isArray(d.results)) return null;
+    return d.results.map((/** @type {any} */ x) => ({ campaign: String(x.NHTSACampaignNumber || ''), component: String(x.Component || ''), summary: String(x.Summary || '') }));
+  } catch { return null; }
+}
 // Owner complaints filed with NHTSA: match a tapped area by NHTSA's component name. Words in the owner's story are used
 // only where NHTSA has no component for it (noises, leaks, heat and A/C, no-starts); elsewhere they match too loosely.
 /** @type {Record<string, [string[], RegExp?]>} */
@@ -119,7 +130,7 @@ export function userText(inp, { recalls, complaints, complaintsCar }, n) {
     `Problems tapped, in order:\n${probs}`, `When: ${inp.when.join(', ') || 'not given'}`, `Where on the car: ${inp.where.join(', ') || 'not given'}`,
     `Customer's words (may be voice-to-text, so expect transcription slips): ${inp.problem || 'none'}`,
     `Scanner codes: ${inp.codes.length ? inp.codes.join(', ') : 'none'}`,
-    `Open recalls for this model (NHTSA): ${recalls.length ? recalls.slice(0, 12).map(r => `${r.campaign} ${r.component}`).join('; ') : 'none found'}`,
+    `Open recalls for this model (NHTSA): ${!recalls ? 'not available, NHTSA could not be reached' : recalls.length ? recalls.slice(0, 12).map(r => `${r.campaign} ${r.component}`).join('; ') : 'none found'}`,
     !complaints ? 'Owner complaints to NHTSA: not available.' : !complaints.length ? "Owner complaints to NHTSA: none on file under this model name (NHTSA's data has gaps; this doesn't mean the model has no known problems)." : `Owner complaints to NHTSA for the ${complaintsCar}: ${complaints.length} in total.${inp.areas.map((p, i) => { const m = complaintsFor(p.area, complaints);
       return `\n${i + 1}. ${areaName(p.area)}: ${m.length}${m.slice(0, 3).map(x => `\n   - "${x.text.slice(0, 220)}"`).join('')}`; }).join('')}`,
     n ? `${n} photo(s) above. A thick see-through red highlight, if present, marks the area in question.` : 'No photos: diagnose from the description and codes.'].join('\n');
