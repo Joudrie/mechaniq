@@ -364,7 +364,8 @@ p.card.err{margin-top:0}
     <div class="tot" id="tot"></div>
     <div id="estProbs"></div>
     <p class="rule">Recommendation only. The owner sets the price; nobody quotes the customer from this.</p>
-    <div class="btns" style="margin-top:16px">
+    <button class="btn" id="sendPhoto" type="button" style="width:100%;margin-top:8px" hidden><svg class="i"><use href="#i-camera"/></svg><span id="sendPhotoTxt"></span></button>
+    <div class="btns" style="margin-top:8px">
       <button class="btn" id="copy" type="button"><svg class="i"><use href="#i-copy"/></svg>Copy</button>
       <button class="btn" id="newJob" type="button">New job</button>
     </div>
@@ -605,7 +606,7 @@ let modelReq = 0, kept = null, recalls = [], recallsOk = false, lookupFailed = f
 const carDone = () => !!(yearSel.value && makeSel.value && (modelSel.value === '__other' ? $('#modelTxt').value.trim() : modelSel.value));
 function badge(k, on) { const b = $('#n-' + k); if (b.classList.contains('done') === on) return; b.classList.toggle('done', on); b.innerHTML = on ? CHECK : b.dataset.n; }
 const jobView = $('[data-view=new]');
-function setMode(m) { jobView.dataset.mode = m; $('#back').hidden = !S.result; scrollTo(0, 0); }
+function setMode(m) { jobView.dataset.mode = m; $('#back').hidden = !S.result; if (m === 'answer') { renderDxPhoto(); prepShare(); } scrollTo(0, 0); }
 const whatText = () => [pick.areas.length ? pick.areas.map(areaName).join(' + ') : 'Described', S.photos.length ? `${S.photos.length} photo${S.photos.length > 1 ? 's' : ''}` : 'No photo'].join(' · ');
 $('#edit').onclick = () => { setMode('form'); $('#h-car').focus({ preventScroll: true }); };
 $('#back').onclick = () => { setMode('answer'); $('#dxTitle').focus({ preventScroll: true }); };
@@ -1171,6 +1172,7 @@ function renderTotals() {
     ${S.est.length > 1 ? '<div><span><b>All problems together</b></span><span></span></div>' : ''}${rows.map(([a, b]) => `<div><span>${esc(a)}</span><span class="num">${esc(money(b))}</span></div>`).join('')}
     <p class="small muted" style="font-weight:600;margin:8px 0">${rateText()}</p></details>`;
   rateGate(t);
+  prepShare();
   queueSave();
 }
 
@@ -1225,6 +1227,29 @@ function saveJob() {
   local.set('jobs', [j, ...all.filter(x => x.id !== j.id)].slice(0, 200)); return j;
 }
 const held = () => noRate(calc()) && !S.partsOnly;
+/* ---------- send with the photo: a text link can't carry a picture, the phone's share sheet can ---------- */
+let shareFiles = [], shareKey = '';
+// Made ahead of time, because phones only open the share sheet straight from a tap.
+async function prepShare() {
+  const ps = S.result ? S.photos : [], key = ps.map(p => p.id + ':' + p.strokes.map(s => s.length)).join('|'), b = $('#sendPhoto');
+  if (key !== shareKey) {
+    shareKey = key; shareFiles = []; b.hidden = true;
+    const name = (S.input?.car || 'car').replace(/[^\w -]/g, ''), files = [];
+    for (const [i, p] of ps.entries()) {
+      const c = document.createElement('canvas'); c.width = p.w; c.height = p.h; paint(c.getContext('2d'), p);
+      const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', PHOTO_QUALITY / 100)); if (blob) files.push(new File([blob], `${name} ${i + 1}.jpg`, { type: 'image/jpeg' }));
+    }
+    if (key !== shareKey) return;
+    shareFiles = files;
+  }
+  $('#sendPhotoTxt').textContent = shareFiles.length > 1 ? `Send with ${shareFiles.length} photos` : 'Send with the photo';
+  b.hidden = !shareFiles.length || !navigator.canShare?.({ files: shareFiles }) || stuck();
+}
+$('#sendPhoto').onclick = async () => {
+  if (held()) { askRate(); return; }
+  try { await navigator.share({ files: shareFiles, text: currentJob().text }); saveJob(); show($('#sendOk'), 'Shared with the photo. Saved under Recent.'); }
+  catch (e) { if (e?.name !== 'AbortError') show($('#sendOk'), "This phone couldn't share the photo. Text owner still works."); }
+};
 const addFound = () => { $('#edit').click(); $('#prob').scrollIntoView({ block: 'center' }); $('#prob').focus({ preventScroll: true }); };
 $('#sms').addEventListener('click', e => { if (stuck()) { e.preventDefault(); addFound(); return; } if (held()) { e.preventDefault(); askRate(); return; } const j = saveJob(); $('#sms').href = smsHref(j.text); show($('#sendOk'), 'Opening Messages. Saved under Recent.'); });
 $('#copy').onclick = async () => {

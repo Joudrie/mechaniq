@@ -234,7 +234,7 @@ const N=[
   done:'A mechanic signs in once and the rates are already right.',
   say:REPO+'add simple logins per shop location with two roles, mechanic and owner. The owner sets labor rate, markup, supplies and tax per location; mechanics get them automatically. Start with a short plan before building.'},
  {id:'owner',p:0,l:1,r:2,t:'Owner page',w:'Claude',s:'Big',i:'file',needs:['login'],
-  why:'The owner only gets a text. The photos are never sent or saved.',
+  why:'The owner can get the marked photo through the phone\'s share sheet, but can\'t open, change or print the estimate.',
   do:['Put a link in the text that opens the estimate with its photos.','Let the owner change the total and mark it reviewed.','Add a clean one-page printout.'],
   done:'The owner can review, change and print an estimate from the text.',
   say:REPO+'build the owner review page from the design doc (section 5.6). The text to the owner links to the estimate with the marked photos, the owner can adjust the total, mark it Reviewed, and print a one-page breakdown.'},
