@@ -9,11 +9,12 @@
     "photo": "2026-12-20",
     "signal": "2026-12-20",
     "tap": "2026-12-20",
-    "fix": "2026-12-20"
+    "fix": "2026-12-20",
+    "history": "2026-12-20"
   },
   "gamePlan": {
     "title": "Software first",
-    "intro": "Nine rounds of software, no car needed. Only the last one needs a server.",
+    "intro": "Ten rounds of software, no car needed. Only the last one needs a server.",
     "rounds": [
       { "name": "Stop bad estimates", "steps": ["labor", "samples"], "check": "Open the app, tap Try an example, then Diagnose. It should ask for your labor rate and say Sample next to the total." },
       { "name": "Never lose a job", "steps": ["keep"], "check": "Tap Try an example, then Diagnose. Close the app and open it again. The car, the problem and the estimate should still be there." },
@@ -22,7 +23,8 @@
       { "name": "Photo in the answer", "steps": ["photo"], "check": "Run a job with a photo and highlight a part. The answer should open on that part of the photo. Tap it to see the whole photo." },
       { "name": "Weak-signal mode", "steps": ["signal"], "check": "Open the app once with signal. Then turn on airplane mode and open it again. It should load, say No signal, and let you fill in a whole job." },
       { "name": "Tap through checks", "steps": ["tap"], "check": "Run the example and tap Not it. The next cause should move up with its own check and price." },
-      { "name": "Record the real fix", "steps": ["fix"], "check": "Text or copy a job, then open Recent. It should ask if the cause was right and how long it took." },
+      { "name": "Record the real fix", "steps": ["fix"], "check": "Text or copy a job, then open History. It should ask if the cause was right and how long it took." },
+      { "name": "Repair history", "steps": ["history"], "check": "Open History and add a past repair. Then start a new job on the same year, make and model. It should tell you about it." },
       { "name": "Hide the AI key", "steps": ["key"], "check": "Open the app on a phone that never had the setup link. Real AI should work without one." }
     ],
     "yours": ["book", "line"],

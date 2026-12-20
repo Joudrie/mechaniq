@@ -131,6 +131,13 @@ input.mono{text-transform:uppercase}
 .tot .big{font-size:19px;font-weight:700;border-bottom:0}
 .rule{font-size:13px;color:var(--muted);font-weight:600;margin-top:8px}
 textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
+.g2.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:359px){.g2.even{grid-template-columns:1fr}}
+input[type=date],input[type=search]{appearance:none;-webkit-appearance:none}
+input[type=search]::-webkit-search-cancel-button{filter:grayscale(1) brightness(0)}
+.past li b{display:block}
+.shots{display:grid;gap:8px;margin-bottom:16px}
+.shots img{display:block;width:100%;height:auto;border:2px solid var(--ink);border-radius:8px}
 .score{font-size:19px;font-weight:700;margin:0}
 .oc+.oc{border-top:1px solid var(--rule);padding-top:16px;margin-top:8px}
 .oc .verd{margin-bottom:16px}
@@ -271,7 +278,7 @@ p.card.err{margin-top:0}
 
 <header class="top"><div class="in">
   <a class="brand" href="#new" aria-label="Mechaniq">Mechan<span class="iq">iq</span></a>
-  <nav class="tabs" aria-label="Views"><a href="#new">New job</a><a href="#recent">Recent</a><a class="me" href="#settings" aria-label="My settings" title="My settings"><svg class="i"><use href="#i-user"/></svg></a></nav>
+  <nav class="tabs" aria-label="Views"><a href="#new">New job</a><a href="#history">History</a><a class="me" href="#settings" aria-label="My settings" title="My settings"><svg class="i"><use href="#i-user"/></svg></a></nav>
 </div></header>
 
 <main>
@@ -297,6 +304,7 @@ p.card.err{margin-top:0}
       <div class="f"><label for="engine">Engine</label><input id="engine" autocomplete="off" placeholder="1.5L 4-cyl"></div>
     </details>
     <div class="recalls" id="recalls" hidden></div>
+    <div class="recalls" id="past" hidden></div>
   </section>
 
   <section class="card fm" id="probCard" aria-labelledby="h-prob">
@@ -376,19 +384,37 @@ p.card.err{margin-top:0}
   <div class="sendbar" id="sendbar"><p class="ok" id="sendOk" role="status" hidden></p><a class="btn pri" id="sms" href="#"><svg class="i"><use href="#i-msg"/></svg><span id="smsTxt">Text owner</span> <span class="num" id="smsTot"></span></a></div>
 </div>
 
-<div data-view="recent" class="col" hidden>
-  <h2>Recent jobs on this phone</h2>
-  <p class="muted small" id="recentNote" style="font-weight:600"></p>
+<div data-view="history" class="col" hidden>
+  <h2>Repair history</h2>
+  <p class="card err" id="histErr" role="alert" hidden></p>
   <div class="card" id="score" hidden>
     <p class="score" id="scoreTop"></p>
     <p class="small" id="scoreMore" style="font-weight:600;margin:4px 0 16px"></p>
     <button class="btn" id="copyRes" type="button" style="width:100%"><svg class="i"><use href="#i-copy"/></svg>Copy results</button>
     <p class="ok" id="resOk" role="status" hidden></p>
     <textarea id="resTxt" class="copy" aria-label="Results to copy" readonly hidden style="margin-top:8px"></textarea>
-    <p class="muted small" style="font-weight:600;margin:8px 0 0">Saved on this phone only. Copy the results to keep them somewhere else.</p>
   </div>
+  <button class="btn" id="addPast" type="button" aria-expanded="false" aria-controls="pastForm" style="width:100%;margin-bottom:16px"><svg class="i"><use href="#i-plus"/></svg>Add a past repair</button>
+  <form class="card" id="pastForm" novalidate hidden>
+    <div class="f"><label for="pCar">Car</label><input id="pCar" autocomplete="off" placeholder="2016 Ford F-150"></div>
+    <div class="f"><label for="pWrong">What was wrong <span class="hint">(optional)</span></label><input id="pWrong" autocomplete="off" placeholder="Grinding when braking"></div>
+    <div class="f"><label for="pFix">What fixed it</label><input id="pFix" autocomplete="off" placeholder="Front pads and rotors"></div>
+    <div class="g2 even"><div class="f"><label for="pHours">Hours it took <span class="hint">(optional)</span></label><input id="pHours" class="num" inputmode="decimal" autocomplete="off"></div>
+      <div class="f"><label for="pDate">Date</label><input id="pDate" type="date"></div></div>
+    <div class="f"><label for="pVin">VIN <span class="hint">(optional)</span></label><input id="pVin" class="mono" maxlength="17" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+    <p class="err" id="pErr" role="alert" hidden></p>
+    <div class="btns"><button class="btn pri" type="submit">Save repair</button></div>
+  </form>
+  <div id="histTools" hidden>
+    <label for="find">Search</label><input id="find" type="search" autocomplete="off" placeholder="Car, VIN, part or cause">
+    <div class="chips" id="histFilter" role="group" aria-label="Show" style="margin:8px 0 16px"></div>
+  </div>
+  <p class="small" id="histNote" role="status" style="font-weight:600"></p>
   <div id="jobList"></div>
-  <button class="btn" id="older" type="button" style="width:100%" hidden></button>
+  <button class="btn" id="older" type="button" style="width:100%;margin-bottom:16px" hidden></button>
+  <div id="histCopy" hidden><button class="btn" id="saveCsv" type="button" style="width:100%">Save a copy as a spreadsheet</button>
+    <p class="ok" id="csvOk" role="status" style="color:var(--ink)" hidden></p>
+    <p class="small" style="font-weight:600;margin:8px 0 0">Your history is saved on this phone only. Save a copy now and then.</p></div>
 </div>
 <div data-view="settings" class="col" hidden>
   <h2 class="vh">My settings</h2>
@@ -622,6 +648,7 @@ function refresh() {
     prob ? esc(pick.areas.length ? pick.areas.map(areaName).join(' + ') : 'Described') : miss("Tap what's wrong"),
     n ? `${n} photo${n > 1 ? 's' : ''}` : miss('No photo')
   ].join(' · ');
+  renderPast();
   $('#jlCar').textContent = carText(); $('#jlWhat').textContent = whatText();
   $('#stale').hidden = !S.result || JSON.stringify({ ...readInput(), photos: n }) === JSON.stringify(S.input);
   queueSave();
@@ -934,6 +961,7 @@ function renderResult() {
     ${c0 ? srcBox(c0, pi) : ''}
     ${howBox(p, pi)}
   </div>`; }).join('');
+  h += pastBox(pastFor(S.input.car, S.input.vin), 'more');
   if (S.input.codes.length) h += `<p class="glabel">Look up the codes</p><div class="chips">${S.input.codes.map(c => `<a class="btn chip mono" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(`${c} ${S.input.car}`)}">${esc(c)}<svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>`).join('')}</div>`;
   if (d.cost != null) h += `<p class="small muted" style="font-weight:600;margin:16px 0 0">This check cost <span class="num">${money(d.cost)}</span></p>`;
   $('#dx').innerHTML = h; $('#result').hidden = false;
@@ -962,6 +990,7 @@ function drawDxPhoto() {
     b.querySelector('.tag').classList.toggle('left', mid - at.x > at.w / 2); // keep the tag off the highlight
   });
 }
+const renderResultAndTotals = () => { renderResult(); renderTotals(); };
 function renderDxPhoto() {
   const b = $('#dxPhoto'), d = S.result, n = S.photos.length, all = b.getAttribute('aria-expanded') === 'true', parts = d && !d.sample ? d.partsInPhoto : [];
   b.hidden = !d || !n; if (b.hidden) b.setAttribute('aria-expanded', 'false');
@@ -1222,41 +1251,49 @@ function jobText(j) {
 }
 const smsHref = txt => `sms:${$('#owner').value.replace(/[^0-9+]/g, '')}?&body=${encodeURIComponent(txt)}`;
 function saveJob() {
-  const j = currentJob(), all = local.get('jobs', []), was = all.find(x => x.id === j.id); S.jobId = j.id;
+  const j = currentJob(), was = jobs.find(x => x.id === j.id); S.jobId = j.id;
+  if (was) j.createdAt = was.createdAt;
   j.problems.forEach((p, i) => { const o = was?.problems?.[i]; if (o?.outcome && o.chosenTitle === p.chosenTitle) p.outcome = o.outcome; }); // sent again: keep what was recorded
-  local.set('jobs', [j, ...all.filter(x => x.id !== j.id)].slice(0, 200)); return j;
+  putJob(j); prepShare().then(({ shots }) => putShots(j.id, shots));
+  return j;
 }
 const held = () => noRate(calc()) && !S.partsOnly;
 /* ---------- send with the photo: a text link can't carry a picture, the phone's share sheet can ---------- */
-let shareFiles = [], shareKey = '';
-// Made ahead of time, because phones only open the share sheet straight from a tap.
+// Made ahead of time, because phones only open the share sheet straight from a tap. shots are the smaller copies kept in History.
+let share = { key: '', files: [], shots: [], p: Promise.resolve() };
+function marked(p, side, q) {
+  const k = Math.min(1, side / Math.max(p.w, p.h)), c = document.createElement('canvas'); c.width = Math.round(p.w * k); c.height = Math.round(p.h * k);
+  const x = c.getContext('2d'); x.scale(c.width / p.w, c.height / p.h); paint(x, p);
+  return new Promise(ok => c.toBlob(blob => ok({ blob, w: c.width, h: c.height }), 'image/jpeg', q));
+}
 async function prepShare() {
   const ps = S.result ? S.photos : [], key = ps.map(p => p.id + ':' + p.strokes.map(s => s.length)).join('|'), b = $('#sendPhoto');
-  if (key !== shareKey) {
-    shareKey = key; shareFiles = []; b.hidden = true;
-    const name = (S.input?.car || 'car').replace(/[^\w -]/g, ''), files = [];
-    for (const [i, p] of ps.entries()) {
-      const c = document.createElement('canvas'); c.width = p.w; c.height = p.h; paint(c.getContext('2d'), p);
-      const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', PHOTO_QUALITY / 100)); if (blob) files.push(new File([blob], `${name} ${i + 1}.jpg`, { type: 'image/jpeg' }));
-    }
-    if (key !== shareKey) return;
-    shareFiles = files;
+  if (key !== share.key) {
+    const s = share = { key, files: [], shots: [], p: null }, name = (S.input?.car || 'car').replace(/[^\w -]/g, ''); b.hidden = true;
+    s.p = (async () => {
+      for (const [i, p] of ps.entries()) {
+        const full = await marked(p, PHOTO_SIDE, PHOTO_QUALITY / 100), small = await marked(p, 1000, 0.8); if (!full.blob || !small.blob) continue;
+        s.files.push(new File([full.blob], `${name} ${i + 1}.jpg`, { type: 'image/jpeg' })); s.shots.push({ bytes: await small.blob.arrayBuffer(), w: small.w, h: small.h });
+      }
+    })();
   }
-  $('#sendPhotoTxt').textContent = shareFiles.length > 1 ? `Send with ${shareFiles.length} photos` : 'Send with the photo';
-  b.hidden = !shareFiles.length || !navigator.canShare?.({ files: shareFiles }) || stuck();
+  const s = share; await s.p; if (s !== share) return s;
+  $('#sendPhotoTxt').textContent = s.files.length > 1 ? `Send with ${s.files.length} photos` : 'Send with the photo';
+  b.hidden = !s.files.length || !navigator.canShare?.({ files: s.files }) || stuck();
+  return s;
 }
 $('#sendPhoto').onclick = async () => {
   if (held()) { askRate(); return; }
-  try { await navigator.share({ files: shareFiles, text: currentJob().text }); saveJob(); show($('#sendOk'), 'Shared with the photo. Saved under Recent.'); }
+  try { await navigator.share({ files: share.files, text: currentJob().text }); saveJob(); show($('#sendOk'), 'Shared with the photo. Saved in History.'); }
   catch (e) { if (e?.name !== 'AbortError') show($('#sendOk'), "This phone couldn't share the photo. Text owner still works."); }
 };
 const addFound = () => { $('#edit').click(); $('#prob').scrollIntoView({ block: 'center' }); $('#prob').focus({ preventScroll: true }); };
-$('#sms').addEventListener('click', e => { if (stuck()) { e.preventDefault(); addFound(); return; } if (held()) { e.preventDefault(); askRate(); return; } const j = saveJob(); $('#sms').href = smsHref(j.text); show($('#sendOk'), 'Opening Messages. Saved under Recent.'); });
+$('#sms').addEventListener('click', e => { if (stuck()) { e.preventDefault(); addFound(); return; } if (held()) { e.preventDefault(); askRate(); return; } const j = saveJob(); $('#sms').href = smsHref(j.text); show($('#sendOk'), 'Opening Messages. Saved in History.'); });
 $('#copy').onclick = async () => {
   if (stuck()) { addFound(); return; }
   if (held()) { askRate(); return; }
   const txt = saveJob().text;
-  try { await navigator.clipboard.writeText(txt); show($('#sendOk'), 'Copied. Saved under Recent.'); $('#copyBox').hidden = true; }
+  try { await navigator.clipboard.writeText(txt); show($('#sendOk'), 'Copied. Saved in History.'); $('#copyBox').hidden = true; }
   catch { $('#copyTxt').value = txt; $('#copyBox').hidden = false; $('#copyTxt').focus(); $('#copyTxt').select(); }
 };
 function resetJob() {
@@ -1270,7 +1307,7 @@ function resetJob() {
   $('#resume').hidden = true; kept = null; saveNow();
 }
 const freshJob = () => { resetJob(); scrollTo(0, 0); };
-// A job that was texted or copied is safe under Recent. Anything else takes a second tap to throw away.
+// A job that was texted or copied is safe in History. Anything else takes a second tap to throw away.
 function sure(b, go) {
   if (!hasWork() || S.jobId || b.dataset.sure === '1') { clearTimeout(b.t); b.dataset.sure = ''; if (b.dataset.txt) b.textContent = b.dataset.txt; go(); return; }
   b.dataset.txt = b.textContent; b.dataset.sure = '1'; b.textContent = 'Clear it?';
@@ -1286,6 +1323,66 @@ $('#example').onclick = e => sure(e.currentTarget, async () => {
   $('#prob').value = 'Grinding from the front when braking, worse when cold. Also leaving oil spots in the driveway.';
   await loadModels('Yaris');
 });
+/* ---------- repair history: every job sent and every past repair added. Its own database, so New job can never clear it ---------- */
+let jobs = [], jobsInDb = true, histP = null; // jobs: all of it, newest first
+const histDb = () => histP ||= new Promise((ok, no) => {
+  const q = indexedDB.open('mechaniq-history', 1);
+  q.onupgradeneeded = () => { q.result.createObjectStore('jobs'); q.result.createObjectStore('shots'); };
+  q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); q.onblocked = () => no(new Error('blocked'));
+});
+async function hist(store, mode, fn) {
+  const t = (await histDb()).transaction(store, mode), q = fn(t.objectStore(store));
+  return new Promise((ok, no) => { t.oncomplete = () => ok(q?.result); t.onerror = t.onabort = () => no(t.error); });
+}
+const histFailed = () => { show($('#histErr'), "This phone couldn't save that to History. Copy the estimate somewhere safe."); show($('#sendOk'), "Sent, but this phone couldn't save it to History."); };
+const setJobs = list => { jobs = list.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0)); pastKey = ''; renderPast(); };
+async function loadJobs() {
+  const old = local.get('jobs', []).map((j, i) => ({ ...j, id: j.id || 'old' + i })); // where jobs lived before
+  let list = old;
+  try {
+    const inDb = await hist('jobs', 'readonly', o => o.getAll()), have = new Set(inDb.map(j => j.id)), move = old.filter(j => !have.has(j.id));
+    if (move.length) await hist('jobs', 'readwrite', o => { for (const j of move) o.put(j, j.id); });
+    if (old.length) localStorage.removeItem('mq.jobs'); // only after the copy is in
+    list = [...inDb, ...move];
+  } catch { jobsInDb = false; }
+  const now = new Set(jobs.map(j => j.id)); setJobs([...jobs, ...list.filter(j => !now.has(j.id))]);
+  if (!$('[data-view=history]').hidden) renderHistory();
+}
+function putJob(j) {
+  setJobs([j, ...jobs.filter(x => x.id !== j.id)]); navigator.storage?.persist?.().catch(() => {}); // asks the phone not to clear it
+  if (!jobsInDb) { local.set('jobs', jobs.slice(0, 200)); return; }
+  hist('jobs', 'readwrite', o => o.put(j, j.id)).catch(histFailed);
+}
+function putShots(id, shots) { if (jobsInDb) hist('shots', 'readwrite', o => shots.length ? o.put(shots, id) : o.delete(id)).catch(() => {}); }
+function dropJob(id) {
+  setJobs(jobs.filter(x => x.id !== id)); if (S.jobId === id) S.jobId = null;
+  if (!jobsInDb) { local.set('jobs', jobs.slice(0, 200)); return; }
+  hist('jobs', 'readwrite', o => o.delete(id)).catch(histFailed); hist('shots', 'readwrite', o => o.delete(id)).catch(() => {});
+}
+// What actually fixed it, as far as anyone has said.
+function fixText(p) {
+  const o = p.outcome; if (o) return o.right ? p.chosenTitle : o.cause || 'Real cause not recorded';
+  return p.chosen < 0 ? 'Cause not found' : `${p.chosenTitle} (not confirmed)`;
+}
+const dayOf = ms => { const d = new Date(Number(ms)); return isNaN(d) ? '' : d.toLocaleDateString([], { month: 'short', day: 'numeric', ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }) }); };
+/* earlier repairs on this very car (same VIN) or on the same year, make and model */
+const plain = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+function pastFor(car, vin) {
+  const c = plain(car), v = String(vin || '').toUpperCase();
+  return jobs.filter(j => !isSample(j) && Array.isArray(j.problems) && j.id !== S.jobId).map(j => ({ j, mine: v.length === 17 && j.vin === v })).filter(x => x.mine || c && plain(x.j.car) === c).sort((a, b) => b.mine - a.mine);
+}
+function pastBox(list, cls = '') {
+  if (!list.length) return '';
+  const mine = list.filter(x => x.mine).length, model = list.length - mine, n = (k, what) => k && `${k} past repair${k > 1 ? 's' : ''} on ${what}`;
+  return `<details class="${cls}"><summary>${[n(mine, 'this car'), n(model, 'this model')].filter(Boolean).join(', ')}${cls ? CHEV : ''}</summary><ul class="cmp past">${list.slice(0, 8).map(({ j, mine }) => `<li><b>${esc(j.problems.map(fixText).join(' + '))}</b>${esc([mine ? 'This car' : 'Same model', dayOf(j.createdAt), ...j.problems.map(p => p.outcome?.hours ? `took ${hrs(p.outcome.hours)}` : '')].filter(Boolean).join(' · '))}</li>`).join('')}</ul></details>`;
+}
+let pastKey = '';
+function renderPast() {
+  const vin = $('#vin').value.trim().toUpperCase(), key = carDone() ? `${carText()}|${vin.length === 17 ? vin : ''}|${S.jobId}` : 'none'; if (key === pastKey) return;
+  pastKey = key; const list = key === 'none' ? [] : pastFor(carText(), vin);
+  $('#past').hidden = !list.length; $('#past').innerHTML = pastBox(list);
+}
+
 /* ---------- after the repair: was it right, and how long did it take ---------- */
 const isSample = j => !!j.sample || /\(sample price\)/.test(j.text || '');
 const hrs = v => `${r2(v)} hr`;
@@ -1297,7 +1394,7 @@ function ocSummary(j) {
   return (wrong.length ? `Wrong${wrong.some(p => p.outcome.cause) ? ': ' + wrong.map(p => p.outcome.cause).filter(Boolean).join(', ') : ''}` : 'Right') + (took ? ` · took ${hrs(took)}` : '');
 }
 function ocBox(j) {
-  if (isSample(j) || !Array.isArray(j.problems)) return '';
+  if (isSample(j) || j.manual || !Array.isArray(j.problems)) return '';
   const many = j.problems.length > 1, id = k => `oc-${esc(j.id)}-${k}`;
   return `<summary><span data-ocsum>${esc(ocSummary(j))}</span>${CHEV}</summary>${j.problems.map((p, i) => { const o = p.outcome, found = !(p.chosen < 0);
     return `<div class="oc" data-i="${i}">${many || !found ? `<p class="glabel">${esc(found ? p.chosenTitle : p.label)}</p>` : ''}
@@ -1306,7 +1403,7 @@ function ocBox(j) {
       ${!found || o ? `<div class="f"><label for="${id('h' + i)}">Hours it took <span class="hint">(estimate ${esc(r2(p.hours))})</span></label><input id="${id('h' + i)}" data-ock="hours" class="num" inputmode="decimal" autocomplete="off" value="${esc(o?.hours || '')}"></div>` : ''}</div>`; }).join('')}`;
 }
 // Every recorded problem on a real job, newest first.
-const outcomes = () => local.get('jobs', []).filter(j => !isSample(j) && Array.isArray(j.problems)).flatMap(j => j.problems.filter(p => p.outcome).map(p => ({ j, p, o: p.outcome })));
+const outcomes = () => jobs.filter(j => !isSample(j) && !j.manual && Array.isArray(j.problems)).flatMap(j => j.problems.filter(p => p.outcome).map(p => ({ j, p, o: p.outcome })));
 function renderScore() {
   const all = outcomes(), n = all.length, timed = all.filter(x => x.o.hours && x.p.hours), sum = f => timed.reduce((a, x) => a + f(x), 0);
   $('#score').hidden = !n; if (!n) return;
@@ -1323,9 +1420,9 @@ $('#copyRes').onclick = async () => {
   try { await navigator.clipboard.writeText(txt); box.hidden = true; show($('#resOk'), 'Copied.'); } catch { box.value = txt; box.hidden = false; box.focus(); box.select(); }
 };
 function record(el, change) {
-  const id = el.closest('.job').dataset.id, i = +el.closest('.oc').dataset.i, list = local.get('jobs', []), j = list.find(x => x.id === id), p = j?.problems?.[i]; if (!p) return null;
-  change(p); local.set('jobs', list); navigator.storage?.persist?.().catch(() => {}); // asks the phone not to clear this
-  renderScore(); show($('#resOk')); return j;
+  const id = el.closest('.job').dataset.id, i = +el.closest('.oc').dataset.i, j = jobs.find(x => x.id === id), p = j?.problems?.[i]; if (!p) return null;
+  change(p); putJob(j);
+  renderScore(); renderFilter(); show($('#resOk')); return j;
 }
 $('#jobList').addEventListener('click', e => {
   const b = e.target.closest('[data-oc]'); if (!b) return;
@@ -1338,30 +1435,81 @@ $('#jobList').addEventListener('input', e => {
   const j = record(e.target, p => { p.outcome = { right: false, at: Date.now(), ...p.outcome, [k]: k === 'hours' ? num(e.target.value) : e.target.value.trim() }; });
   if (j) e.target.closest('details').querySelector('[data-ocsum]').textContent = ocSummary(j);
 });
-let showAll = false;
-$('#older').onclick = () => { showAll = true; renderRecent(); };
-function renderRecent() {
-  const all = local.get('jobs', []), list = showAll ? all : all.slice(0, 30);
-  renderScore(); show($('#resOk')); $('#resTxt').hidden = true;
-  $('#older').hidden = all.length <= list.length; $('#older').textContent = `Show ${all.length - list.length} older`;
-  $('#recentNote').textContent = list.length ? 'Jobs you texted or copied from this phone.' : 'Nothing yet. Jobs show up here after you text or copy an estimate.';
-  if (!list.length) { $('#jobList').innerHTML = '<a class="btn pri" href="#new" style="margin-top:8px">Start a new job</a>'; return; }
-  const when = ms => { const d = new Date(Number(ms)); return isNaN(d) ? '' : d.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
-  $('#jobList').innerHTML = list.map(j => {
-    const what = Array.isArray(j.problems) ? j.problems.map(p => p.chosenTitle).join(' + ') : j.chosenTitle;
-    const sample = isSample(j), old = sample && !j.sample;
-    const txt = (old ? 'SAMPLE, DO NOT QUOTE\n' : '') + (j.text || [j.car, j.chosenTitle, 'RECOMMENDED: ' + money(j.totals?.total)].join('\n'));
-    return `<div class="card job" data-id="${esc(j.id)}">
-    <div class="row"><span class="t">${sample ? '<span class="tag">Sample</span> ' : ''}${esc(j.car)}</span><span class="m">${esc(money(j.totals?.total))}</span></div>
-    <p class="p">${esc(what)} · ${esc(when(j.createdAt))}</p>
-    ${sample ? '' : `<details class="more">${ocBox(j)}</details>`}
-    <details class="more"><summary>Show the estimate<svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></summary><pre class="jtxt">${esc(txt)}</pre></details>
-    <div class="btns"><a class="btn" href="${esc(smsHref(txt))}">Text again</a><button class="btn" type="button" data-del>Delete</button></div></div>`; }).join('');
+let showAll = false, histShow = 'all';
+const open = j => !isSample(j) && !j.manual && Array.isArray(j.problems) && j.problems.some(p => !p.outcome);
+const FILTERS = { all: ['All', () => true], open: ['Not recorded yet', open] };
+function renderFilter() {
+  const n = jobs.filter(open).length; if (!n && histShow === 'open') histShow = 'all';
+  $('#histFilter').hidden = !n;
+  $('#histFilter').innerHTML = Object.entries(FILTERS).map(([k, [t, f]]) => `<button type="button" class="btn chip" data-show="${k}" aria-pressed="${histShow === k}">${t} (${jobs.filter(f).length})</button>`).join('');
 }
+// Everything on the job counts, so "caliper" finds it whether it was the guess, the real cause or a part.
+const words = j => [j.car, j.vin, j.problem, j.codes, j.mechanic, ...(j.problems || []).flatMap(p => [p.label, p.chosenTitle, p.causes, p.outcome?.cause, p.lines?.map(l => l.name)])].flat(3).filter(Boolean).join(' ').toLowerCase();
+function findJobs() {
+  const q = $('#find').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return jobs.filter(FILTERS[histShow][1]).filter(j => { const w = q.length ? words(j) : '', p = q.length ? plain(w) : ''; return q.every(x => w.includes(x) || plain(x) && p.includes(plain(x))); });
+}
+$('#older').onclick = () => { showAll = true; renderList(); };
+$('#find').addEventListener('input', () => { showAll = false; renderList(); });
+$('#histFilter').onclick = e => { const b = e.target.closest('[data-show]'); if (!b) return; histShow = b.dataset.show; showAll = false; renderFilter(); renderList(); $(`#histFilter [data-show="${histShow}"]`)?.focus({ preventScroll: true }); };
+function renderHistory() {
+  renderScore(); renderFilter(); renderList(); show($('#resOk')); show($('#csvOk')); $('#resTxt').hidden = true; $('#histTools').hidden = $('#histCopy').hidden = !jobs.length;
+}
+function jobCard(j) {
+  const ps = Array.isArray(j.problems) ? j.problems : [], sample = isSample(j), old = sample && !j.sample, id = esc(j.id), hours = ps[0]?.outcome?.hours;
+  const txt = (old ? 'SAMPLE, DO NOT QUOTE\n' : '') + (j.text || [j.car, j.chosenTitle, 'RECOMMENDED: ' + money(j.totals?.total)].join('\n'));
+  const wrong = ps.some(p => p.outcome && !p.outcome.right && p.outcome.cause), what = ps.length ? ps.map(p => wrong || j.manual ? fixText(p) : p.chosenTitle).join(' + ') : j.chosenTitle;
+  return `<div class="card job" data-id="${id}">
+    <div class="row"><span class="t">${sample ? '<span class="tag">Sample</span> ' : ''}${esc(j.car)}</span>${j.manual ? '' : `<span class="m">${esc(money(j.totals?.total))}</span>`}</div>
+    <p class="p">${esc([what, dayOf(j.createdAt), j.manual && hours ? `took ${hrs(hours)}` : ''].filter(Boolean).join(' · '))}</p>
+    ${j.manual ? `${j.problem || j.vin ? `<p class="small" style="font-weight:600">${esc([j.problem, j.vin && 'VIN ' + j.vin].filter(Boolean).join(' · '))}</p>` : ''}` : `${sample ? '' : `<details class="more">${ocBox(j)}</details>`}
+    <details class="more" data-est><summary>Show the estimate${CHEV}</summary><div class="shots" hidden></div><pre class="jtxt">${esc(txt)}</pre></details>`}
+    <div class="btns">${j.manual ? '' : `<a class="btn" href="${esc(smsHref(txt))}">Text again</a>`}<button class="btn" type="button" data-del>Delete</button></div></div>`;
+}
+function renderList() {
+  const all = findJobs(), list = showAll ? all : all.slice(0, 30), narrowed = !!$('#find').value.trim() || histShow !== 'all';
+  show($('#histNote'), !jobs.length ? 'Nothing here yet. Jobs land here when you send or copy an estimate. You can also add repairs from before.' : narrowed ? `${all.length || 'No'} repair${all.length === 1 ? '' : 's'} found` : '');
+  $('#older').hidden = all.length <= list.length; $('#older').textContent = `Show ${all.length - list.length} older`;
+  $('#jobList').innerHTML = list.map(jobCard).join('');
+}
+// Photos are only read from storage when someone opens the estimate.
+const shotUrls = new Map();
+$('#jobList').addEventListener('toggle', async e => {
+  const d = e.target; if (!d.matches?.('[data-est]') || !d.open) return;
+  const id = d.closest('.job').dataset.id, box = d.querySelector('.shots'); if (box.childElementCount) return;
+  if (!shotUrls.has(id)) { const shots = await hist('shots', 'readonly', o => o.get(id)).catch(() => null); shotUrls.set(id, (shots || []).map(x => URL.createObjectURL(new Blob([x.bytes], { type: 'image/jpeg' })))); }
+  box.innerHTML = shotUrls.get(id).map((u, i) => `<img src="${u}" alt="Marked photo ${i + 1}">`).join(''); box.hidden = !box.childElementCount;
+}, true);
+/* a repair from before the app, or one that never went through it */
+$('#addPast').onclick = () => {
+  const f = $('#pastForm'), b = $('#addPast'); f.hidden = !f.hidden; b.setAttribute('aria-expanded', String(!f.hidden)); show($('#pErr'));
+  if (!f.hidden) { const d = new Date(), iso = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); $('#pDate').max = iso; $('#pDate').value ||= iso; $('#pCar').focus(); }
+};
+$('#pastForm').onsubmit = e => {
+  e.preventDefault();
+  const v = id => $('#' + id).value.trim(), car = v('pCar'), fix = v('pFix'), vin = v('pVin').toUpperCase(), [y, m, d] = v('pDate').split('-').map(Number), at = y ? new Date(y, m - 1, d, 12).getTime() : Date.now();
+  const bad = !car ? ['pCar', 'Add the car.'] : !fix ? ['pFix', 'Add what fixed it.'] : vin && !/^[A-HJ-NPR-Z0-9]{17}$/.test(vin) ? ['pVin', 'A VIN has 17 letters and numbers, and never I, O or Q.'] : at > Date.now() + 864e5 ? ['pDate', "That date hasn't happened yet."] : null;
+  if (bad) { show($('#pErr'), bad[1]); $('#' + bad[0]).focus(); return; }
+  putJob({ id: 'r' + Date.now(), createdAt: at, manual: true, car, vin, problem: v('pWrong'), problems: [{ label: v('pWrong'), area: null, causes: [], chosen: 0, chosenTitle: fix, lines: [], hours: 0, outcome: { right: true, cause: '', hours: num(v('pHours')), at: Date.now() } }] });
+  e.target.reset(); e.target.hidden = true; $('#addPast').setAttribute('aria-expanded', 'false'); show($('#histErr')); $('#find').value = ''; histShow = 'all'; renderHistory(); show($('#histNote'), `Saved ${car}.`); $('#addPast').focus();
+};
+/* a copy that opens in Sheets, Excel or Numbers */
+function historyCsv() {
+  const cell = v => { v = String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; }; // a leading = would run as a formula
+  const rows = jobs.filter(j => !isSample(j) && Array.isArray(j.problems)).flatMap(j => j.problems.map((p, i) => { const o = p.outcome, d = new Date(j.createdAt); return [
+    isNaN(d) ? '' : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, j.car, j.vin, j.miles, p.label, j.problem, (j.codes || []).join(' '), j.manual ? '' : p.chosen < 0 ? 'Not found' : p.chosenTitle, j.manual || !o ? '' : o.right ? 'Right' : 'Wrong', o ? (o.right ? p.chosenTitle : o.cause) : '', j.manual ? '' : p.hours, o?.hours || '', j.manual || i ? '' : j.totals?.total]; }));
+  return '\ufeff' + [['Date', 'Car', 'VIN', 'Mileage', 'Problem', "Customer's words", 'Codes', 'App said', 'Right or wrong', 'Real fix', 'Estimated hours', 'Real hours', 'Estimate total'], ...rows].map(x => x.map(cell).join(',')).join('\r\n');
+}
+// Phones get the share sheet (Files, Mail, Print). Anything else downloads. False when the person backed out.
+async function handOver(file) {
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); return true; } catch (e) { if (e?.name === 'AbortError') return false; } }
+  const a = document.createElement('a'), url = URL.createObjectURL(file); a.href = url; a.download = file.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); return true;
+}
+$('#saveCsv').onclick = async () => { if (await handOver(new File([historyCsv()], `Mechaniq repair history ${new Date().toISOString().slice(0, 10)}.csv`, { type: 'text/csv' }))) show($('#csvOk'), 'Copy made.'); };
 $('#jobList').addEventListener('click', e => {
   const b = e.target.closest('[data-del]'); if (!b) return;
   if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to delete'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Delete'; }, 4000); return; }
-  const id = b.closest('.job').dataset.id; local.set('jobs', local.get('jobs', []).filter(x => x.id !== id)); renderRecent();
+  dropJob(b.closest('.job').dataset.id); renderHistory();
 });
 
 /* ---------- keep the job: saved on this phone with every change, brought back when the app opens ---------- */
@@ -1439,22 +1587,22 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) saveN
 addEventListener('pagehide', saveNow);
 
 /* ---------- views + start ---------- */
-const VIEWS = ['new', 'recent', 'settings'];
+const VIEWS = ['new', 'history', 'settings'];
 function route() {
   const setup = /^#k=(.+)$/.exec(location.hash);
   if (setup) { local.set('key', decodeURIComponent(setup[1]).trim()); history.replaceState(null, '', location.pathname + location.search + '#new'); }
   renderMode();
-  const v = VIEWS.find(x => location.hash === '#' + x) || 'new';
+  const v = location.hash === '#recent' ? 'history' : VIEWS.find(x => location.hash === '#' + x) || 'new'; // it was called Recent before
   for (const el of document.querySelectorAll('[data-view]')) el.hidden = el.dataset.view !== v;
   for (const a of document.querySelectorAll('.tabs a')) a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false');
-  if (v === 'recent') { renderRecent(); scrollTo(0, 0); }
+  if (v === 'history') { renderHistory(); scrollTo(0, 0); }
   if (v === 'settings') { show($('#setOk'), 'Saved on this phone as you type.'); scrollTo(0, 0); }
   if (v === 'new' && S.result) { renderResult(); renderTotals(); }
 }
 addEventListener('hashchange', route);
 $('#who').value = local.get('who', ''); $('#owner').value = local.get('owner', ''); $('#svc').value = local.get('svc', ''); $('#state').value = local.get('state', '');
 const saved = local.get('rates', null); fillRates(saved); $('#rLoc').value = saved?.location || '';
-renderPhotos(); renderPick(); route(); rateNote(); stateNote(); signal(); bringBack();
+renderPhotos(); renderPick(); route(); rateNote(); stateNote(); signal(); bringBack(); loadJobs().then(() => { if (S.result) renderResultAndTotals(); });
 navigator.serviceWorker?.register('sw.js').catch(() => {});
 fetch('rates.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(v => {
   shopRates = Array.isArray(v?.locations) ? v.locations.filter(x => x && typeof x.location === 'string') : [];

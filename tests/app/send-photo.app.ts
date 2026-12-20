@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Page } from "playwright-core";
-import { highlight, newPhone, openApp, runExample, startApp, takePhoto, type App } from "./harness.js";
+import { highlight, newPhone, openApp, runExample, savedJobs, startApp, takePhoto, type App } from "./harness.js";
 
 let app: App;
 beforeAll(async () => { app = await startApp(); });
@@ -30,7 +30,7 @@ async function phoneThatShares(outcome: "sent" | "cancelled" | "broken") {
   expect(await page.locator("#dxPhoto").isVisible()).toBe(true);
   return { phone, page, errors };
 }
-const jobs = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("mq.jobs") ?? "[]").length);
+const jobs = async (page: Page) => { await page.waitForTimeout(150); return (await savedJobs(page)).length; };
 
 describe("sending the photo", () => {
   it("shares the marked photo with the same text the owner would get", async () => {

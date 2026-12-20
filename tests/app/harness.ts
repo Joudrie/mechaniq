@@ -122,3 +122,17 @@ export const highlight = async (page: Page) => {
   const b = (await page.locator("#ed").boundingBox())!;
   await page.mouse.move(b.x + 40, b.y + 40); await page.mouse.down(); await page.mouse.move(b.x + 160, b.y + 120, { steps: 6 }); await page.mouse.up();
 };
+
+/** Everything in the repair history on this phone, newest first, or the photos kept with one job. */
+export const savedJobs = (page: Page): Promise<any[]> => page.evaluate(() => new Promise((ok, no) => {
+  const q = indexedDB.open("mechaniq-history", 1);
+  q.onerror = () => no(q.error);
+  q.onsuccess = () => { const g = q.result.transaction("jobs").objectStore("jobs").getAll(); g.onsuccess = () => { q.result.close(); ok(g.result.sort((a: any, b: any) => b.createdAt - a.createdAt)); }; };
+}));
+export const savedShots = (page: Page): Promise<Record<string, number>> => page.evaluate(() => new Promise((ok) => {
+  const q = indexedDB.open("mechaniq-history", 1);
+  q.onsuccess = () => {
+    const o = q.result.transaction("shots").objectStore("shots"), out: Record<string, number> = {}, c = o.openCursor();
+    c.onsuccess = () => { const r = c.result; if (!r) { q.result.close(); return ok(out); } out[String(r.key)] = r.value.filter((x: any) => x.bytes.byteLength > 500).length; r.continue(); };
+  };
+}));
