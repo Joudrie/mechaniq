@@ -174,6 +174,8 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
 .jobline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:8px 8px 8px 16px}
 .jobline p{margin:0;line-height:1.35}
 #stale{font-size:13px;font-weight:700}
+#h-dx.plain{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#h-dx.plain~#dx>.prob:first-child{margin-top:8px}
 #dxTitle:focus,#h-car:focus{outline:0}
 /* loading placeholder for causes */
 .skel{height:12px;background:#e4e4e4;border-radius:8px;margin-top:8px}
@@ -205,6 +207,14 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
 .how li+li{margin-top:4px}
 .how .cmp{padding-left:0;margin-top:8px}
 .how>:last-child{margin-bottom:16px}
+/* the mechanic's photo, cropped to the highlight so the price stays on the first screen */
+.dxphoto{position:relative;display:block;width:100%;padding:0;border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:#1b1d20;cursor:pointer}
+.dxphoto canvas{display:block;width:100%;height:clamp(96px,calc(100vh - 556px),232px);height:clamp(96px,calc(100dvh - 556px),232px)}
+.dxphoto[aria-expanded=true] canvas{height:auto}
+.dxphoto canvas+canvas{border-top:2px solid var(--ink)}
+.dxphoto .tag{position:absolute;right:8px;bottom:8px}
+.dxphoto .tag.left{right:auto;left:8px}
+#dxParts{font-size:13px;font-weight:600;margin:8px 0 0}
 .top1{font-size:19px;margin-top:4px}
 .prob>.lbl{margin-top:8px}
 .prob>.chk{margin:8px 0;padding:8px 16px;background:var(--y);border-radius:8px;font-weight:600}
@@ -323,6 +333,8 @@ p.card.err{margin-top:0}
 
   <section class="card" id="result" hidden aria-labelledby="h-dx">
     <h2 id="h-dx"><span id="dxTitle" tabindex="-1">Likely causes</span> <span class="tag" id="sampleTag" hidden>Sample</span></h2>
+    <button class="dxphoto" id="dxPhoto" type="button" aria-expanded="false" hidden></button>
+    <p id="dxParts" hidden></p>
     <div id="dx"></div>
   </section>
 
@@ -800,7 +812,8 @@ $('#go').onclick = async () => {
   const step = n => { for (const li of $('#steps').children) { const k = +li.dataset.s; li.className = k < n ? 'done' : k === n ? 'on' : ''; } };
   go.disabled = true; go.setAttribute('aria-busy', 'true'); go.textContent = 'Diagnosing…'; $('#steps').hidden = false; $('#keepOpen').hidden = $('#stop').hidden = !ai; $('#back').hidden = true;
   const prev = { title: $('#dxTitle').textContent, dx: $('#dx').innerHTML, sample: $('#sampleTag').hidden, result: $('#result').hidden, est: $('#estimate').hidden };
-  $('#dxTitle').textContent = 'Finding likely causes'; $('#sampleTag').hidden = true; $('#estimate').hidden = true;
+  $('#h-dx').classList.remove('plain'); $('#dxTitle').textContent = 'Finding likely causes'; $('#sampleTag').hidden = true; $('#estimate').hidden = true;
+  $('#dxPhoto').hidden = $('#dxParts').hidden = true;
   $('#dx').innerHTML = '<p class="muted small" style="font-weight:600">Causes show up here when the check is done.</p>' + [1, 2, 3].map(() => '<div class="cause" aria-hidden="true"><div class="skel t"></div><div class="skel"></div><div class="skel" style="width:80%"></div></div>').join('');
   $('#result').hidden = false; $('#result').setAttribute('aria-busy', 'true');
   let tick = 0;
@@ -821,7 +834,7 @@ $('#go').onclick = async () => {
   } catch (e) {
     show($('#goErr'), e?.name === 'AbortError' ? 'Stopped. Tap Diagnose to try again.' : e instanceof Fail ? e.message : 'Something went wrong. Tap Diagnose to try again.');
     go.textContent = S.result ? 'Diagnose again' : 'Diagnose';
-    $('#dxTitle').textContent = prev.title; $('#dx').innerHTML = prev.dx; $('#sampleTag').hidden = prev.sample; $('#result').hidden = prev.result; $('#estimate').hidden = prev.est;
+    $('#dxTitle').textContent = prev.title; $('#dx').innerHTML = prev.dx; $('#sampleTag').hidden = prev.sample; $('#result').hidden = prev.result; $('#estimate').hidden = prev.est; if (S.result) renderDxPhoto();
   } finally {
     clearInterval(tick); S.ctl = null; go.disabled = false; go.removeAttribute('aria-busy'); $('#steps').hidden = $('#keepOpen').hidden = $('#stop').hidden = true; $('#back').hidden = !S.result; $('#result').removeAttribute('aria-busy');
   }
@@ -846,13 +859,14 @@ function renderResult() {
   const d = S.result, many = d.problems.length > 1;
   $('#dxTitle').textContent = many ? `${d.problems.length} problems found` : 'Diagnosis';
   $('#sampleTag').hidden = !d.sample;
+  $('#h-dx').classList.toggle('plain', !many && !d.sample); // one real problem: the cause is the heading
   let h = '';
   if (d.sample) h += `<p class="muted small" style="font-weight:600">Prototype: sample causes, not read from your photo.</p>`;
   if (d.vinNote) h += `<div class="panel">VIN: ${esc(d.vinNote)}</div>`;
   h += d.problems.map((p, pi) => {
     const ci0 = S.chosen[pi], c0 = p.causes[ci0], rc = recallFor(areaOf(pi))[0], others = p.causes.map((c, ci) => [c, ci]).filter(([, ci]) => ci !== ci0);
     return `<div class="prob">
-    <p class="ph" style="margin:0">${many ? `<span class="tag">Problem ${pi + 1}</span>` : ''}<span class="small" style="font-weight:700">${esc(p.label)}</span></p>
+    ${many || S.input.areas.length !== 1 ? `<p class="ph" style="margin:0">${many ? `<span class="tag">Problem ${pi + 1}</span>` : ''}<span class="small" style="font-weight:700">${esc(p.label)}</span></p>` : ''}
     <p class="lbl">${ci0 === 0 ? 'Most likely' : 'Your pick'}${d.sample ? '' : ` · <span class="conf c-${p.confidence}"><b></b>${CONF[p.confidence]} confidence</span>`}</p>
     <h3 class="top1">${esc(c0.title)}</h3>
     ${c0.quickCheck ? `<div class="chk">Check: ${esc(c0.quickCheck)}</div>` : ''}
@@ -866,7 +880,42 @@ function renderResult() {
   if (S.input.codes.length) h += `<p class="glabel">Look up the codes</p><div class="chips">${S.input.codes.map(c => `<a class="btn chip mono" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(`${c} ${S.input.car}`)}">${esc(c)}<svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>`).join('')}</div>`;
   if (d.cost != null) h += `<p class="small muted" style="font-weight:600;margin:16px 0 0">This check cost <span class="num">${money(d.cost)}</span></p>`;
   $('#dx').innerHTML = h; $('#result').hidden = false;
+  renderDxPhoto();
 }
+// Which piece of the photo to show: everything under the highlight with some room around it, in the shape of the frame.
+function cropFor(p, shape) {
+  const pts = p.strokes.flat(), pad = penWidth(p) * 1.5;
+  let x0 = 0, x1 = p.w, y0 = p.h / 2, y1 = p.h / 2; // no highlight: the full width, from the middle
+  if (pts.length) { const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]); x0 = Math.min(...xs) - pad; x1 = Math.max(...xs) + pad; y0 = Math.min(...ys) - pad; y1 = Math.max(...ys) + pad; }
+  let w = Math.max(x1 - x0, p.w * 0.6), h = y1 - y0;
+  if (w / h < shape) w = h * shape; else h = w / shape;
+  if (w > p.w && h > p.h) { const k = Math.max(p.w / w, p.h / h); w *= k; h *= k; }
+  const place = (mid, size, full) => size >= full ? (full - size) / 2 : Math.min(Math.max(mid - size / 2, 0), full - size);
+  return { x: place((x0 + x1) / 2, w, p.w), y: place((y0 + y1) / 2, h, p.h), w, h };
+}
+function drawDxPhoto() {
+  const b = $('#dxPhoto'), all = b.getAttribute('aria-expanded') === 'true'; if (b.hidden || !b.clientWidth) return;
+  const list = all ? S.photos : [S.photos.find(p => p.strokes.length) || S.photos[0]], dpr = Math.min(devicePixelRatio || 1, 2);
+  b.querySelectorAll('canvas').forEach((c, i) => {
+    const p = list[i], cw = b.clientWidth, ch = all ? Math.round(cw * p.h / p.w) : c.clientHeight, at = all ? { x: 0, y: 0, w: p.w, h: p.h } : cropFor(p, cw / ch);
+    c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr);
+    const x = c.getContext('2d'); x.setTransform(c.width / at.w, 0, 0, c.height / at.h, -at.x * c.width / at.w, -at.y * c.height / at.h); paint(x, p);
+    if (all || !p.strokes.length) return;
+    const xs = p.strokes.flat().map(q => q[0]), mid = (Math.min(...xs) + Math.max(...xs)) / 2;
+    b.querySelector('.tag').classList.toggle('left', mid - at.x > at.w / 2); // keep the tag off the highlight
+  });
+}
+function renderDxPhoto() {
+  const b = $('#dxPhoto'), d = S.result, n = S.photos.length, all = b.getAttribute('aria-expanded') === 'true', parts = d && !d.sample ? d.partsInPhoto : [];
+  b.hidden = !d || !n; if (b.hidden) b.setAttribute('aria-expanded', 'false');
+  const label = all ? 'Show less' : n > 1 ? `All ${n} photos` : 'Whole photo';
+  b.innerHTML = b.hidden ? '' : `${'<canvas></canvas>'.repeat(all ? n : 1)}<span class="tag">${label}</span>`;
+  $('#dxParts').hidden = b.hidden || d.sample;
+  $('#dxParts').innerHTML = parts.length ? `<b>${esc(parts[0].name)}</b>${parts[0].observation ? ': ' + esc(parts[0].observation) : ''}` : 'Claude named no parts in the photo.';
+  drawDxPhoto();
+}
+$('#dxPhoto').onclick = e => { const b = e.currentTarget; b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true')); renderDxPhoto(); };
+new ResizeObserver(drawDxPhoto).observe($('#dxPhoto'));
 // Optional: everything that went into the answer, for whoever wants to know.
 function howBox(p, pi) {
   const inp = S.input, d = S.result, a = inp.areas[pi], area = areaOf(pi);
@@ -1094,7 +1143,7 @@ function resetJob() {
   stopTalk(); show($('#talkNote')); pick.areas = []; pick.sym = {}; pick.when.clear(); pick.where.clear(); renderPick();
   for (const p of S.photos) URL.revokeObjectURL(p.url);
   Object.assign(S, { photos: [], sel: -1, result: null, chosen: [], est: [], input: null, jobId: null, partsOnly: false });
-  renderPhotos(); $('#result').hidden = $('#estimate').hidden = $('#copyBox').hidden = true; show($('#sendOk')); $('#go').textContent = 'Diagnose'; show($('#goErr')); setMode('form'); refresh();
+  renderPhotos(); renderDxPhoto(); $('#result').hidden = $('#estimate').hidden = $('#copyBox').hidden = true; show($('#sendOk')); $('#go').textContent = 'Diagnose'; show($('#goErr')); setMode('form'); refresh();
   $('#resume').hidden = true; kept = null; saveNow();
 }
 const freshJob = () => { resetJob(); scrollTo(0, 0); };
