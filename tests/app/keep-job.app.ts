@@ -22,8 +22,10 @@ describe("keeping the job", () => {
     const { phone } = await newPhone(app.browser);
     const { page, errors } = await openApp(phone, app.url);
     await runExample(page);
+    await page.locator("#edit").click();
     await takePhoto(page);
     await highlight(page);
+    await page.locator("#back").click();
     await page.locator("#dx [data-c]").first().evaluate((b: HTMLElement) => b.click()); // price another cause
     await page.locator("#rNow").fill("120"); await page.locator("#rSave").click();
     await page.locator("#estProbs summary").first().click();
@@ -44,7 +46,8 @@ describe("keeping the job", () => {
     expect([px.w, px.h]).toEqual([before.px.w, before.px.h]);
     expect(Math.abs(px.marked[1]! - before.px.marked[1]!)).toBeLessThan(6);
     expect(await page.locator("#undo").isEnabled()).toBe(true);
-    expect(await page.locator("#resumeTxt").innerText()).toContain("2010 Toyota Yaris");
+    expect(await page.locator("#jobLine").innerText()).toContain("2010 Toyota Yaris");
+    expect(await page.locator("#jobLine").innerText()).toContain("1 photo");
     expect(errors).toEqual([]);
     await phone.close();
   });
@@ -58,10 +61,10 @@ describe("keeping the job", () => {
     setSignal(false);
     const { page, errors } = await openApp(phone, app.url);
     await saved(page);
-    expect(await page.locator("#sum").innerText()).toContain("2010 Toyota Yaris");
+    expect(await page.locator("#jobLine").innerText()).toContain("2010 Toyota Yaris");
     expect(await page.locator("#dx").innerText()).toContain("10V999000");
     await page.reload(); await saved(page); // and again, still with no signal
-    expect(await page.locator("#sum").innerText()).toContain("2010 Toyota Yaris");
+    expect(await page.locator("#jobLine").innerText()).toContain("2010 Toyota Yaris");
     expect(await page.locator("#dx").innerText()).toContain("10V999000");
     expect(errors).toEqual([]);
     await phone.close();
@@ -76,6 +79,9 @@ describe("keeping the job", () => {
     await page.waitForTimeout(80); await page.reload(); await saved(page);
     expect(await page.locator("#prob").inputValue()).toBe("Squeals in the morning");
     expect(await page.locator("#result").isHidden()).toBe(true);
+    expect(await page.locator("#resume").isVisible()).toBe(true);
+    await page.locator("#resumeNew").click(); await page.locator("#resumeNew").click();
+    expect(await page.locator("#prob").inputValue()).toBe("");
     await phone.close();
   });
 
@@ -96,12 +102,14 @@ describe("keeping the job", () => {
   it("asks before New job throws work away, then really clears it", async () => {
     const { phone } = await newPhone(app.browser);
     const { page } = await openApp(phone, app.url);
-    await runExample(page); await takePhoto(page); await saved(page); await page.reload(); await saved(page);
-    await page.locator("#resumeNew").click();
-    expect(await page.locator("#resumeNew").innerText()).toBe("Clear it?");
+    await runExample(page); await page.locator("#edit").click(); await takePhoto(page); await saved(page); await page.reload(); await saved(page);
+    const tab = page.locator('.tabs a[href="#new"]');
+    await tab.click();
+    expect(await tab.innerText()).toBe("Clear it?");
     expect(await page.locator("#make").inputValue()).toBe("Toyota");
-    await page.locator("#resumeNew").click(); await saved(page);
-    expect(await page.locator("#resume").isHidden()).toBe(true);
+    await tab.click(); await saved(page);
+    expect(await tab.innerText()).toBe("New job");
+    expect(await page.locator("#tiles").isVisible()).toBe(true);
     await page.reload(); await saved(page);
     expect(await page.locator("#make").inputValue()).toBe("");
     expect(await page.locator("#resume").isHidden()).toBe(true);

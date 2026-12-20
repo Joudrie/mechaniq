@@ -51,7 +51,9 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.5;stro
 .tabs a[aria-current=page]{background:var(--y);color:var(--ink)}
 .tabs a.me{width:48px;padding:0;justify-content:center}
 .tabs a.me svg.i{width:22px;height:22px}
-main{padding:16px 16px 64px}
+main{padding:16px 16px 0}
+.col{padding-bottom:16px}
+[data-mode=answer]{padding-bottom:0}
 .col{max-width:640px;margin:0 auto}
 .card{background:var(--paper);border:2px solid var(--ink);border-radius:8px;padding:16px;margin-bottom:16px}
 .proto{display:flex;gap:8px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px;font-size:13px;font-weight:600}
@@ -107,14 +109,12 @@ input.mono{text-transform:uppercase}
 .conf b{width:10px;height:10px;display:block}
 .c-high b{background:var(--good)}.c-medium b{background:var(--warn)}.c-low b{background:var(--bad)}
 .cause{border:2px solid var(--rule);border-radius:8px;padding:16px;margin-top:8px}
-.cause.sel{border-color:var(--ink)}
 .cause h3{display:flex;gap:8px;margin-bottom:4px}
 .cause h3 span{font-family:"IBM Plex Mono",monospace}
 .cause p{font-size:13px;color:var(--muted);font-weight:600}
 .cause .chk{margin:8px 0;padding:8px;background:var(--y);border-radius:8px;font-size:13px;font-weight:600}
 .cause .foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:8px;font-size:13px}
 .cause .foot .btn{font-size:14px}
-.cause .btn[aria-pressed=true]{background:var(--ink);color:var(--y)}
 .panel{background:var(--y);border-radius:8px;padding:8px 16px;font-size:13px;font-weight:600;margin-top:16px}
 /* estimate */
 .rates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -124,7 +124,8 @@ input.mono{text-transform:uppercase}
 .line .amt{grid-column:1/-1;display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-weight:600}
 .line .amt b{color:var(--ink)}
 .iconbtn{width:48px;height:48px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-.tot{margin-top:16px;border-top:3px solid var(--ink)}
+.tot .big{padding-top:0}
+.tot .more{margin-top:8px}
 .tot div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--rule);font-weight:600}
 .tot div span:last-child{white-space:nowrap}
 .tot .big{font-size:19px;font-weight:700;border-bottom:0}
@@ -151,7 +152,8 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
 .symblock .glabel{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .prob{margin-top:16px}
-.prob+.prob,.eprob+.eprob{border-top:3px solid var(--ink);margin-top:24px;padding-top:16px}
+.prob+.prob{border-top:3px solid var(--ink);margin-top:16px;padding-top:16px}
+.eprob .more{margin-top:0}
 .erow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between;margin-top:8px}
 .erow .hrs{width:140px}
 .privacy{display:flex;gap:8px;align-items:flex-start;font-size:13px;font-weight:600}
@@ -166,13 +168,19 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
 /* what the Diagnose button will use */
 .sum{margin:0 0 8px;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sum .miss{color:var(--muted);font-weight:500}
-.act.after{position:static}
-.act.after .btn.pri{background:var(--paper);color:var(--ink)}
+/* two modes: filling in the job, or reading the answer. The answer folds the form to one line. */
+[data-mode=answer] .fm{display:none}
+[data-mode=form] :is(#estimate,#sendbar,#jobLine,#stale),[data-mode=form] #result:not([aria-busy=true]){display:none}
+.jobline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:8px 8px 8px 16px}
+.jobline p{margin:0;line-height:1.35}
+#stale{font-size:13px;font-weight:700}
+#dxTitle:focus,#h-car:focus{outline:0}
 /* loading placeholder for causes */
 .skel{height:12px;background:#e4e4e4;border-radius:8px;margin-top:8px}
 .skel.t{height:16px;width:55%;margin-top:0}
 /* send bar stays in reach while the estimate is edited */
-.sendbar{position:sticky;bottom:0;background:var(--paper);padding:16px 0 8px;margin-top:8px;border-top:1px solid var(--rule)}
+.sendbar{position:sticky;bottom:0;background:var(--y);padding:8px 0 16px;z-index:3}
+.sendbar .ok{color:var(--ink);margin:0 0 8px}
 .sendbar .num{font-size:15px}
 .jtxt{font:600 13px/1.45 "IBM Plex Mono",monospace;white-space:pre-wrap;margin:0 0 16px}
 /* sources: one dropdown per cause, owner complaints per problem */
@@ -197,7 +205,11 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
 .how li+li{margin-top:4px}
 .how .cmp{padding-left:0;margin-top:8px}
 .how>:last-child{margin-bottom:16px}
-.edesc{font-size:13px;font-weight:600;color:var(--muted);margin:4px 0 0}
+.top1{font-size:19px;margin-top:4px}
+.prob>.lbl{margin-top:8px}
+.prob>.chk{margin:8px 0;padding:8px 16px;background:var(--y);border-radius:8px;font-weight:600}
+.price{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font-size:13px;font-weight:600}
+.price b{font-size:19px;white-space:nowrap}
 .linkbtn:disabled{opacity:.45;cursor:default}
 .panel .linkbtn{min-height:44px}
 .resume{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
@@ -243,13 +255,15 @@ p.card.err{margin-top:0}
 </div></header>
 
 <main>
-<div data-view="new" class="col">
-  <div class="proto"><span id="modeTxt"></span><button class="linkbtn" id="example" type="button">Try an example</button></div>
-  <div class="card resume" id="resume" hidden><p><b>Your last job</b><br><span class="small" id="resumeTxt"></span></p><button class="btn" id="resumeNew" type="button">New job</button></div>
+<div data-view="new" data-mode="form" class="col">
+  <div class="card jobline" id="jobLine"><p><b id="jlCar"></b><br><span class="small" id="jlWhat"></span></p><button class="btn" id="edit" type="button">Edit</button></div>
+  <p id="stale" role="status" hidden>You changed the job after this answer. Tap Edit, then Diagnose again.</p>
+  <div class="proto fm"><span id="modeTxt"></span><button class="linkbtn" id="example" type="button">Try an example</button></div>
+  <div class="card resume fm" id="resume" hidden><p><b>Your last job</b><br><span class="small" id="resumeTxt"></span></p><button class="btn" id="resumeNew" type="button">New job</button></div>
   <p class="card err" id="noSave" role="alert" hidden>This phone isn't saving the job. Send the estimate before you close the app.</p>
 
-  <section class="card" aria-labelledby="h-car">
-    <h2 id="h-car" class="sh"><span class="n" id="n-car" data-n="1" aria-hidden="true">1</span>Car</h2>
+  <section class="card fm" aria-labelledby="h-car">
+    <h2 id="h-car" class="sh" tabindex="-1"><span class="n" id="n-car" data-n="1" aria-hidden="true">1</span>Car</h2>
     <div class="g2">
       <div class="f"><label for="year">Year</label><select id="year"><option value="">Year</option></select></div>
       <div class="f"><label for="make">Make</label><select id="make"><option value="">Make</option></select></div>
@@ -264,7 +278,7 @@ p.card.err{margin-top:0}
     <div class="recalls" id="recalls" hidden></div>
   </section>
 
-  <section class="card" id="probCard" aria-labelledby="h-prob">
+  <section class="card fm" id="probCard" aria-labelledby="h-prob">
     <h2 id="h-prob" class="sh"><span class="n" id="n-prob" data-n="2" aria-hidden="true">2</span>What's wrong</h2>
     <p class="muted small" style="font-weight:600">Tap everything that's wrong. Tap again to unselect.</p>
     <div class="tiles" id="tiles" role="group" aria-label="Problem areas"></div>
@@ -280,7 +294,7 @@ p.card.err{margin-top:0}
     </details>
   </section>
 
-  <section class="card" aria-labelledby="h-photo">
+  <section class="card fm" aria-labelledby="h-photo">
     <h2 id="h-photo" class="sh"><span class="n" id="n-photo" data-n="3" aria-hidden="true">3</span>Photos <span class="hint" id="photoCount"></span></h2>
     <p class="muted small" style="font-weight:600">Flashlight on. Take the photo, then highlight the problem with your finger.</p>
     <div class="nophoto" id="noPhoto">No photo yet.</div>
@@ -297,17 +311,18 @@ p.card.err{margin-top:0}
     <input type="file" id="fLib" accept="image/*" multiple hidden>
   </section>
 
-  <div class="act" id="act">
+  <div class="act fm" id="act">
     <p class="sum" id="sum"></p>
     <button class="btn pri" id="go" type="button">Diagnose</button>
     <ol class="steps" id="steps" hidden></ol>
     <p class="small" id="keepOpen" hidden style="font-weight:600;margin:8px 0 0">Keep this screen open. Claude usually takes 20 to 60 seconds.</p>
     <button class="linkbtn" id="stop" type="button" hidden>Stop</button>
+    <button class="linkbtn" id="back" type="button" hidden>Back to the answer</button>
     <p class="err" id="goErr" hidden></p>
   </div>
 
   <section class="card" id="result" hidden aria-labelledby="h-dx">
-    <h2 id="h-dx"><span id="dxTitle">Likely causes</span> <span class="tag" id="sampleTag" hidden>Sample</span></h2>
+    <h2 id="h-dx"><span id="dxTitle" tabindex="-1">Likely causes</span> <span class="tag" id="sampleTag" hidden>Sample</span></h2>
     <div id="dx"></div>
   </section>
 
@@ -321,19 +336,18 @@ p.card.err{margin-top:0}
       <button class="linkbtn" id="partsOnly" type="button">Send parts only this time</button>
     </div>
     <div class="panel ask" id="partsNote" hidden><p style="margin:0">Parts only. Labor isn't priced, and the text says so.</p><button class="linkbtn" id="addRate" type="button">Add the labor rate</button></div>
-    <div id="estProbs"></div>
     <div class="tot" id="tot"></div>
+    <div id="estProbs"></div>
     <p class="rule">Recommendation only. The owner sets the price; nobody quotes the customer from this.</p>
-    <div class="sendbar"><a class="btn pri" id="sms" href="#"><svg class="i"><use href="#i-msg"/></svg><span id="smsTxt">Text owner</span> <span class="num" id="smsTot"></span></a></div>
-    <div class="btns" style="margin-top:8px">
+    <div class="btns" style="margin-top:16px">
       <button class="btn" id="copy" type="button"><svg class="i"><use href="#i-copy"/></svg>Copy</button>
       <button class="btn" id="newJob" type="button">New job</button>
     </div>
-    <p class="ok" id="sendOk" hidden></p>
     <div id="copyBox" hidden style="margin-top:16px"><label for="copyTxt">Select all and copy</label><textarea id="copyTxt" class="copy" readonly></textarea></div>
   </section>
 
-  <p class="small" style="font-weight:600;margin-top:24px"><a href="about.html">What Mechaniq is and how the test works</a></p>
+  <p class="small" style="font-weight:600;margin:16px 0"><a href="about.html">What Mechaniq is and how the test works</a></p>
+  <div class="sendbar" id="sendbar"><p class="ok" id="sendOk" role="status" hidden></p><a class="btn pri" id="sms" href="#"><svg class="i"><use href="#i-msg"/></svg><span id="smsTxt">Text owner</span> <span class="num" id="smsTot"></span></a></div>
 </div>
 
 <div data-view="recent" class="col" hidden>
@@ -556,6 +570,11 @@ $('#talk').onclick = () => {
 let modelReq = 0, kept = null, recalls = [], recallKey = '', recallP = Promise.resolve(), complaints = null, complaintsCar = '';
 const carDone = () => !!(yearSel.value && makeSel.value && (modelSel.value === '__other' ? $('#modelTxt').value.trim() : modelSel.value));
 function badge(k, on) { const b = $('#n-' + k); if (b.classList.contains('done') === on) return; b.classList.toggle('done', on); b.innerHTML = on ? CHECK : b.dataset.n; }
+const jobView = $('[data-view=new]');
+function setMode(m) { jobView.dataset.mode = m; $('#back').hidden = !S.result; scrollTo(0, 0); }
+const whatText = () => [pick.areas.length ? pick.areas.map(areaName).join(' + ') : 'Described', S.photos.length ? `${S.photos.length} photo${S.photos.length > 1 ? 's' : ''}` : 'No photo'].join(' · ');
+$('#edit').onclick = () => { setMode('form'); $('#h-car').focus({ preventScroll: true }); };
+$('#back').onclick = () => { setMode('answer'); $('#dxTitle').focus({ preventScroll: true }); };
 function refresh() {
   const car = carDone(), prob = pick.areas.length > 0 || !!$('#prob').value.trim(), n = S.photos.length;
   badge('car', car); badge('prob', prob); badge('photo', n > 0);
@@ -568,6 +587,8 @@ function refresh() {
     prob ? esc(pick.areas.length ? pick.areas.map(areaName).join(' + ') : 'Described') : miss("Tap what's wrong"),
     n ? `${n} photo${n > 1 ? 's' : ''}` : miss('No photo')
   ].join(' · ');
+  $('#jlCar').textContent = carText(); $('#jlWhat').textContent = whatText();
+  $('#stale').hidden = !S.result || JSON.stringify({ ...readInput(), photos: n }) === JSON.stringify(S.input);
   queueSave();
 }
 function carText() {
@@ -777,7 +798,7 @@ $('#go').onclick = async () => {
   const names = ai ? ['Checking open recalls with NHTSA', 'Preparing photos', 'Claude is looking'] : ['Checking open recalls with NHTSA', 'Matching sample causes'];
   $('#steps').innerHTML = names.map((t, i) => `<li data-s="${i + 1}">${t}${ai && i === 2 ? ' <span class="num" id="secs"></span>' : ''}</li>`).join('');
   const step = n => { for (const li of $('#steps').children) { const k = +li.dataset.s; li.className = k < n ? 'done' : k === n ? 'on' : ''; } };
-  go.disabled = true; go.setAttribute('aria-busy', 'true'); go.textContent = 'Diagnosing…'; $('#steps').hidden = false; $('#keepOpen').hidden = $('#stop').hidden = !ai;
+  go.disabled = true; go.setAttribute('aria-busy', 'true'); go.textContent = 'Diagnosing…'; $('#steps').hidden = false; $('#keepOpen').hidden = $('#stop').hidden = !ai; $('#back').hidden = true;
   const prev = { title: $('#dxTitle').textContent, dx: $('#dx').innerHTML, sample: $('#sampleTag').hidden, result: $('#result').hidden, est: $('#estimate').hidden };
   $('#dxTitle').textContent = 'Finding likely causes'; $('#sampleTag').hidden = true; $('#estimate').hidden = true;
   $('#dx').innerHTML = '<p class="muted small" style="font-weight:600">Causes show up here when the check is done.</p>' + [1, 2, 3].map(() => '<div class="cause" aria-hidden="true"><div class="skel t"></div><div class="skel"></div><div class="skel" style="width:80%"></div></div>').join('');
@@ -795,14 +816,14 @@ $('#go').onclick = async () => {
     S.result = d; S.input = { ...inp, photos: S.photos.length }; S.jobId = null; S.partsOnly = false;
     S.chosen = d.problems.map(() => 0);
     S.est = d.problems.map((p, pi) => estFrom(p.causes[S.chosen[pi]]));
-    $('#estProbs').innerHTML = ''; renderResult(); renderEstimate(); go.textContent = 'Diagnose again'; $('#act').classList.add('after');
-    $('#result').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    $('#estProbs').innerHTML = ''; renderResult(); renderEstimate(); go.textContent = 'Diagnose again'; $('#resume').hidden = true;
+    refresh(); if (jobView.hidden) jobView.dataset.mode = 'answer'; else { setMode('answer'); $('#dxTitle').focus({ preventScroll: true }); }
   } catch (e) {
     show($('#goErr'), e?.name === 'AbortError' ? 'Stopped. Tap Diagnose to try again.' : e instanceof Fail ? e.message : 'Something went wrong. Tap Diagnose to try again.');
     go.textContent = S.result ? 'Diagnose again' : 'Diagnose';
     $('#dxTitle').textContent = prev.title; $('#dx').innerHTML = prev.dx; $('#sampleTag').hidden = prev.sample; $('#result').hidden = prev.result; $('#estimate').hidden = prev.est;
   } finally {
-    clearInterval(tick); S.ctl = null; go.disabled = false; go.removeAttribute('aria-busy'); $('#steps').hidden = $('#keepOpen').hidden = $('#stop').hidden = true; $('#result').removeAttribute('aria-busy');
+    clearInterval(tick); S.ctl = null; go.disabled = false; go.removeAttribute('aria-busy'); $('#steps').hidden = $('#keepOpen').hidden = $('#stop').hidden = true; $('#back').hidden = !S.result; $('#result').removeAttribute('aria-busy');
   }
 };
 const CONF = { high: 'High', medium: 'Medium', low: 'Low' };
@@ -810,15 +831,16 @@ const CONF_MEANS = { high: 'High: the evidence points clearly to one cause.', me
 const CHEV = '<svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg>';
 const recallFor = area => area ? recalls.filter(r => (RECALL_WORDS[area] || []).some(w => r.component.toUpperCase().includes(w))) : [];
 const partsCost = c => c.parts.reduce((a, x) => a + x.qty * (x.low + x.high) / 2, 0);
-function causeCard(c, ci, pi, main) {
-  return `<div class="cause${main ? ' sel' : ''}">
+const srcBox = (c, pi) => `<details class="more"><summary>Videos, diagrams, parts${CHEV}</summary>
+      <div class="srcl">${sources(c, areaOf(pi)).map(([ic, label, sub, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-${ic}"/></svg><span>${esc(label)}<small>${esc(sub)}</small></span><svg class="i ext" aria-hidden="true"><use href="#i-ext"/></svg></a>`).join('')}</div>
+    </details>`;
+function causeCard(c, ci, pi) {
+  return `<div class="cause">
     <h3><span>${ci + 1}</span>${esc(c.title)}</h3>
     ${c.quickCheck ? `<div class="chk">Check: ${esc(c.quickCheck)}</div>` : ''}
     <div class="foot"><span class="muted" style="font-weight:600">${c.parts.length ? `Parts about <span class="num">${money(partsCost(c))}</span>` : 'No parts'} · ${esc(c.laborHours)} hr labor</span>
-      ${main ? '' : `<button class="btn" type="button" data-p="${pi}" data-c="${ci}">Price this instead</button>`}</div>
-    <details class="more"><summary>Videos, diagrams, parts${CHEV}</summary>
-      <div class="srcl">${sources(c, areaOf(pi)).map(([ic, label, sub, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-${ic}"/></svg><span>${esc(label)}<small>${esc(sub)}</small></span><svg class="i ext" aria-hidden="true"><use href="#i-ext"/></svg></a>`).join('')}</div>
-    </details></div>`;
+      <button class="btn" type="button" data-p="${pi}" data-c="${ci}">Price this instead</button></div>
+    ${srcBox(c, pi)}</div>`;
 }
 function renderResult() {
   const d = S.result, many = d.problems.length > 1;
@@ -828,15 +850,17 @@ function renderResult() {
   if (d.sample) h += `<p class="muted small" style="font-weight:600">Prototype: sample causes, not read from your photo.</p>`;
   if (d.vinNote) h += `<div class="panel">VIN: ${esc(d.vinNote)}</div>`;
   h += d.problems.map((p, pi) => {
-    const ci0 = S.chosen[pi], rc = recallFor(areaOf(pi))[0], others = p.causes.map((c, ci) => [c, ci]).filter(([, ci]) => ci !== ci0);
+    const ci0 = S.chosen[pi], c0 = p.causes[ci0], rc = recallFor(areaOf(pi))[0], others = p.causes.map((c, ci) => [c, ci]).filter(([, ci]) => ci !== ci0);
     return `<div class="prob">
-    <h3 class="ph">${many ? `<span class="tag">Problem ${pi + 1}</span>` : ''}<span>${esc(p.label)}</span></h3>
-    ${d.sample ? '' : `<span class="conf c-${p.confidence}"><b></b>Confidence: ${CONF[p.confidence]}</span>`}
-    ${rc ? `<div class="panel">Open recall <span class="mono">${esc(rc.campaign)}</span> on file for this model: ${esc(title(rc.component.split(':')[0]))}. Check the VIN first; recall repairs are free at the dealer. <a class="linkbtn" href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener">Look up the VIN</a></div>` : ''}
-    <p class="lbl">${ci0 === 0 ? 'Most likely' : 'Your pick'}</p>
-    ${causeCard(p.causes[ci0], ci0, pi, true)}
+    <p class="ph" style="margin:0">${many ? `<span class="tag">Problem ${pi + 1}</span>` : ''}<span class="small" style="font-weight:700">${esc(p.label)}</span></p>
+    <p class="lbl">${ci0 === 0 ? 'Most likely' : 'Your pick'}${d.sample ? '' : ` · <span class="conf c-${p.confidence}"><b></b>${CONF[p.confidence]} confidence</span>`}</p>
+    <h3 class="top1">${esc(c0.title)}</h3>
+    ${c0.quickCheck ? `<div class="chk">Check: ${esc(c0.quickCheck)}</div>` : ''}
+    <div class="price" data-price="${pi}"></div>
     ${p.followUp ? `<div class="panel">${esc(p.followUp)}</div>` : ''}
-    ${others.length ? `<details class="more others"><summary>${others.length} other possibilit${others.length > 1 ? 'ies' : 'y'}${CHEV}</summary>${others.map(([c, ci]) => causeCard(c, ci, pi, false)).join('')}</details>` : ''}
+    ${rc ? `<div class="panel">Open recall <span class="mono">${esc(rc.campaign)}</span> on file for this model: ${esc(title(rc.component.split(':')[0]))}. Check the VIN first; recall repairs are free at the dealer. <a class="linkbtn" href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener">Look up the VIN</a></div>` : ''}
+    ${others.length ? `<details class="more others"><summary>${others.length} other possibilit${others.length > 1 ? 'ies' : 'y'}${CHEV}</summary>${others.map(([c, ci]) => causeCard(c, ci, pi)).join('')}</details>` : ''}
+    ${srcBox(c0, pi)}
     ${howBox(p, pi)}
   </div>`; }).join('');
   if (S.input.codes.length) h += `<p class="glabel">Look up the codes</p><div class="chips">${S.input.codes.map(c => `<a class="btn chip mono" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(`${c} ${S.input.car}`)}">${esc(c)}<svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>`).join('')}</div>`;
@@ -902,9 +926,7 @@ function estFrom(c) {
 function renderEstimate() {
   const many = S.est.length > 1, open = new Set([...document.querySelectorAll('#estProbs details[open]')].map(x => x.closest('.eprob').dataset.p));
   $('#estProbs').innerHTML = S.est.map((e, pi) => `<div class="eprob" data-p="${pi}">
-    <h3 class="ph">${many ? `<span class="tag">Problem ${pi + 1}</span>` : ''}<span>${esc(e.title)}</span></h3>
-    <p class="edesc" data-desc></p>
-    <details class="more"${open.has(String(pi)) ? ' open' : ''}><summary>Change parts or labor${CHEV}</summary>
+    <details class="more"${open.has(String(pi)) ? ' open' : ''}><summary><span>${many ? `<span class="tag">Problem ${pi + 1}</span> ` : ''}Change parts or labor</span>${CHEV}</summary>
     ${e.lines.length ? e.lines.map((l, i) => `<div class="line" data-i="${i}">
       <div class="nm"><label for="ln${pi}_${i}">Part</label><input id="ln${pi}_${i}" data-k="name" value="${esc(l.name)}"></div>
       <div><label for="lq${pi}_${i}">Qty</label><input id="lq${pi}_${i}" data-k="qty" class="num" inputmode="numeric" value="${esc(l.qty)}"></div>
@@ -991,8 +1013,8 @@ $('#clearMe').onclick = () => {
   $('#who').value = $('#owner').value = $('#rLoc').value = $('#state').value = $('#svc').value = ''; fillRates(null); stateNote(); rateNote();
   b.dataset.sure = ''; b.textContent = 'Clear my settings from this phone'; show($('#setOk'), 'Cleared from this phone.');
 };
-function calc() {
-  const r = rates(), lines = S.est.flatMap(e => e.lines), hours = r2(S.est.reduce((a, e) => a + (Number(e.hours) || 0), 0));
+function calc(est = S.est) {
+  const r = rates(), lines = est.flatMap(e => e.lines), hours = r2(est.reduce((a, e) => a + (Number(e.hours) || 0), 0));
   const parts = lines.reduce((a, l) => a + l.qty * l.price, 0);
   const markup = parts * r.markupPct / 100, labor = hours * r.laborRate;
   const supplies = (parts + markup + labor) * r.suppliesPct / 100;
@@ -1001,9 +1023,9 @@ function calc() {
 }
 function renderTotals() {
   const t = calc();
-  for (const sec of document.querySelectorAll('#estProbs .eprob')) {
-    const e = S.est[+sec.dataset.p], n = e.lines.length;
-    sec.querySelector('[data-desc]').innerHTML = `${n ? `${n} part${n > 1 ? 's' : ''} <span class="num">${money(e.lines.reduce((a, l) => a + l.qty * l.price, 0))}</span>` : 'No parts'} · ${esc(Number(e.hours) || 0)} hr labor`;
+  for (const el of document.querySelectorAll('#dx [data-price]')) {
+    const e = S.est[+el.dataset.price], p = calc([e]), n = e.lines.length;
+    el.innerHTML = `<span>${n ? `${n} part${n > 1 ? 's' : ''}` : 'No parts'} · ${esc(p.hours)} hr labor${noRate(p) ? ', not priced' : ''}</span><b>${noRate(p) ? 'Parts ' : ''}<span class="num">${esc(money(p.total))}</span></b>`;
   }
   const rows = [['Parts', t.parts], [`Parts markup ${t.r.markupPct}%`, t.markup], [noRate(t) ? `Labor ${t.hours} hr, not priced` : `Labor ${t.hours} hr × ${money(t.r.laborRate)}`, t.labor], [`Shop supplies ${t.r.suppliesPct}%`, t.supplies], ['Tax', t.tax]];
   const open = !!$('#math')?.open;
@@ -1072,7 +1094,7 @@ function resetJob() {
   stopTalk(); show($('#talkNote')); pick.areas = []; pick.sym = {}; pick.when.clear(); pick.where.clear(); renderPick();
   for (const p of S.photos) URL.revokeObjectURL(p.url);
   Object.assign(S, { photos: [], sel: -1, result: null, chosen: [], est: [], input: null, jobId: null, partsOnly: false });
-  renderPhotos(); $('#result').hidden = $('#estimate').hidden = $('#copyBox').hidden = true; show($('#sendOk')); $('#go').textContent = 'Diagnose'; $('#act').classList.remove('after'); show($('#goErr'));
+  renderPhotos(); $('#result').hidden = $('#estimate').hidden = $('#copyBox').hidden = true; show($('#sendOk')); $('#go').textContent = 'Diagnose'; show($('#goErr')); setMode('form'); refresh();
   $('#resume').hidden = true; kept = null; saveNow();
 }
 const freshJob = () => { resetJob(); scrollTo(0, 0); };
@@ -1083,6 +1105,7 @@ function sure(b, go) {
   b.t = setTimeout(() => { b.dataset.sure = ''; b.textContent = b.dataset.txt; }, 4000);
 }
 for (const id of ['#newJob', '#resumeNew']) $(id).onclick = e => sure(e.currentTarget, freshJob);
+$('.tabs a[href="#new"]').onclick = e => { if (!jobView.hidden && S.result) { e.preventDefault(); sure(e.currentTarget, freshJob); } };
 $('#example').onclick = e => sure(e.currentTarget, async () => {
   resetJob();
   yearSel.value = '2010'; makeSel.value = 'Toyota'; $('#miles').value = '142300'; $('#engine').value = '1.5L 4-cyl';
@@ -1175,10 +1198,10 @@ async function bringBack() {
   if (lost) show($('#photoErr'), `${lost} photo${lost > 1 ? 's' : ''} from this job couldn't be brought back. Take ${lost > 1 ? 'them' : 'it'} again.`);
   Object.assign(S, { result: j.result, chosen: j.chosen, est: j.est, input: j.input, jobId: j.jobId, partsOnly: j.partsOnly });
   renderPick(); renderPhotos(); loadModels(md);
-  if (S.result) { renderResult(); renderEstimate(); $('#go').textContent = 'Diagnose again'; $('#act').classList.add('after'); }
+  if (S.result) { renderResult(); renderEstimate(); $('#go').textContent = 'Diagnose again'; setMode('answer'); refresh(); }
   const d = new Date(j.at), today = d.toDateString() === new Date().toDateString();
   $('#resumeTxt').textContent = [[y, mk, md].filter(Boolean).join(' '), `saved ${d.toLocaleString([], today ? { hour: 'numeric', minute: '2-digit' } : { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`].filter(Boolean).join(', ');
-  $('#resume').hidden = false; ready = true;
+  $('#resume').hidden = !!S.result; ready = true;
 }
 // Phones close background apps without warning, so save the moment this one is hidden.
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });

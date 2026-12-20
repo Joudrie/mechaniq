@@ -11,6 +11,7 @@ describe("the estimate that goes to the owner", () => {
     const { page } = await openApp(phone, app.url);
     await runExample(page);
     expect(await page.locator("#sms").getAttribute("href")).toBeNull();
+    expect(await page.locator("#dx .price").first().innerText()).toMatch(/not priced\s*Parts \$157\.50/);
     await page.locator("#sms").click();
     expect(await page.locator("#rateErr").isVisible()).toBe(true);
     await page.locator("#partsOnly").click();
