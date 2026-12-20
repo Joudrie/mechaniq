@@ -218,6 +218,11 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
 .top1{font-size:19px;margin-top:4px}
 .prob>.lbl{margin-top:8px}
 .prob>.chk{margin:8px 0;padding:8px 16px;background:var(--y);border-radius:8px;font-weight:600}
+.prob>.lbl .conf{border:0;padding:0}
+@media (max-height:700px){[data-mode=answer]{margin-top:-8px}[data-mode=answer] .jobline{margin-bottom:8px}[data-mode=answer] #result{padding-top:8px}.prob>.lbl{margin-top:4px}}
+.verd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
+.verd .btn[aria-pressed=true]{background:var(--ink);color:var(--y)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .price{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font-size:13px;font-weight:600}
 .price b{font-size:19px;white-space:nowrap}
 .linkbtn:disabled{opacity:.45;cursor:default}
@@ -338,6 +343,7 @@ p.card.err{margin-top:0}
     <button class="dxphoto" id="dxPhoto" type="button" aria-expanded="false" hidden></button>
     <p id="dxParts" hidden></p>
     <div id="dx"></div>
+    <p class="sr" id="dxSay" role="status"></p>
   </section>
 
   <section class="card" id="estimate" hidden aria-labelledby="h-est">
@@ -410,7 +416,7 @@ p.card.err{margin-top:0}
 
 <p class="card err" id="noLoad" role="alert" style="margin:16px" hidden>Mechaniq didn't finish loading. Check your signal, then reload the page.</p>
 <script type="module" onerror="document.getElementById('noLoad').hidden = false">
-import { AREAS, BETA, MAKES, PHOTO_QUALITY, PHOTO_SIDE, SYM, WHEN, WHERE, areaName, buildRequest, complaintsFor, costUsd, engineText, fetchComplaints, fetchRecalls, makeName, readAnswer, title } from './diagnosis.js?v=0def19d3';
+import { AREAS, BETA, MAKES, PHOTO_QUALITY, PHOTO_SIDE, SYM, WHEN, WHERE, areaName, buildRequest, complaintsFor, costUsd, engineText, fetchComplaints, fetchRecalls, makeName, readAnswer, title } from './diagnosis.js?v=2973455b';
 {
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -682,7 +688,7 @@ $('#vin').addEventListener('input', async () => {
 const MAX_PHOTOS = 3, HL = 'rgba(255, 0, 0, 0.45)';
 const cv = $('#ed'), cx = cv.getContext('2d');
 const fTake = $('#fTake'), fLib = $('#fLib');
-const S = { photos: [], sel: -1, replaceAt: null, result: null, chosen: [], est: [], input: null, jobId: null, partsOnly: false };
+const S = { photos: [], sel: -1, replaceAt: null, result: null, chosen: [], est: [], input: null, jobId: null, partsOnly: false, marks: [], checks: [] };
 $('#take').onclick = () => { S.replaceAt = null; fTake.click(); };
 $('#lib').onclick = () => { S.replaceAt = null; fLib.click(); };
 $('#undo').onclick = () => { const p = S.photos[S.sel]; if (p?.strokes.length) { p.strokes.pop(); drawEd(); queueSave(); } };
@@ -827,7 +833,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) tryW
 $('#go').onclick = () => diagnose();
 async function diagnose(waited) {
   stopTalk();
-  const inp = readInput(); show($('#goErr'));
+  const inp = readInput(), checks = S.result && S.input?.car === inp.car ? doneChecks() : []; show($('#goErr'));
   if (!carDone() || !(inp.areas.length || inp.problem)) {
     show($('#goErr'), !carDone() ? 'Pick the year, make and model first.' : "Tap what's wrong first.");
     (!yearSel.value ? yearSel : !makeSel.value ? makeSel : !carDone() ? (modelSel.value === '__other' ? $('#modelTxt') : modelSel) : $('#tiles .tile')).focus(); return;
@@ -852,13 +858,14 @@ async function diagnose(waited) {
       step(3); const t0 = Date.now(); tick = setInterval(() => { const el = $('#secs'); if (el) el.textContent = Math.round((Date.now() - t0) / 1000) + ' s'; }, 1000);
       const ctl = S.ctl = new AbortController(); let late = false;
       const limit = setTimeout(() => { late = true; ctl.abort(); }, 240000);
-      try { d = await askClaude(local.get('key', ''), inp, images, ctl.signal); }
+      try { d = await askClaude(local.get('key', ''), { ...inp, checks }, images, ctl.signal); }
       catch (e) { throw late ? new Fail('No answer after 4 minutes. Check your signal and tap Diagnose again.') : e; }
       finally { clearTimeout(limit); }
     } else { await sleep(300); step(2); await sleep(400); d = sampleDx(inp); }
     S.result = d; S.input = { ...inp, photos: S.photos.length }; S.jobId = null; S.partsOnly = false;
-    S.chosen = d.problems.map(() => 0);
-    S.est = d.problems.map((p, pi) => estFrom(p.causes[S.chosen[pi]]));
+    S.checks = checks; S.chosen = []; S.est = [];
+    S.marks = d.problems.map(p => ({ picked: false, ests: {}, v: Object.fromEntries(p.causes.flatMap((c, ci) => { const k = checks.find(x => x.title.toLowerCase() === c.title.toLowerCase()); return k ? [[ci, k.found ? 'yes' : 'no']] : []; })) }));
+    d.problems.forEach((_, pi) => settle(pi));
     await saveNow(); // an answer that cost money is on the phone before it's on the screen
     $('#estProbs').innerHTML = ''; renderResult(); renderEstimate(); go.textContent = 'Diagnose again'; $('#resume').hidden = true;
     refresh(); if (jobView.hidden) jobView.dataset.mode = 'answer'; else { setMode('answer'); $('#dxTitle').focus({ preventScroll: true }); }
@@ -882,10 +889,10 @@ const srcBox = (c, pi) => `<details class="more"><summary>Videos, diagrams, part
     </details>`;
 function causeCard(c, ci, pi) {
   return `<div class="cause">
-    <h3><span>${ci + 1}</span>${esc(c.title)}</h3>
+    <h3><span>${ci + 1}</span>${esc(c.title)}${marksOf(pi).v[ci] === 'no' ? ' <span class="tag">Ruled out</span>' : ''}</h3>
     ${c.quickCheck ? `<div class="chk">Check: ${esc(c.quickCheck)}</div>` : ''}
     <div class="foot"><span class="muted" style="font-weight:600">${c.parts.length ? `Parts about <span class="num">${money(partsCost(c))}</span>` : 'No parts'} · ${esc(c.laborHours)} hr labor</span>
-      <button class="btn" type="button" data-p="${pi}" data-c="${ci}">Price this instead</button></div>
+      ${marksOf(pi).v[ci] === 'no' ? `<button class="btn" type="button" data-v="no" data-p="${pi}" data-c="${ci}">Put it back</button>` : `<button class="btn" type="button" data-p="${pi}" data-c="${ci}">Price this instead</button>`}</div>
     ${srcBox(c, pi)}</div>`;
 }
 function renderResult() {
@@ -897,17 +904,19 @@ function renderResult() {
   if (d.sample) h += `<p class="muted small" style="font-weight:600">Prototype: sample causes, not read from your photo.</p>`;
   if (d.vinNote) h += `<div class="panel">VIN: ${esc(d.vinNote)}</div>`;
   h += d.problems.map((p, pi) => {
-    const ci0 = S.chosen[pi], c0 = p.causes[ci0], rc = recallFor(areaOf(pi))[0], others = p.causes.map((c, ci) => [c, ci]).filter(([, ci]) => ci !== ci0);
+    const ci0 = S.chosen[pi], c0 = p.causes[ci0], m = marksOf(pi), yes = m.v[ci0] === 'yes', out = p.causes.filter((_, ci) => m.v[ci] === 'no').length, rc = recallFor(areaOf(pi))[0];
+    const others = p.causes.map((c, ci) => [c, ci]).filter(([, ci]) => ci !== ci0).sort(([, a], [, b]) => (m.v[a] === 'no') - (m.v[b] === 'no') || a - b), open = others.length - (c0 ? out : others.length);
     return `<div class="prob">
     ${many || S.input.areas.length !== 1 ? `<p class="ph" style="margin:0">${many ? `<span class="tag">Problem ${pi + 1}</span>` : ''}<span class="small" style="font-weight:700">${esc(p.label)}</span></p>` : ''}
-    <p class="lbl">${ci0 === 0 ? 'Most likely' : 'Your pick'}${d.sample ? '' : ` · <span class="conf c-${p.confidence}"><b></b>${CONF[p.confidence]} confidence</span>`}</p>
-    <h3 class="top1">${esc(c0.title)}</h3>
-    ${c0.quickCheck ? `<div class="chk">Check: ${esc(c0.quickCheck)}</div>` : ''}
+    <p class="lbl">${!c0 ? 'Not found yet' : yes ? 'Confirmed by the check' : m.picked ? 'Your pick' : out ? 'Most likely now' : 'Most likely'}${d.sample || ci0 !== 0 || yes ? '' : ` · <span class="conf c-${p.confidence}"><b></b>${CONF[p.confidence]} confidence</span>`}</p>
+    <h3 class="top1">${c0 ? esc(c0.title) : out > 2 ? `All ${out} causes ruled out` : out > 1 ? 'Both causes ruled out' : 'That cause is ruled out'}</h3>
+    ${!c0 ? `<div class="chk">${d.sample ? 'These were sample causes.' : 'Tap Edit and add what you found. Claude skips these and works from what is left.'}</div>`
+      : `${c0.quickCheck ? `<div class="chk">Check: ${esc(c0.quickCheck)}</div>` : ''}<div class="verd" role="group" aria-label="What did the check show?">${[['yes', "That's it"], ['no', 'Not it']].map(([v, t]) => `<button class="btn" type="button" data-v="${v}" data-p="${pi}" data-c="${ci0}" aria-pressed="${m.v[ci0] === v}">${t}</button>`).join('')}</div>`}
     <div class="price" data-price="${pi}"></div>
     ${p.followUp ? `<div class="panel">${esc(p.followUp)}</div>` : ''}
     ${rc ? `<div class="panel">Open recall <span class="mono">${esc(rc.campaign)}</span> on file for this model: ${esc(title(rc.component.split(':')[0]))}. Check the VIN first; recall repairs are free at the dealer. <a class="linkbtn" href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener">Look up the VIN</a></div>` : ''}
-    ${others.length ? `<details class="more others"><summary>${others.length} other possibilit${others.length > 1 ? 'ies' : 'y'}${CHEV}</summary>${others.map(([c, ci]) => causeCard(c, ci, pi)).join('')}</details>` : ''}
-    ${srcBox(c0, pi)}
+    ${others.length ? `<details class="more others"><summary>${[open && `${open} other possibilit${open > 1 ? 'ies' : 'y'}`, out && `${out} ruled out`].filter(Boolean).join(', ')}${CHEV}</summary>${others.map(([c, ci]) => causeCard(c, ci, pi)).join('')}</details>` : ''}
+    ${c0 ? srcBox(c0, pi) : ''}
     ${howBox(p, pi)}
   </div>`; }).join('');
   if (S.input.codes.length) h += `<p class="glabel">Look up the codes</p><div class="chips">${S.input.codes.map(c => `<a class="btn chip mono" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(`${c} ${S.input.car}`)}">${esc(c)}<svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>`).join('')}</div>`;
@@ -994,10 +1003,40 @@ function sources(c, area) {
 }
 $('#dx').onclick = e => {
   const b = e.target.closest('[data-c]'); if (!b) return;
-  const pi = +b.dataset.p, ci = +b.dataset.c;
-  S.chosen[pi] = ci; S.est[pi] = estFrom(S.result.problems[pi].causes[ci]);
+  const pi = +b.dataset.p, ci = +b.dataset.c, v = b.dataset.v, m = marksOf(pi), causes = S.result.problems[pi].causes;
+  if (!v) { m.picked = true; for (const k in m.v) if (m.v[k] === 'yes') delete m.v[k]; choose(pi, ci); }
+  else {
+    if (m.v[ci] === v) delete m.v[ci]; else { if (v === 'yes') for (const k in m.v) if (m.v[k] === 'yes') delete m.v[k]; m.v[ci] = v; }
+    settle(pi);
+  }
+  const ci0 = S.chosen[pi], now = ci0 < 0 ? 'Every cause is ruled out.' : `${m.v[ci0] === 'yes' ? 'Confirmed' : 'Now on top'}: ${causes[ci0].title}.`;
   renderResult(); renderEstimate(); show($('#sendOk')); $('#copyBox').hidden = true;
+  $('#dxSay').textContent = (v === 'no' && m.v[ci] === 'no' ? `${causes[ci].title} ruled out. ` : '') + now;
+  ($(`#dx .verd [data-p="${pi}"][data-v="${v || 'yes'}"]`) || $('#sms')).focus({ preventScroll: true });
 };
+/* ---------- checks: "Not it" moves the next cause up, "That's it" locks it in ---------- */
+// marks: per problem, what each check showed (v), whether the mechanic picked a cause by hand, and each cause's estimate so edits survive switching.
+const marksOf = pi => S.marks[pi] ||= { v: {}, picked: false, ests: {} };
+function choose(pi, ci) {
+  const m = marksOf(pi); S.chosen[pi] = ci;
+  S.est[pi] = m.ests[ci] ||= ci < 0 ? { title: 'Not found yet', hours: 0, lines: [] } : estFrom(S.result.problems[pi].causes[ci]);
+}
+function settle(pi) {
+  const m = marksOf(pi), n = S.result.problems[pi].causes.length, all = [...Array(n).keys()], yes = all.find(ci => m.v[ci] === 'yes');
+  if (yes !== undefined) { choose(pi, yes); return; }
+  if (m.picked && S.chosen[pi] >= 0 && m.v[S.chosen[pi]] !== 'no') return;
+  m.picked = false; choose(pi, all.find(ci => m.v[ci] !== 'no') ?? -1);
+}
+// Everything checked on this car so far, also from earlier answers. A cause that was put back drops out.
+function doneChecks() {
+  const list = new Map(S.checks.map(c => [c.title.toLowerCase(), c]));
+  S.result?.problems.forEach((p, pi) => p.causes.forEach((c, ci) => {
+    const v = marksOf(pi).v[ci]; if (v) list.set(c.title.toLowerCase(), { title: c.title, check: c.quickCheck, found: v === 'yes' }); else list.delete(c.title.toLowerCase());
+  }));
+  return [...list.values()];
+}
+// Nothing left to price: every cause is ruled out and no parts or hours were added by hand.
+const stuck = () => !!S.result && S.est.every((e, pi) => S.chosen[pi] < 0 && !e.lines.length && !num(e.hours));
 for (const ev of ['input', 'change']) $('[data-view=new]').addEventListener(ev, e => { if (e.target.closest('.card') && !e.target.closest('#estimate')) { show($('#goErr')); refresh(); } });
 
 /* ---------- estimate: one section per problem, one total ---------- */
@@ -1060,10 +1099,11 @@ function rateGate(t) {
   const blocked = noRate(t) && !S.partsOnly, sms = $('#sms');
   $('#rateAsk').hidden = !blocked; $('#partsNote').hidden = !(noRate(t) && S.partsOnly);
   if (!blocked) show($('#rateErr'));
-  sms.setAttribute('aria-disabled', String(blocked));
-  $('#smsTxt').textContent = blocked ? 'Add labor rate to send' : S.result?.sample ? 'Text sample' : 'Text owner';
-  $('#smsTot').textContent = blocked ? '' : money(t.total);
-  if (blocked) sms.removeAttribute('href'); else if (S.result) sms.href = smsHref(currentJob().text);
+  const none = stuck();
+  sms.setAttribute('aria-disabled', String(blocked)); sms.querySelector('svg').style.display = none ? 'none' : '';
+  $('#smsTxt').textContent = none ? 'Add what you found' : blocked ? 'Add labor rate to send' : S.result?.sample ? 'Text sample' : 'Text owner';
+  $('#smsTot').textContent = blocked || none ? '' : money(t.total);
+  if (blocked || none) sms.removeAttribute('href'); else if (S.result) sms.href = smsHref(currentJob().text);
 }
 function askRate() { show($('#rateErr'), 'Enter the labor rate, or send parts only.'); $('#rateAsk').scrollIntoView({ block: 'center' }); $('#rNow').focus({ preventScroll: true }); }
 function saveRate() {
@@ -1107,6 +1147,7 @@ function renderTotals() {
   const t = calc();
   for (const el of document.querySelectorAll('#dx [data-price]')) {
     const e = S.est[+el.dataset.price], p = calc([e]), n = e.lines.length;
+    el.hidden = S.chosen[+el.dataset.price] < 0 && !n && !p.hours; // nothing found, nothing to price
     el.innerHTML = `<span>${n ? `${n} part${n > 1 ? 's' : ''}` : 'No parts'} · ${esc(p.hours)} hr labor${noRate(p) ? ', not priced' : ''}</span><b>${noRate(p) ? 'Parts ' : ''}<span class="num">${esc(money(p.total))}</span></b>`;
   }
   const rows = [['Parts', t.parts], [`Parts markup ${t.r.markupPct}%`, t.markup], [noRate(t) ? `Labor ${t.hours} hr, not priced` : `Labor ${t.hours} hr × ${money(t.r.laborRate)}`, t.labor], [`Shop supplies ${t.r.suppliesPct}%`, t.supplies], ['Tax', t.tax]];
@@ -1124,7 +1165,7 @@ function currentJob() {
   const t = calc(), d = S.result, i = S.input;
   const j = { id: S.jobId || 'j' + Date.now(), createdAt: Date.now(), mechanic: $('#who').value.trim(), location: t.r.location, state: $('#state').value,
     car: i.car, engine: i.engine, miles: i.miles, vin: i.vin, when: i.when, where: i.where, problem: i.problem, codes: i.codes,
-    problems: d.problems.map((p, pi) => ({ label: p.label, confidence: p.confidence, causes: p.causes.map(c => c.title), chosen: S.chosen[pi], chosenTitle: S.est[pi].title,
+    problems: d.problems.map((p, pi) => ({ label: p.label, confidence: p.confidence, causes: p.causes.map(c => c.title), chosen: S.chosen[pi], chosenTitle: S.est[pi].title, confirmed: marksOf(pi).v[S.chosen[pi]] === 'yes', ruledOut: p.causes.filter((_, ci) => marksOf(pi).v[ci] === 'no').map(c => c.title), check: p.causes[S.chosen[pi]]?.quickCheck || '',
       recall: (rc => rc ? `${rc.campaign} ${title(rc.component.split(':')[0])}` : null)(recallFor(areaOf(pi))[0]),
       lines: S.est[pi].lines.map(l => ({ name: l.name, qty: l.qty, price: l.price, src: l.src })), hours: Number(S.est[pi].hours) || 0 })),
     rates: t.r, totals: t, sample: !!d.sample, partsOnly: noRate(t) };
@@ -1142,10 +1183,13 @@ function jobText(j) {
   const many = j.problems.length > 1;
   j.problems.forEach((p, pi) => {
     L.push('', many ? `PROBLEM ${pi + 1}: ${p.label}` : `Problem: ${p.label}`);
-    L.push(j.sample ? `Sample cause: ${p.chosenTitle}` : `Likely cause: ${p.chosenTitle} (confidence ${p.confidence})`);
+    if (p.chosen < 0) L.push('Cause not found yet.');
+    else L.push(j.sample ? `Sample cause: ${p.chosenTitle}` : p.confirmed ? `Cause, confirmed by a check: ${p.chosenTitle}` : `Likely cause: ${p.chosenTitle}${p.chosen === 0 ? ` (confidence ${p.confidence})` : ''}`);
+    if (p.confirmed && p.check) L.push(`Check done: ${p.check}`);
+    if (p.ruledOut.length) L.push(`Checked and ruled out: ${p.ruledOut.join('; ')}`);
     if (p.recall) L.push(`Open recall on file for this model: ${p.recall}. Check the VIN.`);
-    const others = p.causes.filter((_, ci) => ci !== p.chosen);
-    if (others.length) L.push(`Also possible: ${others.join('; ')}`);
+    const others = p.causes.filter((c, ci) => ci !== p.chosen && !p.ruledOut.includes(c));
+    if (others.length && !p.confirmed) L.push(`Also possible: ${others.join('; ')}`);
     for (const l of p.lines) L.push(`${l.name} ${l.qty} × ${money(l.price)} = ${money(l.qty * l.price)}${l.src === 'Entered' ? '' : l.src.startsWith('AI') ? ' (AI estimate)' : ' (sample price)'}`);
     L.push(`Labor: ${p.hours} hr`);
   });
@@ -1163,8 +1207,10 @@ function jobText(j) {
 const smsHref = txt => `sms:${$('#owner').value.replace(/[^0-9+]/g, '')}?&body=${encodeURIComponent(txt)}`;
 function saveJob() { const j = currentJob(); S.jobId = j.id; const list = local.get('jobs', []).filter(x => x.id !== j.id); list.unshift(j); local.set('jobs', list.slice(0, 30)); return j; }
 const held = () => noRate(calc()) && !S.partsOnly;
-$('#sms').addEventListener('click', e => { if (held()) { e.preventDefault(); askRate(); return; } const j = saveJob(); $('#sms').href = smsHref(j.text); show($('#sendOk'), 'Opening Messages. Saved under Recent.'); });
+const addFound = () => { $('#edit').click(); $('#prob').scrollIntoView({ block: 'center' }); $('#prob').focus({ preventScroll: true }); };
+$('#sms').addEventListener('click', e => { if (stuck()) { e.preventDefault(); addFound(); return; } if (held()) { e.preventDefault(); askRate(); return; } const j = saveJob(); $('#sms').href = smsHref(j.text); show($('#sendOk'), 'Opening Messages. Saved under Recent.'); });
 $('#copy').onclick = async () => {
+  if (stuck()) { addFound(); return; }
   if (held()) { askRate(); return; }
   const txt = saveJob().text;
   try { await navigator.clipboard.writeText(txt); show($('#sendOk'), 'Copied. Saved under Recent.'); $('#copyBox').hidden = true; }
@@ -1176,7 +1222,7 @@ function resetJob() {
   yearSel.value = ''; makeSel.value = ''; show($('#vinNote')); loadModels();
   stopTalk(); show($('#talkNote')); pick.areas = []; pick.sym = {}; pick.when.clear(); pick.where.clear(); renderPick();
   for (const p of S.photos) URL.revokeObjectURL(p.url);
-  Object.assign(S, { photos: [], sel: -1, result: null, chosen: [], est: [], input: null, jobId: null, partsOnly: false });
+  Object.assign(S, { photos: [], sel: -1, result: null, chosen: [], est: [], input: null, jobId: null, partsOnly: false, marks: [], checks: [] });
   renderPhotos(); renderDxPhoto(); $('#result').hidden = $('#estimate').hidden = $('#copyBox').hidden = true; show($('#sendOk')); $('#go').textContent = 'Diagnose'; show($('#goErr')); setMode('form'); refresh();
   $('#resume').hidden = true; kept = null; saveNow();
 }
@@ -1238,7 +1284,7 @@ function snapshot() {
   const i = readInput();
   return { v: 1, at: Date.now(), ymm: i.ymm, fields: Object.fromEntries(FIELDS.map(id => [id, $('#' + id).value])), areas: i.areas, when: i.when, where: i.where,
     photos: S.photos.map(p => ({ id: p.id, w: p.w, h: p.h, strokes: p.strokes.map(s => s.map(([x, y]) => [Math.round(x), Math.round(y)])) })), sel: S.sel,
-    result: S.result, chosen: S.chosen, est: S.est, input: S.input, jobId: S.jobId, partsOnly: S.partsOnly, waiting: S.waiting || null, nhtsa: recallKey ? { key: recallKey, recalls, recallsOk, complaints, complaintsCar } : kept };
+    result: S.result, chosen: S.chosen, est: S.est, marks: S.marks, checks: S.checks, input: S.input, jobId: S.jobId, partsOnly: S.partsOnly, waiting: S.waiting || null, nhtsa: recallKey ? { key: recallKey, recalls, recallsOk, complaints, complaintsCar } : kept };
 }
 function queueSave() { if (ready && !saveT) saveT = setTimeout(saveNow, 250); }
 async function saveNow() {
@@ -1279,8 +1325,9 @@ async function bringBack() {
   }
   S.sel = Math.min(Math.max(j.sel, 0), S.photos.length - 1);
   if (lost) show($('#photoErr'), `${lost} photo${lost > 1 ? 's' : ''} from this job couldn't be brought back. Take ${lost > 1 ? 'them' : 'it'} again.`);
-  Object.assign(S, { result: j.result, chosen: j.chosen, est: j.est, input: j.input, jobId: j.jobId, partsOnly: j.partsOnly });
+  Object.assign(S, { marks: j.marks || [], checks: j.checks || [], result: j.result, chosen: j.chosen, est: j.est, input: j.input, jobId: j.jobId, partsOnly: j.partsOnly });
   renderPick(); renderPhotos(); loadModels(md);
+  S.est?.forEach((e, pi) => { marksOf(pi).ests[S.chosen[pi]] ??= e; });
   if (S.result) { renderResult(); renderEstimate(); $('#go').textContent = 'Diagnose again'; setMode('answer'); refresh(); }
   const d = new Date(j.at), today = d.toDateString() === new Date().toDateString();
   $('#resumeTxt').textContent = [[y, mk, md].filter(Boolean).join(' '), `saved ${d.toLocaleString([], today ? { hour: 'numeric', minute: '2-digit' } : { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`].filter(Boolean).join(', ');
