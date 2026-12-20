@@ -10,7 +10,7 @@ const PRICE = { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 }; // dollar
 /**
  * @typedef {{ campaign: string, component: string, summary: string }} Recall
  * @typedef {{ comp: string, text: string, date: string }} Complaint
- * @typedef {{ car: string, engine: string, miles: string, vin: string, areas: { area: string, sym: string[] }[], when: string[], where: string[], problem: string, codes: string[] }} Job
+ * @typedef {{ car: string, engine: string, miles: string, vin: string, areas: { area: string, sym: string[] }[], when: string[], where: string[], problem: string, codes: string[], checks?: { title: string, check: string, found: boolean }[] }} Job
  * @typedef {{ recalls: Recall[] | null, complaints: Complaint[] | null, complaintsCar: string }} Nhtsa
  * @typedef {{ title: string, reason: string, quickCheck: string, videoQuery: string, diagramQuery: string, laborHours: number, parts: { name: string, qty: number, low: number, high: number }[] }} Cause
  * @typedef {{ label: string, causes: Cause[], confidence: 'high' | 'medium' | 'low', followUp: string | null, why: string | null }} Problem
@@ -93,7 +93,7 @@ You get the car, the problems the mechanic tapped (an area and symptoms for each
 
 The car may have more than one thing wrong. Give one entry in problems for each problem tapped, in the order given. If the customer's words describe another, separate problem, add it as its own entry at the end; don't repeat a tapped problem just because the words describe it too. Never merge separate problems into one entry; if one cause could explain two of them, say so in each. Name each entry in a few words in problem.
 
-For each problem give 1 to 3 likely causes, most likely first, each with one concrete quick check the mechanic can do to confirm or rule it out, such as a measurement, a sound, or what to look for. If an open recall listed for the model fits a problem, say so in that cause.
+For each problem give 1 to 3 likely causes, most likely first, each with one concrete quick check the mechanic can do to confirm or rule it out, such as a measurement, a sound, or what to look for. If an open recall listed for the model fits a problem, say so in that cause. If checks already done are listed, trust them: leave out every cause that was ruled out, keep one that was confirmed, and work from what is left.
 
 Never claim to have read a repair manual. Never write any URLs or links. Give only short search phrases that include the year, make and model: videoQuery for a repair video, diagramQuery for a diagram of the part or circuit (an exploded view for parts, a wiring diagram for electrical faults).
 
@@ -133,6 +133,7 @@ export function userText(inp, { recalls, complaints, complaintsCar }, n) {
     `Open recalls for this model (NHTSA): ${!recalls ? 'not available, NHTSA could not be reached' : recalls.length ? recalls.slice(0, 12).map(r => `${r.campaign} ${r.component}`).join('; ') : 'none found'}`,
     !complaints ? 'Owner complaints to NHTSA: not available.' : !complaints.length ? "Owner complaints to NHTSA: none on file under this model name (NHTSA's data has gaps; this doesn't mean the model has no known problems)." : `Owner complaints to NHTSA for the ${complaintsCar}: ${complaints.length} in total.${inp.areas.map((p, i) => { const m = complaintsFor(p.area, complaints);
       return `\n${i + 1}. ${areaName(p.area)}: ${m.length}${m.slice(0, 3).map(x => `\n   - "${x.text.slice(0, 220)}"`).join('')}`; }).join('')}`,
+    ...(inp.checks?.length ? [`Checks already done on this car:${inp.checks.map(c => `\n- ${c.title}: ${c.found ? 'confirmed' : 'ruled out'}${c.check ? ` (${c.check})` : ''}`).join('')}`] : []),
     n ? `${n} photo(s) above. A thick see-through red highlight, if present, marks the area in question.` : 'No photos: diagnose from the description and codes.'].join('\n');
 }
 /** The whole request, the same for the phone and the test. @param {Job} inp @param {Nhtsa} nhtsa @param {string[]} images base64 JPEGs */

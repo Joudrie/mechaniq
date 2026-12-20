@@ -7,19 +7,22 @@
     "brain": "2026-12-20",
     "short": "2026-12-20",
     "photo": "2026-12-20",
-    "signal": "2026-12-20"
+    "signal": "2026-12-20",
+    "tap": "2026-12-20"
   },
   "gamePlan": {
     "title": "Software first",
-    "intro": "Seven rounds of software, no car needed. Do them in order, because each one makes the next one safer.",
+    "intro": "Nine rounds of software, no car needed. Only the last one needs a server.",
     "rounds": [
       { "name": "Stop bad estimates", "steps": ["labor", "samples"], "check": "Open the app, tap Try an example, then Diagnose. It should ask for your labor rate and say Sample next to the total." },
       { "name": "Never lose a job", "steps": ["keep"], "check": "Tap Try an example, then Diagnose. Close the app and open it again. The car, the problem and the estimate should still be there." },
       { "name": "Test the real app", "steps": ["brain"], "check": "Nothing looks different on your phone. The accuracy test now sends the AI exactly what the app sends, and a check fails if they ever stop matching." },
       { "name": "Shorter answer", "steps": ["short"], "check": "Do one job with one hand. Tell Claude anything you had to scroll to find." },
-      { "name": "Hide the AI key", "steps": ["key"], "check": "Open the app on a phone that never had the setup link. Real AI should work without one." },
       { "name": "Photo in the answer", "steps": ["photo"], "check": "Run a job with a photo and highlight a part. The answer should open on that part of the photo. Tap it to see the whole photo." },
-      { "name": "Weak-signal mode", "steps": ["signal"], "check": "Open the app once with signal. Then turn on airplane mode and open it again. It should load, say No signal, and let you fill in a whole job." }
+      { "name": "Weak-signal mode", "steps": ["signal"], "check": "Open the app once with signal. Then turn on airplane mode and open it again. It should load, say No signal, and let you fill in a whole job." },
+      { "name": "Tap through checks", "steps": ["tap"], "check": "Run the example and tap Not it. The next cause should move up with its own check and price." },
+      { "name": "Record the real fix", "steps": ["fix"], "check": "Text or copy a job, then open Recent. It should ask if the cause was right and how long it took." },
+      { "name": "Hide the AI key", "steps": ["key"], "check": "Open the app on a phone that never had the setup link. Real AI should work without one." }
     ],
     "yours": ["book", "line"],
     "after": "Hide the AI key needs a server, so Claude asks before making anything that costs money. Until it ships, don't share the setup link with anyone."
