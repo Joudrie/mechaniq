@@ -273,14 +273,14 @@ const N=[
   done:'You can text one link to an owner and it makes sense without you.',
   say:REPO+'write a one-page site for shop owners: my 60-second video, one sentence on what it does, the accuracy score with how it was measured, and one contact button. Only use real numbers. Follow docs/design/ui-principles.md.'},
 
- {id:'fix',p:0,l:2,r:0,t:'Record the real fix',w:'Claude',s:'Medium',i:'wrench',needs:['owner'],
+ {id:'fix',p:0,l:2,r:0,t:'Record the real fix',w:'Claude',s:'Medium',i:'wrench',needs:['keep'],
   why:'This measures accuracy on real cars and slowly builds the shop\'s own labor times.',
   do:['After the repair, ask one thing: was it right?','If not, take the real cause by voice or tap.','Ask for the actual hours.'],
   done:'Every pilot job ends with right or wrong, and the real hours.',
   say:REPO+'add the outcome step from the design doc (section 6). After a repair, the mechanic taps whether the diagnosis was right, gives the real cause if not, and the actual hours. Show a simple accuracy and hours report to the owner.'},
- {id:'tap',p:0,l:2,r:1,t:'Tap through checks',w:'Claude',s:'Medium',i:'checks',needs:['fix'],
-  why:'Your design calls for a checklist that narrows down the cause. Today the check is only text.',
-  do:['Make each check a Yes or No tap.','Move the causes up or down based on the answer.'],
+ {id:'tap',p:0,l:2,r:1,t:'Tap through checks',w:'Claude',s:'Medium',i:'checks',needs:['short'],
+  why:'Your design calls for a checklist that narrows down the cause. The check used to be only text.',
+  do:['Make each check one tap: That\'s it, or Not it.','Move the next cause up with its own check and price.','Tell the owner and Claude what was ruled out.'],
   done:'One tap on a check changes which cause is on top.',
   say:REPO+'make quick checks interactive. Each check gets a pass or fail tap that reorders the causes and updates the estimate, as described in the design doc (section 5.4).'},
  {id:'pilot',p:1,l:2,r:1,t:'Two-week pilot',w:'You',s:'Big',i:'cal',needs:['fix'],
@@ -319,7 +319,7 @@ const BOSS={id:'paid',p:0,l:3,r:0,t:'First paid shop',w:'You',s:'Small',i:'flag'
   done:'They paid you, and they still use it when you are not there.',
   say:'You\'ve had it for two weeks. Want to keep it? It\'s $__ to set up and $__ a month.'};
 const ALL=[...N,BOSS], by=Object.fromEntries(ALL.map(n=>[n.id,n]));
-const ORDER={Claude:['labor','samples','keep','brain','short','key','photo','login','signal','owner','page','fix','tap','three'],You:['book','five','line','old','twenty','film','test','price','pilot','watch','number','case','paid']};
+const ORDER={Claude:['labor','samples','keep','brain','short','photo','signal','tap','fix','key','login','owner','page','three'],You:['book','five','line','old','twenty','film','test','price','pilot','watch','number','case','paid']};
 const $=s=>document.querySelector(s), esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // Saved in two places: progress.json (the shared record of what has shipped) and this phone's own checkmarks on top of it.
 const KEY='mq.plan.v2', VIEWS=['tree','list','plan'];
