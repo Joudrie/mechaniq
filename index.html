@@ -154,7 +154,6 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
 .prob+.prob,.eprob+.eprob{border-top:3px solid var(--ink);margin-top:24px;padding-top:16px}
 .erow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between;margin-top:8px}
 .erow .hrs{width:140px}
-.setline{font-size:13px;font-weight:600;background:var(--y);border-radius:8px;padding:8px 16px;margin-bottom:16px}
 .privacy{display:flex;gap:8px;align-items:flex-start;font-size:13px;font-weight:600}
 .privacy p{margin:0}
 .privacy svg.i{margin-top:2px}
@@ -201,6 +200,9 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
 .edesc{font-size:13px;font-weight:600;color:var(--muted);margin:4px 0 0}
 .linkbtn:disabled{opacity:.45;cursor:default}
 .panel .linkbtn{min-height:44px}
+.ask{margin:0 0 16px;padding:16px}
+.askrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.ask .linkbtn{min-height:48px;margin-bottom:-8px}
 @media(min-width:600px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:400px){.brand{font-size:15px}.tabs{gap:4px}.tabs a{padding:0 8px}}
 @media(max-width:340px){.brand{display:none}.top .in{justify-content:flex-end}}
@@ -305,11 +307,18 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
 
   <section class="card" id="estimate" hidden aria-labelledby="h-est">
     <h2 id="h-est">Estimate for the owner</h2>
-    <p class="setline" id="setLine"></p>
+    <div class="panel ask" id="rateAsk" hidden>
+      <label for="rNow">Labor rate $/hr</label>
+      <div class="askrow"><input id="rNow" class="num" inputmode="decimal" autocomplete="off" aria-describedby="rateErr"><button class="btn" id="rSave" type="button">Save rate</button></div>
+      <p class="err" id="rateErr" role="alert" hidden></p>
+      <p style="margin:8px 0 0">Labor isn't in the total yet. The rate saves on this phone, so you only do this once.</p>
+      <button class="linkbtn" id="partsOnly" type="button">Send parts only this time</button>
+    </div>
+    <div class="panel ask" id="partsNote" hidden><p style="margin:0">Parts only. Labor isn't priced, and the text says so.</p><button class="linkbtn" id="addRate" type="button">Add the labor rate</button></div>
     <div id="estProbs"></div>
     <div class="tot" id="tot"></div>
     <p class="rule">Recommendation only. The owner sets the price; nobody quotes the customer from this.</p>
-    <div class="sendbar"><a class="btn pri" id="sms" href="#"><svg class="i"><use href="#i-msg"/></svg>Text owner <span class="num" id="smsTot"></span></a></div>
+    <div class="sendbar"><a class="btn pri" id="sms" href="#"><svg class="i"><use href="#i-msg"/></svg><span id="smsTxt">Text owner</span> <span class="num" id="smsTot"></span></a></div>
     <div class="btns" style="margin-top:8px">
       <button class="btn" id="copy" type="button"><svg class="i"><use href="#i-copy"/></svg>Copy</button>
       <button class="btn" id="newJob" type="button">New job</button>
@@ -669,7 +678,7 @@ $('#vin').addEventListener('input', async () => {
 const MAX_PHOTOS = 3, HL = 'rgba(255, 0, 0, 0.45)';
 const cv = $('#ed'), cx = cv.getContext('2d');
 const fTake = $('#fTake'), fLib = $('#fLib');
-const S = { photos: [], sel: -1, replaceAt: null, result: null, chosen: [], est: [], input: null, jobId: null };
+const S = { photos: [], sel: -1, replaceAt: null, result: null, chosen: [], est: [], input: null, jobId: null, partsOnly: false };
 $('#take').onclick = () => { S.replaceAt = null; fTake.click(); };
 $('#lib').onclick = () => { S.replaceAt = null; fLib.click(); };
 $('#undo').onclick = () => { const p = S.photos[S.sel]; if (p?.strokes.length) { p.strokes.pop(); drawEd(); } };
@@ -886,7 +895,7 @@ $('#go').onclick = async () => {
       S.ctl = new AbortController();
       d = await askClaude(local.get('key', ''), inp, images, S.ctl.signal);
     } else { await sleep(300); step(2); await sleep(400); d = sampleDx(inp); }
-    S.result = d; S.input = { ...inp, photos: S.photos.length }; S.jobId = null;
+    S.result = d; S.input = { ...inp, photos: S.photos.length }; S.jobId = null; S.partsOnly = false;
     S.chosen = d.problems.map(() => 0);
     S.est = d.problems.map((p, pi) => estFrom(p.causes[S.chosen[pi]]));
     $('#estProbs').innerHTML = ''; renderResult(); renderEstimate(); go.textContent = 'Diagnose again'; $('#act').classList.add('after');
@@ -925,7 +934,7 @@ function renderResult() {
     const ci0 = S.chosen[pi], rc = recallFor(areaOf(pi))[0], others = p.causes.map((c, ci) => [c, ci]).filter(([, ci]) => ci !== ci0);
     return `<div class="prob">
     <h3 class="ph">${many ? `<span class="tag">Problem ${pi + 1}</span>` : ''}<span>${esc(p.label)}</span></h3>
-    <span class="conf c-${p.confidence}"><b></b>Confidence: ${CONF[p.confidence]}</span>
+    ${d.sample ? '' : `<span class="conf c-${p.confidence}"><b></b>Confidence: ${CONF[p.confidence]}</span>`}
     ${rc ? `<div class="panel">Open recall <span class="mono">${esc(rc.campaign)}</span> on file for this model: ${esc(title(rc.component.split(':')[0]))}. Check the VIN first; recall repairs are free at the dealer. <a class="linkbtn" href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener">Look up the VIN</a></div>` : ''}
     <p class="lbl">${ci0 === 0 ? 'Most likely' : 'Your pick'}</p>
     ${causeCard(p.causes[ci0], ci0, pi, true)}
@@ -960,7 +969,7 @@ function howBox(p, pi) {
     ${cm.length ? `<ul class="cmp">${cm.slice(0, 3).map(x => `<li><b>${esc(title(x.comp.split(',')[0]))} · ${esc(day(x.date))}</b>${esc(x.text.slice(0, 260))}${x.text.length > 260 ? '…' : ''}</li>`).join('')}</ul>` : ''}
     <h4>Why this order</h4>${p.why ? `<p>${esc(p.why)}</p>` : ''}
     <ol>${p.causes.map(c => `<li><b>${esc(c.title)}</b>${c.reason ? ': ' + esc(c.reason) : ''}</li>`).join('')}</ol>
-    <h4>Confidence</h4><p>${esc(CONF_MEANS[p.confidence])}</p>
+    ${d.sample ? '' : `<h4>Confidence</h4><p>${esc(CONF_MEANS[p.confidence])}</p>`}
   </details>`;
 }
 const areaOf = pi => S.input.areas[pi]?.area || null;
@@ -1048,8 +1057,26 @@ function stateNote() {
   show($('#stateNote'), !st ? '' : st[2] ? `${st[1]} state sales tax is ${st[2]}%. It's filled in as tax on parts. Local tax isn't included; add it if you charge it.`
     : `${st[1]} has no state sales tax, so tax on parts is 0%. Add local tax if you charge it.`);
 }
-// Only shows when something needs fixing; the rates themselves live under "How the total adds up".
-function setLine() { const r = rates(); $('#setLine').hidden = !!r.laborRate; $('#setLine').innerHTML = 'Add your labor rate in <a href="#settings">My settings</a> to price labor.'; }
+// Labor hours with no labor rate would send a total with free labor, so the estimate asks for the rate before it can go out.
+const noRate = t => t.hours > 0 && !t.r.laborRate;
+function rateGate(t) {
+  const blocked = noRate(t) && !S.partsOnly, sms = $('#sms');
+  $('#rateAsk').hidden = !blocked; $('#partsNote').hidden = !(noRate(t) && S.partsOnly);
+  if (!blocked) show($('#rateErr'));
+  sms.setAttribute('aria-disabled', String(blocked));
+  $('#smsTxt').textContent = blocked ? 'Add labor rate to send' : S.result?.sample ? 'Text sample' : 'Text owner';
+  $('#smsTot').textContent = blocked ? '' : money(t.total);
+  if (blocked) sms.removeAttribute('href'); else if (S.result) sms.href = smsHref(currentJob().text);
+}
+function askRate() { show($('#rateErr'), 'Enter the labor rate, or send parts only.'); $('#rateAsk').scrollIntoView({ block: 'center' }); $('#rNow').focus({ preventScroll: true }); }
+function saveRate() {
+  const v = num($('#rNow').value); if (!v) { askRate(); return; }
+  $('#rRate').value = v; $('#rNow').value = ''; S.partsOnly = false; onRates(); $('#sms').focus({ preventScroll: true });
+}
+$('#rSave').onclick = saveRate;
+$('#rNow').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveRate(); } });
+$('#partsOnly').onclick = () => { S.partsOnly = true; renderTotals(); $('#sms').focus({ preventScroll: true }); };
+$('#addRate').onclick = () => { S.partsOnly = false; renderTotals(); $('#rNow').focus(); };
 function rateText() {
   const r = rates(), where = [r.location, $('#state').value].filter(Boolean).join(', ');
   return `${where ? esc(where) + ' · ' : ''}<span class="num">${money(r.laborRate)}</span>/hr · markup ${r.markupPct}% · supplies ${r.suppliesPct}% · tax ${r.partsTaxPct}% parts${r.laborTaxPct ? `, ${r.laborTaxPct}% labor` : ''} · <a href="#settings">Change</a>`;
@@ -1080,19 +1107,18 @@ function calc() {
   return { r, hours, parts: r2(parts), markup: r2(markup), labor: r2(labor), supplies: r2(supplies), tax: r2(tax), total: r2(parts + markup + labor + supplies + tax) };
 }
 function renderTotals() {
-  const t = calc(); setLine();
+  const t = calc();
   for (const sec of document.querySelectorAll('#estProbs .eprob')) {
     const e = S.est[+sec.dataset.p], n = e.lines.length;
     sec.querySelector('[data-desc]').innerHTML = `${n ? `${n} part${n > 1 ? 's' : ''} <span class="num">${money(e.lines.reduce((a, l) => a + l.qty * l.price, 0))}</span>` : 'No parts'} · ${esc(Number(e.hours) || 0)} hr labor`;
   }
-  const rows = [['Parts', t.parts], [`Parts markup ${t.r.markupPct}%`, t.markup], [`Labor ${t.hours} hr × ${money(t.r.laborRate)}`, t.labor], [`Shop supplies ${t.r.suppliesPct}%`, t.supplies], ['Tax', t.tax]];
+  const rows = [['Parts', t.parts], [`Parts markup ${t.r.markupPct}%`, t.markup], [noRate(t) ? `Labor ${t.hours} hr, not priced` : `Labor ${t.hours} hr × ${money(t.r.laborRate)}`, t.labor], [`Shop supplies ${t.r.suppliesPct}%`, t.supplies], ['Tax', t.tax]];
   const open = !!$('#math')?.open;
-  $('#tot').innerHTML = `<div class="big"><span>Recommended</span><span class="num">${esc(money(t.total))}</span></div>
+  $('#tot').innerHTML = `<div class="big"><span>${S.result?.sample ? '<span class="tag">Sample</span> ' : ''}${noRate(t) ? S.partsOnly ? 'Parts only' : 'Parts so far' : S.result?.sample ? 'Total' : 'Recommended'}</span><span class="num">${esc(money(t.total))}</span></div>
     <details class="more" id="math"${open ? ' open' : ''}><summary>How the total adds up${CHEV}</summary>
     ${S.est.length > 1 ? '<div><span><b>All problems together</b></span><span></span></div>' : ''}${rows.map(([a, b]) => `<div><span>${esc(a)}</span><span class="num">${esc(money(b))}</span></div>`).join('')}
     <p class="small muted" style="font-weight:600;margin:8px 0">${rateText()}</p></details>`;
-  $('#smsTot').textContent = money(t.total);
-  if (S.result) $('#sms').href = smsHref(currentJob().text);
+  rateGate(t);
 }
 
 /* ---------- text / copy / recent ---------- */
@@ -1103,12 +1129,13 @@ function currentJob() {
     problems: d.problems.map((p, pi) => ({ label: p.label, confidence: p.confidence, causes: p.causes.map(c => c.title), chosen: S.chosen[pi], chosenTitle: S.est[pi].title,
       recall: (rc => rc ? `${rc.campaign} ${title(rc.component.split(':')[0])}` : null)(recallFor(areaOf(pi))[0]),
       lines: S.est[pi].lines.map(l => ({ name: l.name, qty: l.qty, price: l.price, src: l.src })), hours: Number(S.est[pi].hours) || 0 })),
-    rates: t.r, totals: t };
+    rates: t.r, totals: t, sample: !!d.sample, partsOnly: noRate(t) };
   j.text = jobText(j);
   return j;
 }
 function jobText(j) {
-  const L = ['ESTIMATE FOR OWNER REVIEW (recommendation only)'];
+  const L = j.sample ? ['SAMPLE, DO NOT QUOTE', 'Made-up causes and prices. Nothing looked at this car.', ''] : [];
+  L.push(j.partsOnly ? 'PARTS ONLY FOR OWNER REVIEW (labor not priced)' : 'ESTIMATE FOR OWNER REVIEW (recommendation only)');
   L.push(`${j.car}${j.engine ? ' ' + j.engine : ''}${j.miles ? ' · ' + j.miles + ' mi' : ''}${j.vin ? ' · VIN ' + j.vin : ''}`);
   const ctx = [j.when?.length ? 'When: ' + j.when.join(', ') : '', j.where?.length ? 'Where: ' + j.where.join(', ') : ''].filter(Boolean).join(' · ');
   if (ctx) L.push(ctx);
@@ -1117,7 +1144,7 @@ function jobText(j) {
   const many = j.problems.length > 1;
   j.problems.forEach((p, pi) => {
     L.push('', many ? `PROBLEM ${pi + 1}: ${p.label}` : `Problem: ${p.label}`);
-    L.push(`Likely cause: ${p.chosenTitle} (confidence ${p.confidence})`);
+    L.push(j.sample ? `Sample cause: ${p.chosenTitle}` : `Likely cause: ${p.chosenTitle} (confidence ${p.confidence})`);
     if (p.recall) L.push(`Open recall on file for this model: ${p.recall}. Check the VIN.`);
     const others = p.causes.filter((_, ci) => ci !== p.chosen);
     if (others.length) L.push(`Also possible: ${others.join('; ')}`);
@@ -1128,17 +1155,19 @@ function jobText(j) {
   L.push('', many ? 'ALL PROBLEMS' : 'TOTAL');
   L.push(`Parts: ${money(t.parts)}`);
   L.push(`Parts markup ${r.markupPct}%: ${money(t.markup)}`);
-  L.push(`Labor ${t.hours} hr × ${money(r.laborRate)}: ${money(t.labor)}`);
+  L.push(j.partsOnly ? `Labor ${t.hours} hr: NOT PRICED` : `Labor ${t.hours} hr × ${money(r.laborRate)}: ${money(t.labor)}`);
   L.push(`Shop supplies ${r.suppliesPct}%: ${money(t.supplies)}`);
   L.push(`Tax: ${money(t.tax)}`);
-  L.push(`RECOMMENDED: ${money(t.total)}`);
+  L.push(`${j.partsOnly ? 'PARTS TOTAL, NO LABOR' : j.sample ? 'SAMPLE TOTAL' : 'RECOMMENDED'}: ${money(t.total)}`);
   L.push('', [j.mechanic || 'Mechanic', j.location, j.state].filter(Boolean).join(' · '));
   return L.join('\n');
 }
 const smsHref = txt => `sms:${$('#owner').value.replace(/[^0-9+]/g, '')}?&body=${encodeURIComponent(txt)}`;
 function saveJob() { const j = currentJob(); S.jobId = j.id; const list = local.get('jobs', []).filter(x => x.id !== j.id); list.unshift(j); local.set('jobs', list.slice(0, 30)); return j; }
-$('#sms').addEventListener('click', () => { const j = saveJob(); $('#sms').href = smsHref(j.text); show($('#sendOk'), 'Opening Messages. Saved under Recent.'); });
+const held = () => noRate(calc()) && !S.partsOnly;
+$('#sms').addEventListener('click', e => { if (held()) { e.preventDefault(); askRate(); return; } const j = saveJob(); $('#sms').href = smsHref(j.text); show($('#sendOk'), 'Opening Messages. Saved under Recent.'); });
 $('#copy').onclick = async () => {
+  if (held()) { askRate(); return; }
   const txt = saveJob().text;
   try { await navigator.clipboard.writeText(txt); show($('#sendOk'), 'Copied. Saved under Recent.'); $('#copyBox').hidden = true; }
   catch { $('#copyTxt').value = txt; $('#copyBox').hidden = false; $('#copyTxt').focus(); $('#copyTxt').select(); }
@@ -1148,7 +1177,7 @@ function resetJob() {
   yearSel.value = ''; makeSel.value = ''; show($('#vinNote')); loadModels();
   stopTalk(); show($('#talkNote')); pick.areas = []; pick.sym = {}; pick.when.clear(); pick.where.clear(); renderPick();
   for (const p of S.photos) URL.revokeObjectURL(p.url);
-  Object.assign(S, { photos: [], sel: -1, result: null, chosen: [], est: [], input: null, jobId: null });
+  Object.assign(S, { photos: [], sel: -1, result: null, chosen: [], est: [], input: null, jobId: null, partsOnly: false });
   renderPhotos(); $('#result').hidden = $('#estimate').hidden = $('#copyBox').hidden = true; show($('#sendOk')); $('#go').textContent = 'Diagnose'; $('#act').classList.remove('after'); show($('#goErr'));
 }
 $('#newJob').onclick = () => { resetJob(); scrollTo(0, 0); };
@@ -1167,9 +1196,10 @@ function renderRecent() {
   const when = ms => { const d = new Date(Number(ms)); return isNaN(d) ? '' : d.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
   $('#recent').innerHTML = list.map(j => {
     const what = Array.isArray(j.problems) ? j.problems.map(p => p.chosenTitle).join(' + ') : j.chosenTitle;
-    const txt = j.text || [j.car, j.chosenTitle, 'RECOMMENDED: ' + money(j.totals?.total)].join('\n');
+    const old = !j.sample && /\(sample price\)/.test(j.text || ''), sample = j.sample || old;
+    const txt = (old ? 'SAMPLE, DO NOT QUOTE\n' : '') + (j.text || [j.car, j.chosenTitle, 'RECOMMENDED: ' + money(j.totals?.total)].join('\n'));
     return `<div class="card job" data-id="${esc(j.id)}">
-    <div class="row"><span class="t">${esc(j.car)}</span><span class="m">${esc(money(j.totals?.total))}</span></div>
+    <div class="row"><span class="t">${sample ? '<span class="tag">Sample</span> ' : ''}${esc(j.car)}</span><span class="m">${esc(money(j.totals?.total))}</span></div>
     <p class="p">${esc(what)} · ${esc(when(j.createdAt))}</p>
     <details class="more"><summary>Show the estimate<svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></summary><pre class="jtxt">${esc(txt)}</pre></details>
     <div class="btns"><a class="btn" href="${esc(smsHref(txt))}">Text again</a><button class="btn" type="button" data-del>Delete</button></div></div>`; }).join('');
