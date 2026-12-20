@@ -131,6 +131,11 @@ input.mono{text-transform:uppercase}
 .tot .big{font-size:19px;font-weight:700;border-bottom:0}
 .rule{font-size:13px;color:var(--muted);font-weight:600;margin-top:8px}
 textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
+.score{font-size:19px;font-weight:700;margin:0}
+.oc+.oc{border-top:1px solid var(--rule);padding-top:16px;margin-top:8px}
+.oc .verd{margin-bottom:16px}
+.oc .f:last-child{margin-bottom:16px}
+.oc .glabel{margin-top:0}
 .job .row{display:flex;justify-content:space-between;gap:16px}
 .job .t{font-weight:700}
 .job .m{font:600 17px "IBM Plex Mono",monospace;white-space:nowrap}
@@ -373,7 +378,16 @@ p.card.err{margin-top:0}
 <div data-view="recent" class="col" hidden>
   <h2>Recent jobs on this phone</h2>
   <p class="muted small" id="recentNote" style="font-weight:600"></p>
-  <div id="recent"></div>
+  <div class="card" id="score" hidden>
+    <p class="score" id="scoreTop"></p>
+    <p class="small" id="scoreMore" style="font-weight:600;margin:4px 0 16px"></p>
+    <button class="btn" id="copyRes" type="button" style="width:100%"><svg class="i"><use href="#i-copy"/></svg>Copy results</button>
+    <p class="ok" id="resOk" role="status" hidden></p>
+    <textarea id="resTxt" class="copy" aria-label="Results to copy" readonly hidden style="margin-top:8px"></textarea>
+    <p class="muted small" style="font-weight:600;margin:8px 0 0">Saved on this phone only. Copy the results to keep them somewhere else.</p>
+  </div>
+  <div id="jobList"></div>
+  <button class="btn" id="older" type="button" style="width:100%" hidden></button>
 </div>
 <div data-view="settings" class="col" hidden>
   <h2 class="vh">My settings</h2>
@@ -1165,7 +1179,7 @@ function currentJob() {
   const t = calc(), d = S.result, i = S.input;
   const j = { id: S.jobId || 'j' + Date.now(), createdAt: Date.now(), mechanic: $('#who').value.trim(), location: t.r.location, state: $('#state').value,
     car: i.car, engine: i.engine, miles: i.miles, vin: i.vin, when: i.when, where: i.where, problem: i.problem, codes: i.codes,
-    problems: d.problems.map((p, pi) => ({ label: p.label, confidence: p.confidence, causes: p.causes.map(c => c.title), chosen: S.chosen[pi], chosenTitle: S.est[pi].title, confirmed: marksOf(pi).v[S.chosen[pi]] === 'yes', ruledOut: p.causes.filter((_, ci) => marksOf(pi).v[ci] === 'no').map(c => c.title), check: p.causes[S.chosen[pi]]?.quickCheck || '',
+    problems: d.problems.map((p, pi) => ({ label: p.label, area: areaOf(pi), confidence: p.confidence, causes: p.causes.map(c => c.title), chosen: S.chosen[pi], chosenTitle: S.est[pi].title, confirmed: marksOf(pi).v[S.chosen[pi]] === 'yes', ruledOut: p.causes.filter((_, ci) => marksOf(pi).v[ci] === 'no').map(c => c.title), check: p.causes[S.chosen[pi]]?.quickCheck || '',
       recall: (rc => rc ? `${rc.campaign} ${title(rc.component.split(':')[0])}` : null)(recallFor(areaOf(pi))[0]),
       lines: S.est[pi].lines.map(l => ({ name: l.name, qty: l.qty, price: l.price, src: l.src })), hours: Number(S.est[pi].hours) || 0 })),
     rates: t.r, totals: t, sample: !!d.sample, partsOnly: noRate(t) };
@@ -1205,7 +1219,11 @@ function jobText(j) {
   return L.join('\n');
 }
 const smsHref = txt => `sms:${$('#owner').value.replace(/[^0-9+]/g, '')}?&body=${encodeURIComponent(txt)}`;
-function saveJob() { const j = currentJob(); S.jobId = j.id; const list = local.get('jobs', []).filter(x => x.id !== j.id); list.unshift(j); local.set('jobs', list.slice(0, 30)); return j; }
+function saveJob() {
+  const j = currentJob(), all = local.get('jobs', []), was = all.find(x => x.id === j.id); S.jobId = j.id;
+  j.problems.forEach((p, i) => { const o = was?.problems?.[i]; if (o?.outcome && o.chosenTitle === p.chosenTitle) p.outcome = o.outcome; }); // sent again: keep what was recorded
+  local.set('jobs', [j, ...all.filter(x => x.id !== j.id)].slice(0, 200)); return j;
+}
 const held = () => noRate(calc()) && !S.partsOnly;
 const addFound = () => { $('#edit').click(); $('#prob').scrollIntoView({ block: 'center' }); $('#prob').focus({ preventScroll: true }); };
 $('#sms').addEventListener('click', e => { if (stuck()) { e.preventDefault(); addFound(); return; } if (held()) { e.preventDefault(); askRate(); return; } const j = saveJob(); $('#sms').href = smsHref(j.text); show($('#sendOk'), 'Opening Messages. Saved under Recent.'); });
@@ -1243,22 +1261,79 @@ $('#example').onclick = e => sure(e.currentTarget, async () => {
   $('#prob').value = 'Grinding from the front when braking, worse when cold. Also leaving oil spots in the driveway.';
   await loadModels('Yaris');
 });
+/* ---------- after the repair: was it right, and how long did it take ---------- */
+const isSample = j => !!j.sample || /\(sample price\)/.test(j.text || '');
+const hrs = v => `${r2(v)} hr`;
+function ocSummary(j) {
+  const ps = j.problems, done = ps.filter(p => p.outcome);
+  if (!done.length) return 'After the repair: was it right?';
+  if (done.length < ps.length) return `${done.length} of ${ps.length} recorded`;
+  const wrong = ps.filter(p => !p.outcome.right), took = ps.every(p => p.outcome.hours) ? ps.reduce((a, p) => a + p.outcome.hours, 0) : 0;
+  return (wrong.length ? `Wrong${wrong.some(p => p.outcome.cause) ? ': ' + wrong.map(p => p.outcome.cause).filter(Boolean).join(', ') : ''}` : 'Right') + (took ? ` · took ${hrs(took)}` : '');
+}
+function ocBox(j) {
+  if (isSample(j) || !Array.isArray(j.problems)) return '';
+  const many = j.problems.length > 1, id = k => `oc-${esc(j.id)}-${k}`;
+  return `<summary><span data-ocsum>${esc(ocSummary(j))}</span>${CHEV}</summary>${j.problems.map((p, i) => { const o = p.outcome, found = !(p.chosen < 0);
+    return `<div class="oc" data-i="${i}">${many || !found ? `<p class="glabel">${esc(found ? p.chosenTitle : p.label)}</p>` : ''}
+      ${found ? `<div class="verd" role="group" aria-label="Was ${esc(p.chosenTitle)} the real problem?">${[[true, 'Right'], [false, 'Wrong']].map(([v, t]) => `<button class="btn" type="button" data-oc="${v}" aria-pressed="${o?.right === v}">${t}</button>`).join('')}</div>` : ''}
+      ${!found || o && !o.right ? `<div class="f"><label for="${id('c' + i)}">What was it?</label><input id="${id('c' + i)}" data-ock="cause" autocomplete="off" value="${esc(o?.cause || '')}"></div>` : ''}
+      ${!found || o ? `<div class="f"><label for="${id('h' + i)}">Hours it took <span class="hint">(estimate ${esc(r2(p.hours))})</span></label><input id="${id('h' + i)}" data-ock="hours" class="num" inputmode="decimal" autocomplete="off" value="${esc(o?.hours || '')}"></div>` : ''}</div>`; }).join('')}`;
+}
+// Every recorded problem on a real job, newest first.
+const outcomes = () => local.get('jobs', []).filter(j => !isSample(j) && Array.isArray(j.problems)).flatMap(j => j.problems.filter(p => p.outcome).map(p => ({ j, p, o: p.outcome })));
+function renderScore() {
+  const all = outcomes(), n = all.length, timed = all.filter(x => x.o.hours && x.p.hours), sum = f => timed.reduce((a, x) => a + f(x), 0);
+  $('#score').hidden = !n; if (!n) return;
+  $('#scoreTop').textContent = `Right on ${all.filter(x => x.o.right).length} of ${n}`;
+  $('#scoreMore').textContent = `Its first answer was right on ${all.filter(x => x.o.right && x.p.chosen === 0).length} of ${n}.` + (timed.length ? ` Repairs took ${hrs(sum(x => x.o.hours))}, estimates said ${hrs(sum(x => x.p.hours))}.` : '');
+}
+function resultsText() {
+  const day = ms => new Date(ms).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+  return [`Mechaniq results, ${day(Date.now())}`, $('#scoreTop').textContent, $('#scoreMore').textContent, '',
+    ...outcomes().map(({ j, p, o }) => `${day(j.createdAt)} · ${j.car}${p.area ? ' · ' + areaName(p.area) : ''}\n${p.chosen < 0 ? 'Cause not found' : `Said: ${p.chosenTitle}`}. ${o.right ? 'Right.' : `Wrong${o.cause ? `, it was: ${o.cause}` : ''}.`}${o.hours ? ` Took ${hrs(o.hours)}, estimate ${hrs(p.hours)}.` : ''}`)].join('\n');
+}
+$('#copyRes').onclick = async () => {
+  const txt = resultsText(), box = $('#resTxt');
+  try { await navigator.clipboard.writeText(txt); box.hidden = true; show($('#resOk'), 'Copied.'); } catch { box.value = txt; box.hidden = false; box.focus(); box.select(); }
+};
+function record(el, change) {
+  const id = el.closest('.job').dataset.id, i = +el.closest('.oc').dataset.i, list = local.get('jobs', []), j = list.find(x => x.id === id), p = j?.problems?.[i]; if (!p) return null;
+  change(p); local.set('jobs', list); navigator.storage?.persist?.().catch(() => {}); // asks the phone not to clear this
+  renderScore(); show($('#resOk')); return j;
+}
+$('#jobList').addEventListener('click', e => {
+  const b = e.target.closest('[data-oc]'); if (!b) return;
+  const box = b.closest('details'), i = b.closest('.oc').dataset.i, right = b.dataset.oc === 'true';
+  const j = record(b, p => { if (p.outcome?.right === right) delete p.outcome; else p.outcome = { ...p.outcome, right, at: Date.now(), ...(right ? { cause: '' } : {}) }; });
+  if (j) { box.innerHTML = ocBox(j); box.querySelector(`[data-i="${i}"] [data-oc="${right}"]`).focus({ preventScroll: true }); }
+});
+$('#jobList').addEventListener('input', e => {
+  const k = e.target.dataset.ock; if (!k) return;
+  const j = record(e.target, p => { p.outcome = { right: false, at: Date.now(), ...p.outcome, [k]: k === 'hours' ? num(e.target.value) : e.target.value.trim() }; });
+  if (j) e.target.closest('details').querySelector('[data-ocsum]').textContent = ocSummary(j);
+});
+let showAll = false;
+$('#older').onclick = () => { showAll = true; renderRecent(); };
 function renderRecent() {
-  const list = local.get('jobs', []);
+  const all = local.get('jobs', []), list = showAll ? all : all.slice(0, 30);
+  renderScore(); show($('#resOk')); $('#resTxt').hidden = true;
+  $('#older').hidden = all.length <= list.length; $('#older').textContent = `Show ${all.length - list.length} older`;
   $('#recentNote').textContent = list.length ? 'Jobs you texted or copied from this phone.' : 'Nothing yet. Jobs show up here after you text or copy an estimate.';
-  if (!list.length) { $('#recent').innerHTML = '<a class="btn pri" href="#new" style="margin-top:8px">Start a new job</a>'; return; }
+  if (!list.length) { $('#jobList').innerHTML = '<a class="btn pri" href="#new" style="margin-top:8px">Start a new job</a>'; return; }
   const when = ms => { const d = new Date(Number(ms)); return isNaN(d) ? '' : d.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
-  $('#recent').innerHTML = list.map(j => {
+  $('#jobList').innerHTML = list.map(j => {
     const what = Array.isArray(j.problems) ? j.problems.map(p => p.chosenTitle).join(' + ') : j.chosenTitle;
-    const old = !j.sample && /\(sample price\)/.test(j.text || ''), sample = j.sample || old;
+    const sample = isSample(j), old = sample && !j.sample;
     const txt = (old ? 'SAMPLE, DO NOT QUOTE\n' : '') + (j.text || [j.car, j.chosenTitle, 'RECOMMENDED: ' + money(j.totals?.total)].join('\n'));
     return `<div class="card job" data-id="${esc(j.id)}">
     <div class="row"><span class="t">${sample ? '<span class="tag">Sample</span> ' : ''}${esc(j.car)}</span><span class="m">${esc(money(j.totals?.total))}</span></div>
     <p class="p">${esc(what)} · ${esc(when(j.createdAt))}</p>
+    ${sample ? '' : `<details class="more">${ocBox(j)}</details>`}
     <details class="more"><summary>Show the estimate<svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></summary><pre class="jtxt">${esc(txt)}</pre></details>
     <div class="btns"><a class="btn" href="${esc(smsHref(txt))}">Text again</a><button class="btn" type="button" data-del>Delete</button></div></div>`; }).join('');
 }
-$('#recent').addEventListener('click', e => {
+$('#jobList').addEventListener('click', e => {
   const b = e.target.closest('[data-del]'); if (!b) return;
   if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to delete'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Delete'; }, 4000); return; }
   const id = b.closest('.job').dataset.id; local.set('jobs', local.get('jobs', []).filter(x => x.id !== id)); renderRecent();
@@ -1347,7 +1422,7 @@ function route() {
   const v = VIEWS.find(x => location.hash === '#' + x) || 'new';
   for (const el of document.querySelectorAll('[data-view]')) el.hidden = el.dataset.view !== v;
   for (const a of document.querySelectorAll('.tabs a')) a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false');
-  if (v === 'recent') renderRecent();
+  if (v === 'recent') { renderRecent(); scrollTo(0, 0); }
   if (v === 'settings') { show($('#setOk'), 'Saved on this phone as you type.'); scrollTo(0, 0); }
   if (v === 'new' && S.result) { renderResult(); renderTotals(); }
 }
