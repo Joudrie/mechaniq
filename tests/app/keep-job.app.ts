@@ -1,17 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Page } from "playwright-core";
-import { newPhone, openApp, ownerText, runExample, startApp, takePhoto } from "./harness.js";
+import { highlight, newPhone, openApp, ownerText, runExample, startApp, takePhoto } from "./harness.js";
 
 let app: Awaited<ReturnType<typeof startApp>>;
 beforeAll(async () => { app = await startApp(); });
 afterAll(async () => { await app.stop(); });
 
 const saved = (page: Page) => page.waitForTimeout(700);
-const highlight = async (page: Page) => {
-  await page.locator("#ed").scrollIntoViewIfNeeded(); await page.waitForTimeout(500);
-  const b = (await page.locator("#ed").boundingBox())!;
-  await page.mouse.move(b.x + 40, b.y + 40); await page.mouse.down(); await page.mouse.move(b.x + 160, b.y + 120, { steps: 6 }); await page.mouse.up();
-};
 const pixels = (page: Page) => page.evaluate(() => {
   const c = document.querySelector("#ed") as HTMLCanvasElement, d = c.getContext("2d")!;
   return { w: c.width, h: c.height, marked: [...d.getImageData(Math.round(c.width * 0.33), Math.round(c.height * 0.35), 1, 1).data], plain: [...d.getImageData(c.width - 5, c.height - 5, 1, 1).data] };

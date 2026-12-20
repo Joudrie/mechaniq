@@ -104,3 +104,10 @@ export async function phoneWithAi(browser: Browser, reply: { status?: number; bo
   return { phone, sent };
 }
 export const reply = (answer: unknown) => ({ body: { stop_reason: "end_turn", usage: { input_tokens: 3000, output_tokens: 1500 }, content: [{ type: "text", text: JSON.stringify(answer) }] } });
+
+/** Draws one stroke across the upper left of the photo. */
+export const highlight = async (page: Page) => {
+  await page.locator("#ed").scrollIntoViewIfNeeded(); await page.waitForTimeout(500);
+  const b = (await page.locator("#ed").boundingBox())!;
+  await page.mouse.move(b.x + 40, b.y + 40); await page.mouse.down(); await page.mouse.move(b.x + 160, b.y + 120, { steps: 6 }); await page.mouse.up();
+};
