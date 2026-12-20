@@ -6,9 +6,9 @@ import { fakeFetch } from "../helpers.js";
 
 const html = readFileSync("site/index.html", "utf8");
 
-test("index.html asks for this exact diagnosis.js, so a phone never mixes an old one with a new page", () => {
-  const version = createHash("sha256").update(readFileSync("site/diagnosis.js")).digest("hex").slice(0, 8);
-  expect(html).toContain(`from './diagnosis.js?v=${version}'`);
+test.each(["diagnosis.js", "pdf.js"])("index.html asks for this exact %s, so a phone never mixes an old one with a new page", (file) => {
+  const version = createHash("sha256").update(readFileSync(`site/${file}`)).digest("hex").slice(0, 8);
+  expect(html).toContain(`from './${file}?v=${version}'`);
 });
 
 test("the app keeps no AI instructions, model name or answer format of its own", () => {

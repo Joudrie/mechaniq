@@ -18,7 +18,7 @@ describe("the progress tree", () => {
       await page.locator(`#list [data-tick="${next.id}"]`).click();
     }
     const left = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("#list [data-tick]")].filter((t) => t.getAttribute("aria-checked") !== "true").map((t) => t.dataset.tick!));
-    const software = ["labor", "samples", "keep", "brain", "short", "key", "photo", "login", "signal", "owner", "page", "fix", "tap", "history", "three"];
+    const software = ["labor", "samples", "keep", "brain", "short", "key", "photo", "login", "signal", "owner", "page", "fix", "tap", "history", "pdf", "three"];
     expect(software.filter((id) => left.includes(id))).toEqual(WAIT_ON_PEOPLE);
     expect(left).toContain("book");
     expect(errors).toEqual([]);
