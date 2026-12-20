@@ -2,18 +2,22 @@
   "updated": "2026-12-20",
   "done": {
     "labor": "2026-12-20",
-    "samples": "2026-12-20"
+    "samples": "2026-12-20",
+    "keep": "2026-12-20"
   },
   "gamePlan": {
-    "title": "Get to gate 1",
-    "intro": "Four rounds of software. Round 1 is already live. Do them in order, because each one makes the next one safer.",
+    "title": "Software first",
+    "intro": "Seven rounds of software, no car needed. Do them in order, because each one makes the next one safer.",
     "rounds": [
       { "name": "Stop bad estimates", "steps": ["labor", "samples"], "check": "Open the app, tap Try an example, then Diagnose. It should ask for your labor rate and say Sample next to the total." },
-      { "name": "Never lose a job", "steps": ["keep"], "check": "Start a job with a photo, close the app and open it again. Everything should still be there." },
+      { "name": "Never lose a job", "steps": ["keep"], "check": "Tap Try an example, then Diagnose. Close the app and open it again. The car, the problem and the estimate should still be there." },
       { "name": "Test the real app", "steps": ["brain"], "check": "Nothing to try on your phone. Ask Claude to show you the example job passing from start to text." },
-      { "name": "Shorter answer", "steps": ["short"], "check": "Do one job with one hand. Tell Claude anything you had to scroll to find." }
+      { "name": "Shorter answer", "steps": ["short"], "check": "Do one job with one hand. Tell Claude anything you had to scroll to find." },
+      { "name": "Hide the AI key", "steps": ["key"], "check": "Open the app on a phone that never had the setup link. Real AI should work without one." },
+      { "name": "Photo in the answer", "steps": ["photo"], "check": "Run a job with a photo. Your marked photo should sit at the top of the answer." },
+      { "name": "Weak-signal mode", "steps": ["signal"], "check": "Turn on airplane mode and open the app. It should load and tell you the job is waiting." }
     ],
     "yours": ["book", "line"],
-    "after": "Hide the AI key is first after gate 1, because it needs a server. Until then, don't share the setup link with anyone."
+    "after": "Hide the AI key needs a server, so Claude asks before making anything that costs money. Until it ships, don't share the setup link with anyone."
   }
 }

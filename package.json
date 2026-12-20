@@ -8,6 +8,7 @@
   },
   "scripts": {
     "test": "vitest run",
+    "test:app": "vitest run --config vitest.app.config.ts",
     "typecheck": "tsc --noEmit",
     "diagnose": "tsx phase0/run.ts",
     "sheet": "tsx phase0/sheet.ts",
@@ -22,6 +23,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "playwright-core": "^1.66.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"

@@ -1,0 +1,78 @@
+import { createServer, type Server } from "node:http";
+import { readFile } from "node:fs/promises";
+import { extname, join, normalize } from "node:path";
+import { fileURLToPath } from "node:url";
+import type { AddressInfo } from "node:net";
+import { chromium, type Browser, type BrowserContext, type Page } from "playwright-core";
+
+const SITE = fileURLToPath(new URL("../../site/", import.meta.url));
+const TYPES: Record<string, string> = { ".html": "text/html", ".json": "application/json", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+
+export async function startApp(): Promise<{ browser: Browser; url: string; stop: () => Promise<void> }> {
+  const server: Server = createServer(async (req, res) => {
+    const path = normalize(new URL(req.url ?? "/", "http://x").pathname).replace(/\/$/, "/index.html");
+    try {
+      const body = await readFile(join(SITE, path));
+      res.writeHead(200, { "content-type": TYPES[extname(path)] ?? "application/octet-stream" }).end(body);
+    } catch {
+      res.writeHead(404).end();
+    }
+  });
+  await new Promise<void>((ok) => server.listen(0, "127.0.0.1", ok));
+  const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" });
+  return {
+    browser,
+    url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/`,
+    stop: async () => {
+      await browser.close();
+      await new Promise((ok) => server.close(ok));
+    },
+  };
+}
+
+/** A fresh phone. NHTSA is answered here, so tests never touch the network. `signal: false` is a dead spot. */
+export async function newPhone(browser: Browser, opts: { signal?: boolean } = {}): Promise<{ phone: BrowserContext; setSignal: (on: boolean) => void }> {
+  let on = opts.signal ?? true;
+  const phone = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+  const json = (body: unknown) => ({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body) });
+  await phone.route(/^https:/, (route) => {
+    const url = route.request().url();
+    if (!on) return route.abort();
+    if (url.includes("GetModelsForMakeYear")) return route.fulfill(json({ Results: [{ Model_Name: "Corolla" }, { Model_Name: "Yaris" }] }));
+    if (url.includes("recallsByVehicle")) return route.fulfill(json({ results: [{ NHTSACampaignNumber: "10V999000", Component: "SERVICE BRAKES, HYDRAULIC", Summary: "Test recall." }] }));
+    if (url.includes("complaintsByVehicle")) return route.fulfill(json({ results: [] }));
+    return route.abort();
+  });
+  return { phone, setSignal: (v) => void (on = v) };
+}
+
+export async function openApp(phone: BrowserContext, url: string): Promise<{ page: Page; errors: string[] }> {
+  const page = await phone.newPage();
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(url);
+  await page.waitForTimeout(400);
+  return { page, errors };
+}
+
+export async function runExample(page: Page): Promise<void> {
+  await page.locator("#example").click();
+  await page.waitForFunction(() => (document.querySelector("#model") as HTMLSelectElement).value === "Yaris");
+  await page.locator("#go").click();
+  await page.locator("#estimate").waitFor({ state: "visible" });
+}
+
+export const ownerText = async (page: Page): Promise<string> => decodeURIComponent(((await page.locator("#sms").getAttribute("href")) ?? "").split("body=")[1] ?? "");
+
+/** A 400 x 300 orange JPEG, made in the page so the repo holds no photo. */
+export async function takePhoto(page: Page): Promise<void> {
+  const b64 = await page.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = 400; c.height = 300;
+    const x = c.getContext("2d")!;
+    x.fillStyle = "#e07020"; x.fillRect(0, 0, 400, 300);
+    return c.toDataURL("image/jpeg").split(",")[1]!;
+  });
+  await page.locator("#fLib").setInputFiles({ name: "brake.jpg", mimeType: "image/jpeg", buffer: Buffer.from(b64, "base64") });
+  await page.locator("#edWrap").waitFor({ state: "visible" });
+}

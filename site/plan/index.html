@@ -122,7 +122,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 <div class="bar"><div class="wrap"><b>MECHAN</b>IQ</div></div>
 <div class="wrap">
   <h1>Road to the first paid shop</h1>
-  <p>Four paths, three gates. A gate opens when every path above it is done.</p>
+  <p>Four paths, three gates. Software steps keep going. Only shop steps wait at a gate.</p>
   <div class="meter"><div class="t" role="progressbar" aria-label="Steps done" aria-valuemin="0" id="pb"><i id="pf"></i></div><b class="num" id="pt"></b></div>
   <h2>Do next</h2>
   <div class="next" id="next"></div>
@@ -223,7 +223,7 @@ const N=[
   done:'A visit is booked and you have their answers written down.',
   say:'Hey, the estimate app is working as a prototype. Could I stop by for 20 minutes this week to ask a few questions and watch how you write one up now?'},
 
- {id:'key',p:0,l:1,r:0,t:'Hide the AI key',w:'Claude',s:'Medium',i:'key',
+ {id:'key',p:0,l:1,r:0,t:'Hide the AI key',w:'Claude',s:'Medium',i:'key',needs:['brain'],
   why:'The setup link carries your AI key inside it. Anyone who gets that link can spend your money.',
   do:['Move the key to a small server. Phones talk to the server.','Set a daily spending limit for each shop.','Delete the old key.'],
   done:'No phone holds the key, and checks stop at the daily limit.',
@@ -252,7 +252,7 @@ const N=[
   do:['Run all 20 cars through it.','You mark each answer right or wrong.','Pass means the right cause is in the top 3 at least 80% of the time, and it is never highly confident and wrong.','If it fails, fix the worst type of problem and run it again.'],
   done:'The report says PASS and shows the cost per check.',
   say:REPO+'run the Phase 0 accuracy test on my 20 cases. Tell me the estimated cost before starting. Then show me the score, which problem types it gets wrong, and the real cost per check.'},
- {id:'photo',p:2,l:1,r:0,t:'Photo in the answer',w:'Claude',s:'Small',i:'cam',
+ {id:'photo',p:2,l:1,r:0,t:'Photo in the answer',w:'Claude',s:'Small',i:'cam',needs:['short'],
   why:'Seeing your own marked photo beside the cause is the moment people will remember. The answer leaves it out today.',
   do:['Put the marked photo at the top of the answer.','Name the part it found right under the photo.','Use the same photo on the owner page.'],
   done:'One screenshot of the answer explains the whole app.',
@@ -273,7 +273,7 @@ const N=[
   done:'You can text one link to an owner and it makes sense without you.',
   say:REPO+'write a one-page site for shop owners: my 60-second video, one sentence on what it does, the accuracy score with how it was measured, and one contact button. Only use real numbers. Follow docs/design/ui-principles.md.'},
 
- {id:'fix',p:0,l:2,r:0,t:'Record the real fix',w:'Claude',s:'Medium',i:'wrench',
+ {id:'fix',p:0,l:2,r:0,t:'Record the real fix',w:'Claude',s:'Medium',i:'wrench',needs:['owner'],
   why:'This measures accuracy on real cars and slowly builds the shop\'s own labor times.',
   do:['After the repair, ask one thing: was it right?','If not, take the real cause by voice or tap.','Ask for the actual hours.'],
   done:'Every pilot job ends with right or wrong, and the real hours.',
@@ -332,7 +332,8 @@ async function sync(){try{const r=await fetch('progress.json',{cache:'no-cache'}
 merge();
 {const m=/^#p=([a-z.]*)$/.exec(location.hash);if(m){const ids=m[1].split('.').filter(i=>by[i]);for(const i of ids)mine[i]=true;merge();save();history.replaceState(null,'',location.pathname+location.search);$('#note').textContent=`Loaded ${ids.length} finished step${ids.length===1?'':'s'} from your backup link.`}}
 const inL=l=>N.filter(n=>n.l===l), gateOpen=l=>l<0||(inL(l).every(n=>done.has(n.id))&&gateOpen(l-1));
-const blockers=n=>{const b=(n.needs||[]).filter(i=>!done.has(i)).map(i=>by[i]);if(!gateOpen(n.l-1)){const g=Array.from({length:n.l},(_,i)=>i).find(i=>!gateOpen(i));return inL(g).filter(x=>!done.has(x.id))}return b};
+// Software waits only on the steps it names in needs. Steps that need a person at a shop also wait for the gate.
+const blockers=n=>{const b=(n.needs||[]).filter(i=>!done.has(i)).map(i=>by[i]);if(n.w!=='Claude'&&!gateOpen(n.l-1)){const g=Array.from({length:n.l},(_,i)=>i).find(i=>!gateOpen(i));return inL(g).filter(x=>!done.has(x.id))}return b};
 const state=n=>done.has(n.id)?'done':blockers(n).length?'locked':'ready';
 const who=n=>n.w==='You'?'You':n.w==='Both'?'You + Claude':'Claude';
 const lane=n=>n===BOSS?'var(--yel)':PATHS[n.p][2];
@@ -343,9 +344,9 @@ const SEG=[['#vTree','tree'],['#vList','list'],['#vPlan','plan']];
 function render(){
  const total=ALL.length;
  $('#pt').textContent=`${done.size} of ${total}`;$('#pf').style.width=done.size/total*100+'%';$('#pb').setAttribute('aria-valuemax',total);$('#pb').setAttribute('aria-valuenow',done.size);
- const pick=k=>ORDER[k].map(i=>by[i]).find(n=>state(n)==='ready'), a=pick('Claude'), b=pick('You');
+ const ready=k=>ORDER[k].map(i=>by[i]).filter(n=>state(n)==='ready'), soft=ready('Claude').slice(0,2), nx=soft.length?soft:ready('You').slice(0,1);
  $('#next').innerHTML=done.has('paid')?'<div class="nx"><span><small>You did it</small><b>Take the case study to five more shops, or put it at the top of every job application.</b></span></div>'
-  :[[a,'Claude builds'],[b,'You do']].filter(x=>x[0]).map(([n,t])=>`<button type="button" class="nx" data-id="${n.id}"><span><small>${n.w==='Both'?'You and Claude':t}</small><b>${esc(n.t)}</b></span>${ic('go')}</button>`).join('');
+  :nx.map(n=>`<button type="button" class="nx" data-id="${n.id}"><span><small>${n.w==='Both'?'You and Claude':n.w==='You'?'You do':'Software'}</small><b>${esc(n.t)}</b></span>${ic('go')}</button>`).join('');
  // tree
  let h=`<svg class="w" id="w" aria-hidden="true"></svg><div class="lanes">${PATHS.map((p,i)=>{const m=N.filter(n=>n.p===i);return `<div class="lane" style="--c:${p[2]}">${p[1]}<span>${m.filter(n=>done.has(n.id)).length}/${m.length}</span></div>`}).join('')}</div>`;
  LEVELS.forEach((L,l)=>{const ns=inL(l),rows=Math.max(...ns.map(n=>n.r))+1;
@@ -359,7 +360,7 @@ function render(){
  const g=base.gamePlan;
  $('#plan').innerHTML=!g?'<p>The game plan loads when you are online.</p>':`<div class="gp"><h2>${esc(g.title)}</h2><p>${esc(g.intro)}</p></div>`+g.rounds.map((x,i)=>{const ns=x.steps.map(id=>by[id]).filter(Boolean),ok=ns.every(n=>done.has(n.id));
   return `<section class="lv"><header><h2>Round ${i+1}: ${esc(x.name)}</h2><p>${ok?'Live now':'Claude builds'}</p></header>${ns.map(rowLi).join('')}<div class="chk"><p class="small"><b>Check it yourself</b>${esc(x.check)}</p>${ok?'':`<button class="btn" type="button" data-say="In my repo Joudrie/mechaniq, do round ${i+1} of the game plan in site/plan/progress.json. The steps are in site/plan/index.html. When it ships, add the finished steps to progress.json.">Copy what to tell Claude</button>`}</div></section>`}).join('')
-  +`<section class="lv"><header><h2>Your part</h2><p>Do these while Claude builds</p></header>${g.yours.map(id=>by[id]).filter(Boolean).map(rowLi).join('')}</section>`+(g.after?`<p>${esc(g.after)}</p>`:'');
+  +`<section class="lv"><header><h2>Shop steps</h2><p>These don't hold up the software</p></header>${g.yours.map(id=>by[id]).filter(Boolean).map(rowLi).join('')}</section>`+(g.after?`<p>${esc(g.after)}</p>`:'');
  $('#board').hidden=view!=='tree';$('#list').hidden=view!=='list';$('#plan').hidden=view!=='plan';
  for(const [i,v] of SEG)$(i).setAttribute('aria-pressed',view===v);
  wires();
@@ -374,7 +375,7 @@ function wires(){
  LEVELS.forEach((L,l)=>{PATHS.forEach((p,pi)=>{
   const ns=inL(l).filter(n=>n.p===pi).sort((a,b)=>a.r-b.r), open=gateOpen(l-1);
   ns.forEach((n,i)=>{const a=el(n.id),prev=ns[i-1];
-   if(!prev)add(`M${X[pi]} ${l?gate(l-1).b:top.b}V${a.t}`,open,p[2]);else add(`M${X[pi]} ${el(prev.id).b}V${a.t}`,done.has(prev.id),p[2])});
+   if(!prev)add(`M${X[pi]} ${l?gate(l-1).b:top.b}V${a.t}`,open||state(n)!=='locked',p[2]);else add(`M${X[pi]} ${el(prev.id).b}V${a.t}`,done.has(prev.id),p[2])});
   const last=ns[ns.length-1];add(`M${X[pi]} ${el(last.id).b}V${gate(l).t}`,done.has(last.id),p[2]);
  })});
  add(`M${o.width/2} ${gate(2).b}V${R(T.querySelector('.boss')).t}`,gateOpen(2),'var(--yel)');
