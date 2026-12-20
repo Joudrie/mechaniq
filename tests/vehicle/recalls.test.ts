@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { fetchRecalls } from "../../src/vehicle/recalls.js";
+import { fetchRecalls } from "../../site/diagnosis.js";
 import { fakeFetch } from "../helpers.js";
 
 const yaris = { year: 2010, make: "TOYOTA", model: "Yaris" };
@@ -22,15 +22,15 @@ test("encodes models with spaces", async () => {
   expect(fetchFn.mock.calls[0][0]).toContain("model=F-150+Super+Duty");
 });
 
-test("network failure gives an empty list", async () => {
+test("no connection gives null, not an empty list", async () => {
   const fetchFn = vi.fn().mockRejectedValue(new Error("offline")) as unknown as typeof fetch;
-  expect(await fetchRecalls(yaris, fetchFn)).toEqual([]);
+  expect(await fetchRecalls(yaris, fetchFn)).toBeNull();
 });
 
-test("HTTP 500 gives an empty list", async () => {
-  expect(await fetchRecalls(yaris, fakeFetch({}, { ok: false, status: 500 }))).toEqual([]);
+test("an error page gives null, not an empty list", async () => {
+  expect(await fetchRecalls(yaris, fakeFetch({}, { ok: false, status: 500 }))).toBeNull();
 });
 
-test("missing results field gives an empty list", async () => {
-  expect(await fetchRecalls(yaris, fakeFetch({ Count: 0 }))).toEqual([]);
+test("a real empty answer gives an empty list", async () => {
+  expect(await fetchRecalls(yaris, fakeFetch({ Count: 0, results: [] }))).toEqual([]);
 });

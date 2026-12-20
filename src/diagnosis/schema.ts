@@ -15,7 +15,8 @@ export type DiagnosisInput = {
   where: string[];
   symptom: string;
   codes: string[];
-  recalls: Recall[];
+  /** Null when NHTSA couldn't be reached, which is not the same as none. */
+  recalls: Recall[] | null;
   complaints: { car: string; list: Complaint[] } | null;
   photos: PreparedImage[];
 };

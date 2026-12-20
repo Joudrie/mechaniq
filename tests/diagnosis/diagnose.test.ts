@@ -54,6 +54,11 @@ describe("the request", () => {
     for (const s of ["VIN: not given", "Mileage: unknown", "Scanner codes: none", "None tapped", "complaints to NHTSA: not available", "No photos"]) expect(text).toContain(s);
   });
 
+  test("never says there are no recalls when NHTSA couldn't be reached", () => {
+    expect(textOf({ ...base, recalls: null })).toMatch(/Open recalls .*not available/);
+    expect(textOf({ ...base, recalls: [] })).toMatch(/Open recalls .*none found/);
+  });
+
   test("lists recalls, and the owner complaints that match what was tapped", () => {
     const text = textOf({
       ...base,

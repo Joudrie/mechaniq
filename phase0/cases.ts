@@ -1,9 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { AREAS, makeName, SYM, WHEN, WHERE, type fetchComplaints } from "../site/diagnosis.js";
+import { AREAS, makeName, SYM, WHEN, WHERE, type fetchComplaints, type fetchRecalls } from "../site/diagnosis.js";
 import type { prepareImage } from "../src/images/prepare.js";
 import type { DiagnosisInput } from "../src/diagnosis/schema.js";
-import type { fetchRecalls } from "../src/vehicle/recalls.js";
 import type { decodeVin, VehicleInfo } from "../src/vehicle/vin.js";
 
 /** One car whose fix is already known. `actualFix` is for grading only and never reaches the AI. */

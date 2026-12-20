@@ -3,9 +3,8 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { loadCase, toDiagnosisInput } from "../../phase0/cases.js";
-import { fetchComplaints } from "../../site/diagnosis.js";
+import { fetchComplaints, fetchRecalls } from "../../site/diagnosis.js";
 import { requestFor } from "../../src/diagnosis/diagnose.js";
-import { fetchRecalls } from "../../src/vehicle/recalls.js";
 import { decodeVin } from "../../src/vehicle/vin.js";
 import { newPhone, nhtsa, openApp, ownerText, phoneWithAi, reply, startApp, takePhoto, VIN } from "./harness.js";
 

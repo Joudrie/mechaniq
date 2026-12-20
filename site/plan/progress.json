@@ -6,7 +6,8 @@
     "keep": "2026-12-20",
     "brain": "2026-12-20",
     "short": "2026-12-20",
-    "photo": "2026-12-20"
+    "photo": "2026-12-20",
+    "signal": "2026-12-20"
   },
   "gamePlan": {
     "title": "Software first",
@@ -18,7 +19,7 @@
       { "name": "Shorter answer", "steps": ["short"], "check": "Do one job with one hand. Tell Claude anything you had to scroll to find." },
       { "name": "Hide the AI key", "steps": ["key"], "check": "Open the app on a phone that never had the setup link. Real AI should work without one." },
       { "name": "Photo in the answer", "steps": ["photo"], "check": "Run a job with a photo and highlight a part. The answer should open on that part of the photo. Tap it to see the whole photo." },
-      { "name": "Weak-signal mode", "steps": ["signal"], "check": "Turn on airplane mode and open the app. It should load and tell you the job is waiting." }
+      { "name": "Weak-signal mode", "steps": ["signal"], "check": "Open the app once with signal. Then turn on airplane mode and open it again. It should load, say No signal, and let you fill in a whole job." }
     ],
     "yours": ["book", "line"],
     "after": "Hide the AI key needs a server, so Claude asks before making anything that costs money. Until it ships, don't share the setup link with anyone."

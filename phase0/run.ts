@@ -2,11 +2,10 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
-import { fetchComplaints } from "../site/diagnosis.js";
+import { fetchComplaints, fetchRecalls } from "../site/diagnosis.js";
 import { diagnose, INSTRUCTIONS, type DiagnosisResult } from "../src/diagnosis/diagnose.js";
 import type { DiagnosisInput } from "../src/diagnosis/schema.js";
 import { prepareImage } from "../src/images/prepare.js";
-import { fetchRecalls } from "../src/vehicle/recalls.js";
 import { decodeVin } from "../src/vehicle/vin.js";
 import { listCases, loadCase, toDiagnosisInput, type CaseDeps, type Variant } from "./cases.js";
 
