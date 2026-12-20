@@ -200,6 +200,10 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
 .edesc{font-size:13px;font-weight:600;color:var(--muted);margin:4px 0 0}
 .linkbtn:disabled{opacity:.45;cursor:default}
 .panel .linkbtn{min-height:44px}
+.resume{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+.resume p{margin:0}
+@media (max-width:340px){#year{padding-left:8px;padding-right:32px;background-position:right 8px center}}
+p.card.err{margin-top:0}
 .ask{margin:0 0 16px;padding:16px}
 .askrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .ask .linkbtn{min-height:48px;margin-bottom:-8px}
@@ -241,6 +245,8 @@ textarea.copy{font:600 13px/1.45 "IBM Plex Mono",monospace;min-height:220px}
 <main>
 <div data-view="new" class="col">
   <div class="proto"><span id="modeTxt"></span><button class="linkbtn" id="example" type="button">Try an example</button></div>
+  <div class="card resume" id="resume" hidden><p><b>Your last job</b><br><span class="small" id="resumeTxt"></span></p><button class="btn" id="resumeNew" type="button">New job</button></div>
+  <p class="card err" id="noSave" role="alert" hidden>This phone isn't saving the job. Send the estimate before you close the app.</p>
 
   <section class="card" aria-labelledby="h-car">
     <h2 id="h-car" class="sh"><span class="n" id="n-car" data-n="1" aria-hidden="true">1</span>Car</h2>
@@ -571,7 +577,7 @@ $('#talk').onclick = () => {
   try { rec.start(); setTalk(true); show($('#talkNote'), 'Listening. Say what the customer told you, then tap Stop.'); }
   catch { rec = null; box.focus(); show($('#talkNote'), 'Tap the mic on your keyboard and talk.'); }
 };
-let modelReq = 0, recalls = [], recallKey = '', recallP = Promise.resolve(), complaints = null, complaintsCar = '';
+let modelReq = 0, kept = null, recalls = [], recallKey = '', recallP = Promise.resolve(), complaints = null, complaintsCar = '';
 const carDone = () => !!(yearSel.value && makeSel.value && (modelSel.value === '__other' ? $('#modelTxt').value.trim() : modelSel.value));
 function badge(k, on) { const b = $('#n-' + k); if (b.classList.contains('done') === on) return; b.classList.toggle('done', on); b.innerHTML = on ? CHECK : b.dataset.n; }
 function refresh() {
@@ -586,6 +592,7 @@ function refresh() {
     prob ? esc(pick.areas.length ? pick.areas.map(areaName).join(' + ') : 'Described') : miss("Tap what's wrong"),
     n ? `${n} photo${n > 1 ? 's' : ''}` : miss('No photo')
   ].join(' · ');
+  queueSave();
 }
 function carText() {
   const model = modelSel.value === '__other' ? $('#modelTxt').value.trim() : modelSel.value;
@@ -595,7 +602,7 @@ async function loadModels(pick) {
   const y = yearSel.value, mk = makeSel.value, id = ++modelReq;
   modelSel.innerHTML = ''; show($('#modelNote'));
   if (!y || !mk) { modelSel.add(new Option('Pick year and make first', '')); modelSel.disabled = true; $('#modelTxt').hidden = true; refresh(); return; }
-  modelSel.add(new Option('Loading models…', '')); modelSel.disabled = true;
+  modelSel.add(new Option(pick || 'Loading models…', pick || '')); modelSel.disabled = true; $('#modelTxt').hidden = true; refresh();
   let names = [];
   try {
     const r = await fetch(`https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMakeYear/make/${encodeURIComponent(mk)}/modelyear/${y}?format=json`);
@@ -624,7 +631,9 @@ function loadRecalls() {
   const box = $('#recalls'), key = [y, mk, md].join('|');
   if (!y || !mk || !md) { recalls = []; complaints = null; recallKey = ''; box.hidden = true; return recallP = Promise.resolve(); }
   if (key === recallKey) return recallP;
-  recallKey = key; complaints = null;
+  recallKey = key;
+  const had = kept?.key === key ? kept : null; // looked up before the app was closed
+  recalls = had ? had.recalls : []; complaints = had ? had.complaints : null; if (had) complaintsCar = had.complaintsCar;
   const qs = `make=${encodeURIComponent(mk)}&model=${encodeURIComponent(md)}&modelYear=${y}`;
   // NHTSA files some trucks under another name (Silverado is "Silverado 1500"), so try that when the plain name finds nothing.
   const getC = m => fetch(`https://api.nhtsa.gov/complaints/complaintsByVehicle?make=${encodeURIComponent(mk)}&model=${encodeURIComponent(m)}&modelYear=${y}`).then(r => r.json()).catch(() => ({}));
@@ -636,7 +645,7 @@ function loadRecalls() {
     complaints = d.results.map(x => ({ comp: String(x.components || ''), text: String(x.summary || '').replace(/\s+/g, ' ').trim(), date: String(x.dateComplaintFiled || '') }))
       .filter(x => x.text).sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
   })();
-  return recallP = Promise.all([fetchRecalls(key, qs, box), cP]);
+  return recallP = Promise.all([fetchRecalls(key, qs, box), cP]).then(queueSave);
 }
 async function fetchRecalls(key, qs, box) {
   box.hidden = false; box.innerHTML = '<p class="small" style="margin:0;font-weight:600">Checking open recalls with NHTSA…</p>';
@@ -650,7 +659,7 @@ async function fetchRecalls(key, qs, box) {
       : '<p class="small" style="margin:0;font-weight:600">No recalls on record for this model (NHTSA).</p>';
   } catch {
     if (key !== recallKey) return;
-    recalls = []; box.innerHTML = '<p class="small" style="margin:0;font-weight:600">Couldn\'t reach NHTSA for recalls right now.</p>';
+    box.innerHTML = '<p class="small" style="margin:0;font-weight:600">Couldn\'t reach NHTSA for recalls right now.</p>';
   }
 }
 $('#vin').addEventListener('input', async () => {
@@ -681,8 +690,8 @@ const fTake = $('#fTake'), fLib = $('#fLib');
 const S = { photos: [], sel: -1, replaceAt: null, result: null, chosen: [], est: [], input: null, jobId: null, partsOnly: false };
 $('#take').onclick = () => { S.replaceAt = null; fTake.click(); };
 $('#lib').onclick = () => { S.replaceAt = null; fLib.click(); };
-$('#undo').onclick = () => { const p = S.photos[S.sel]; if (p?.strokes.length) { p.strokes.pop(); drawEd(); } };
-$('#rmPhoto').onclick = () => { const p = S.photos[S.sel]; if (!p) return; URL.revokeObjectURL(p.url); S.photos.splice(S.sel, 1); S.sel = Math.min(S.sel, S.photos.length - 1); renderPhotos(); };
+$('#undo').onclick = () => { const p = S.photos[S.sel]; if (p?.strokes.length) { p.strokes.pop(); drawEd(); queueSave(); } };
+$('#rmPhoto').onclick = () => { const p = S.photos[S.sel]; if (!p) return; URL.revokeObjectURL(p.url); idb('photos', 'readwrite', o => o.delete(p.id)).catch(() => {}); S.photos.splice(S.sel, 1); S.sel = Math.min(S.sel, S.photos.length - 1); renderPhotos(); };
 for (const f of [fTake, fLib]) f.addEventListener('change', async () => {
   const files = [...f.files]; f.value = ''; show($('#photoErr'));
   for (const file of files) {
@@ -695,8 +704,9 @@ async function addPhoto(file) {
   try { await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; }); }
   catch { URL.revokeObjectURL(url); show($('#photoErr'), "That photo couldn't be opened. On iPhone: Settings → Camera → Formats → Most Compatible, then retake it."); return; }
   const k = Math.min(1, 1568 / Math.max(img.naturalWidth, img.naturalHeight));
-  const p = { img, url, w: Math.round(img.naturalWidth * k), h: Math.round(img.naturalHeight * k), strokes: [] };
-  if (S.replaceAt != null && S.photos[S.replaceAt]) { URL.revokeObjectURL(S.photos[S.replaceAt].url); S.photos[S.replaceAt] = p; S.sel = S.replaceAt; }
+  const p = { id: 'p' + Date.now() + Math.random().toString(36).slice(2, 7), img, url, w: Math.round(img.naturalWidth * k), h: Math.round(img.naturalHeight * k), strokes: [] };
+  keepPhoto(p);
+  if (S.replaceAt != null && S.photos[S.replaceAt]) { const old = S.photos[S.replaceAt]; URL.revokeObjectURL(old.url); idb('photos', 'readwrite', o => o.delete(old.id)).catch(() => {}); S.photos[S.replaceAt] = p; S.sel = S.replaceAt; }
   else { S.photos.push(p); S.sel = S.photos.length - 1; }
   S.replaceAt = null; renderPhotos();
 }
@@ -726,7 +736,7 @@ const pt = e => { const r = cv.getBoundingClientRect(), p = S.photos[S.sel]; ret
 const redraw = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; drawEd(); }); };
 cv.addEventListener('pointerdown', e => { if (S.sel < 0) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch {} cur = [pt(e)]; S.photos[S.sel].strokes.push(cur); redraw(); });
 cv.addEventListener('pointermove', e => { if (!cur) return; cur.push(pt(e)); redraw(); });
-const endStroke = () => { cur = null; redraw(); };
+const endStroke = () => { cur = null; redraw(); queueSave(); };
 cv.addEventListener('pointerup', endStroke); cv.addEventListener('pointercancel', endStroke);
 
 /* ---------- diagnose: Claude when this phone has the shop key, samples otherwise ---------- */
@@ -1119,6 +1129,7 @@ function renderTotals() {
     ${S.est.length > 1 ? '<div><span><b>All problems together</b></span><span></span></div>' : ''}${rows.map(([a, b]) => `<div><span>${esc(a)}</span><span class="num">${esc(money(b))}</span></div>`).join('')}
     <p class="small muted" style="font-weight:600;margin:8px 0">${rateText()}</p></details>`;
   rateGate(t);
+  queueSave();
 }
 
 /* ---------- text / copy / recent ---------- */
@@ -1179,16 +1190,24 @@ function resetJob() {
   for (const p of S.photos) URL.revokeObjectURL(p.url);
   Object.assign(S, { photos: [], sel: -1, result: null, chosen: [], est: [], input: null, jobId: null, partsOnly: false });
   renderPhotos(); $('#result').hidden = $('#estimate').hidden = $('#copyBox').hidden = true; show($('#sendOk')); $('#go').textContent = 'Diagnose'; $('#act').classList.remove('after'); show($('#goErr'));
+  $('#resume').hidden = true; kept = null; saveNow();
 }
-$('#newJob').onclick = () => { resetJob(); scrollTo(0, 0); };
-$('#example').onclick = async () => {
+const freshJob = () => { resetJob(); scrollTo(0, 0); };
+// A job that was texted or copied is safe under Recent. Anything else takes a second tap to throw away.
+function sure(b, go) {
+  if (!hasWork() || S.jobId || b.dataset.sure === '1') { clearTimeout(b.t); b.dataset.sure = ''; if (b.dataset.txt) b.textContent = b.dataset.txt; go(); return; }
+  b.dataset.txt = b.textContent; b.dataset.sure = '1'; b.textContent = 'Clear it?';
+  b.t = setTimeout(() => { b.dataset.sure = ''; b.textContent = b.dataset.txt; }, 4000);
+}
+for (const id of ['#newJob', '#resumeNew']) $(id).onclick = e => sure(e.currentTarget, freshJob);
+$('#example').onclick = e => sure(e.currentTarget, async () => {
   resetJob();
   yearSel.value = '2010'; makeSel.value = 'Toyota'; $('#miles').value = '142300'; $('#engine').value = '1.5L 4-cyl';
   pick.areas = ['brakes', 'leak']; pick.sym = { brakes: new Set(['Grinding']), leak: new Set(['Oil']) };
   pick.when.add('Cold start'); pick.when.add('When braking'); pick.where.add('Front left'); renderPick();
   $('#prob').value = 'Grinding from the front when braking, worse when cold. Also leaving oil spots in the driveway.';
   await loadModels('Yaris');
-};
+});
 function renderRecent() {
   const list = local.get('jobs', []);
   $('#recentNote').textContent = list.length ? 'Jobs you texted or copied from this phone.' : 'Nothing yet. Jobs show up here after you text or copy an estimate.';
@@ -1210,6 +1229,78 @@ $('#recent').addEventListener('click', e => {
   const id = b.closest('.job').dataset.id; local.set('jobs', local.get('jobs', []).filter(x => x.id !== id)); renderRecent();
 });
 
+/* ---------- keep the job: saved on this phone with every change, brought back when the app opens ---------- */
+const FIELDS = ['miles', 'engine', 'vin', 'prob', 'codes'];
+let ready = false, saveT = 0, dbP = null;
+const db = () => dbP ||= new Promise((ok, no) => {
+  const q = indexedDB.open('mechaniq', 1);
+  q.onupgradeneeded = () => { q.result.createObjectStore('job'); q.result.createObjectStore('photos'); };
+  q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); q.onblocked = () => no(new Error('blocked'));
+});
+async function idb(store, mode, fn) {
+  const t = (await db()).transaction(store, mode), q = fn(t.objectStore(store));
+  return new Promise((ok, no) => { t.oncomplete = () => ok(q?.result); t.onerror = t.onabort = () => no(t.error); });
+}
+const saveFailed = () => { $('#noSave').hidden = false; };
+function hasWork() {
+  return !!(yearSel.value || makeSel.value || pick.areas.length || S.photos.length || S.result || FIELDS.some(id => $('#' + id).value.trim()));
+}
+function snapshot() {
+  const i = readInput();
+  return { v: 1, at: Date.now(), ymm: i.ymm, fields: Object.fromEntries(FIELDS.map(id => [id, $('#' + id).value])), areas: i.areas, when: i.when, where: i.where,
+    photos: S.photos.map(p => ({ id: p.id, w: p.w, h: p.h, strokes: p.strokes.map(s => s.map(([x, y]) => [Math.round(x), Math.round(y)])) })), sel: S.sel,
+    result: S.result, chosen: S.chosen, est: S.est, input: S.input, jobId: S.jobId, partsOnly: S.partsOnly, nhtsa: recallKey ? { key: recallKey, recalls, complaints, complaintsCar } : kept };
+}
+function queueSave() { if (ready && !saveT) saveT = setTimeout(saveNow, 250); }
+async function saveNow() {
+  clearTimeout(saveT); saveT = 0; if (!ready) return;
+  try {
+    if (hasWork()) { const j = snapshot(); await idb('job', 'readwrite', o => o.put(j, 'now')); }
+    else { await idb('job', 'readwrite', o => o.delete('now')); await idb('photos', 'readwrite', o => o.clear()); }
+    $('#noSave').hidden = true;
+  } catch { saveFailed(); }
+}
+async function keepPhoto(p) {
+  try {
+    const c = document.createElement('canvas'); c.width = p.w; c.height = p.h; c.getContext('2d').drawImage(p.img, 0, 0, p.w, p.h);
+    const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.9));
+    const bytes = await blob.arrayBuffer(); // some iPhones won't store a Blob, all store bytes
+    await idb('photos', 'readwrite', o => o.put(bytes, p.id));
+  } catch { saveFailed(); }
+}
+async function bringBack() {
+  let j = null;
+  try { j = await idb('job', 'readonly', o => o.get('now')); } catch { saveFailed(); }
+  if (!j || j.v !== 1 || hasWork()) { ready = true; return; }
+  const { y, mk, md } = j.ymm; kept = j.nhtsa;
+  if (kept) ({ recalls, complaints, complaintsCar } = kept);
+  if (y && ![...yearSel.options].some(o => o.value === y)) yearSel.add(new Option(y, y));
+  if (mk && ![...makeSel.options].some(o => o.value === mk)) makeSel.add(new Option(mk, mk));
+  yearSel.value = y; makeSel.value = mk;
+  for (const id of FIELDS) $('#' + id).value = j.fields[id] || '';
+  pick.areas = j.areas.map(a => a.area); pick.sym = Object.fromEntries(j.areas.map(a => [a.area, new Set(a.sym)])); pick.when = new Set(j.when); pick.where = new Set(j.where);
+  let lost = 0;
+  for (const m of j.photos) {
+    try {
+      const bytes = await idb('photos', 'readonly', o => o.get(m.id)); if (!bytes) throw 0;
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' })), img = new Image();
+      await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; });
+      S.photos.push({ ...m, img, url });
+    } catch { lost++; }
+  }
+  S.sel = Math.min(Math.max(j.sel, 0), S.photos.length - 1);
+  if (lost) show($('#photoErr'), `${lost} photo${lost > 1 ? 's' : ''} from this job couldn't be brought back. Take ${lost > 1 ? 'them' : 'it'} again.`);
+  Object.assign(S, { result: j.result, chosen: j.chosen, est: j.est, input: j.input, jobId: j.jobId, partsOnly: j.partsOnly });
+  renderPick(); renderPhotos(); loadModels(md);
+  if (S.result) { renderResult(); renderEstimate(); $('#go').textContent = 'Diagnose again'; $('#act').classList.add('after'); }
+  const d = new Date(j.at), today = d.toDateString() === new Date().toDateString();
+  $('#resumeTxt').textContent = [[y, mk, md].filter(Boolean).join(' '), `saved ${d.toLocaleString([], today ? { hour: 'numeric', minute: '2-digit' } : { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`].filter(Boolean).join(', ');
+  $('#resume').hidden = false; ready = true;
+}
+// Phones close background apps without warning, so save the moment this one is hidden.
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
+addEventListener('pagehide', saveNow);
+
 /* ---------- views + start ---------- */
 const VIEWS = ['new', 'recent', 'settings'];
 function route() {
@@ -1226,7 +1317,7 @@ function route() {
 addEventListener('hashchange', route);
 $('#who').value = local.get('who', ''); $('#owner').value = local.get('owner', ''); $('#svc').value = local.get('svc', ''); $('#state').value = local.get('state', '');
 const saved = local.get('rates', null); fillRates(saved); $('#rLoc').value = saved?.location || '';
-renderPhotos(); renderPick(); route(); rateNote(); stateNote();
+renderPhotos(); renderPick(); route(); rateNote(); stateNote(); bringBack();
 fetch('rates.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(v => {
   shopRates = Array.isArray(v?.locations) ? v.locations.filter(x => x && typeof x.location === 'string') : [];
   $('#locs').innerHTML = shopRates.map(x => `<option value="${esc(x.location)}"></option>`).join('');
