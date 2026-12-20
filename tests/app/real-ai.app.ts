@@ -7,24 +7,12 @@ import { fetchComplaints } from "../../site/diagnosis.js";
 import { requestFor } from "../../src/diagnosis/diagnose.js";
 import { fetchRecalls } from "../../src/vehicle/recalls.js";
 import { decodeVin } from "../../src/vehicle/vin.js";
-import { newPhone, openApp, ownerText, startApp, takePhoto } from "./harness.js";
+import { newPhone, nhtsa, openApp, ownerText, phoneWithAi, reply, startApp, takePhoto, VIN } from "./harness.js";
 
 let app: Awaited<ReturnType<typeof startApp>>;
 beforeAll(async () => { app = await startApp(); });
 afterAll(async () => { await app.stop(); });
 
-const VIN = "JTDBT923X71012345";
-const NHTSA: [string, unknown][] = [
-  ["DecodeVinValues", { Results: [{ ModelYear: "2010", Make: "TOYOTA", Model: "Yaris", DisplacementL: "1.5", EngineCylinders: "4" }] }],
-  ["GetModelsForMakeYear", { Results: [{ Model_Name: "Corolla" }, { Model_Name: "Yaris" }] }],
-  ["recallsByVehicle", { results: [{ NHTSACampaignNumber: "10V999000", Component: "SERVICE BRAKES, HYDRAULIC", Summary: "Test recall." }] }],
-  ["complaintsByVehicle", { results: [
-    { components: "SERVICE BRAKES", summary: "Pads  wore out early", dateComplaintFiled: "01/02/2011" },
-    { components: "SERVICE BRAKES", summary: "Grinding at low speed", dateComplaintFiled: "03/04/2015" },
-    { components: "AIR BAGS", summary: "Light stays on", dateComplaintFiled: "03/04/2016" },
-  ] }],
-];
-const nhtsa = (url: string) => NHTSA.find(([part]) => url.includes(part))?.[1];
 const ANSWER = {
   partsInPhoto: [{ name: "Brake pad", observation: "Worn to the backing plate" }],
   problems: [{ problem: "Front brakes grinding", why: "Grinding only when braking.", confidence: "high", followUp: null, causes: [
@@ -34,23 +22,9 @@ const ANSWER = {
   vinNote: null,
 };
 
-async function phoneWithAi(reply: { status?: number; body: unknown }) {
-  const { phone } = await newPhone(app.browser);
-  const sent: { body: any; beta: string | undefined }[] = [];
-  const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
-  await phone.route(/nhtsa/, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify(nhtsa(r.request().url()) ?? {}) }));
-  await phone.route(/api\.anthropic\.com/, (r) => {
-    if (r.request().method() !== "OPTIONS") sent.push({ body: r.request().postDataJSON(), beta: r.request().headers()["anthropic-beta"] });
-    return r.fulfill({ status: reply.status ?? 200, contentType: "application/json", headers: cors, body: JSON.stringify(reply.body) });
-  });
-  await phone.addInitScript(() => { localStorage.setItem("mq.key", JSON.stringify("not-a-real-key")); localStorage.setItem("mq.rates", JSON.stringify({ laborRate: 100 })); });
-  return { phone, sent };
-}
-const reply = (answer: unknown) => ({ body: { stop_reason: "end_turn", usage: { input_tokens: 3000, output_tokens: 1500 }, content: [{ type: "text", text: JSON.stringify(answer) }] } });
-
 describe("a real job, with Claude's reply stood in", () => {
   it("asks the AI exactly what the accuracy test asks, then runs through to the owner's text", async () => {
-    const { phone, sent } = await phoneWithAi(reply(ANSWER));
+    const { phone, sent } = await phoneWithAi(app.browser, reply(ANSWER));
     const { page, errors } = await openApp(phone, app.url);
     await page.locator("#moreCar summary").click();
     await page.locator("#moreProb summary").click();
@@ -98,7 +72,7 @@ describe("a real job, with Claude's reply stood in", () => {
     ["a garbled answer", { body: { stop_reason: "end_turn", content: [{ type: "text", text: "hello" }] } }, "garbled"],
     ["a bad key", { status: 401, body: { error: { message: "bad key" } } }, "key"],
   ])("says what happened after %s, and keeps the job", async (_name, r, message) => {
-    const { phone } = await phoneWithAi(r);
+    const { phone } = await phoneWithAi(app.browser, r);
     const { page, errors } = await openApp(phone, app.url);
     await page.locator("#example").click();
     await page.waitForFunction(() => (document.querySelector("#model") as HTMLSelectElement).value === "Yaris");

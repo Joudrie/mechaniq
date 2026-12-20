@@ -77,3 +77,30 @@ export async function takePhoto(page: Page): Promise<void> {
   await page.locator("#fLib").setInputFiles({ name: "brake.jpg", mimeType: "image/jpeg", buffer: Buffer.from(b64, "base64") });
   await page.locator("#edWrap").waitFor({ state: "visible" });
 }
+
+export const VIN = "JTDBT923X71012345";
+const NHTSA: [string, unknown][] = [
+  ["DecodeVinValues", { Results: [{ ModelYear: "2010", Make: "TOYOTA", Model: "Yaris", DisplacementL: "1.5", EngineCylinders: "4" }] }],
+  ["GetModelsForMakeYear", { Results: [{ Model_Name: "Corolla" }, { Model_Name: "Yaris" }] }],
+  ["recallsByVehicle", { results: [{ NHTSACampaignNumber: "10V999000", Component: "SERVICE BRAKES, HYDRAULIC", Summary: "Test recall." }] }],
+  ["complaintsByVehicle", { results: [
+    { components: "SERVICE BRAKES", summary: "Pads  wore out early", dateComplaintFiled: "01/02/2011" },
+    { components: "SERVICE BRAKES", summary: "Grinding at low speed", dateComplaintFiled: "03/04/2015" },
+    { components: "AIR BAGS", summary: "Light stays on", dateComplaintFiled: "03/04/2016" },
+  ] }],
+];
+export const nhtsa = (url: string) => NHTSA.find(([part]) => url.includes(part))?.[1];
+/** A phone with AI on. Claude and NHTSA are stood in, and every request to Claude is kept in `sent`. */
+export async function phoneWithAi(browser: Browser, reply: { status?: number; body: unknown }) {
+  const { phone } = await newPhone(browser);
+  const sent: { body: any; beta: string | undefined }[] = [];
+  const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
+  await phone.route(/nhtsa/, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify(nhtsa(r.request().url()) ?? {}) }));
+  await phone.route(/api\.anthropic\.com/, (r) => {
+    if (r.request().method() !== "OPTIONS") sent.push({ body: r.request().postDataJSON(), beta: r.request().headers()["anthropic-beta"] });
+    return r.fulfill({ status: reply.status ?? 200, contentType: "application/json", headers: cors, body: JSON.stringify(reply.body) });
+  });
+  await phone.addInitScript(() => { localStorage.setItem("mq.key", JSON.stringify("not-a-real-key")); localStorage.setItem("mq.rates", JSON.stringify({ laborRate: 100 })); });
+  return { phone, sent };
+}
+export const reply = (answer: unknown) => ({ body: { stop_reason: "end_turn", usage: { input_tokens: 3000, output_tokens: 1500 }, content: [{ type: "text", text: JSON.stringify(answer) }] } });
