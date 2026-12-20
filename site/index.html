@@ -273,6 +273,7 @@ p.card.err{margin-top:0}
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
   <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3"/></symbol>
   <symbol id="i-login" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
 </svg>
 
@@ -373,6 +374,7 @@ p.card.err{margin-top:0}
     <div id="estProbs"></div>
     <p class="rule">Recommendation only. The owner sets the price; nobody quotes the customer from this.</p>
     <button class="btn" id="sendPhoto" type="button" style="width:100%;margin-top:8px" hidden><svg class="i"><use href="#i-camera"/></svg><span id="sendPhotoTxt"></span></button>
+    <button class="btn" id="sendPdf" type="button" style="width:100%;margin-top:8px"><svg class="i"><use href="#i-file"/></svg>Print or save as PDF</button>
     <div class="btns" style="margin-top:8px">
       <button class="btn" id="copy" type="button"><svg class="i"><use href="#i-copy"/></svg>Copy</button>
       <button class="btn" id="newJob" type="button">New job</button>
@@ -458,6 +460,7 @@ p.card.err{margin-top:0}
 <p class="card err" id="noLoad" role="alert" style="margin:16px" hidden>Mechaniq didn't finish loading. Check your signal, then reload the page.</p>
 <script type="module" onerror="document.getElementById('noLoad').hidden = false">
 import { AREAS, BETA, MAKES, PHOTO_QUALITY, PHOTO_SIDE, SYM, WHEN, WHERE, areaName, buildRequest, complaintsFor, costUsd, engineText, fetchComplaints, fetchRecalls, makeName, readAnswer, title } from './diagnosis.js?v=2973455b';
+import { estimatePdf, pdfName } from './pdf.js?v=e68c593a';
 {
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1287,6 +1290,13 @@ $('#sendPhoto').onclick = async () => {
   try { await navigator.share({ files: share.files, text: currentJob().text }); saveJob(); show($('#sendOk'), 'Shared with the photo. Saved in History.'); }
   catch (e) { if (e?.name !== 'AbortError') show($('#sendOk'), "This phone couldn't share the photo. Text owner still works."); }
 };
+/* ---------- the owner's page: one sheet to print, save or send ---------- */
+const pdfFile = (j, shots) => new File([estimatePdf(j, shots)], pdfName(j), { type: 'application/pdf' });
+$('#sendPdf').onclick = async () => {
+  if (stuck()) { addFound(); return; } if (held()) { askRate(); return; }
+  const { shots } = await prepShare();
+  if (await handOver(pdfFile(currentJob(), shots))) { saveJob(); show($('#sendOk'), 'PDF made. Saved in History.'); }
+};
 const addFound = () => { $('#edit').click(); $('#prob').scrollIntoView({ block: 'center' }); $('#prob').focus({ preventScroll: true }); };
 $('#sms').addEventListener('click', e => { if (stuck()) { e.preventDefault(); addFound(); return; } if (held()) { e.preventDefault(); askRate(); return; } const j = saveJob(); $('#sms').href = smsHref(j.text); show($('#sendOk'), 'Opening Messages. Saved in History.'); });
 $('#copy').onclick = async () => {
@@ -1463,7 +1473,7 @@ function jobCard(j) {
     <div class="row"><span class="t">${sample ? '<span class="tag">Sample</span> ' : ''}${esc(j.car)}</span>${j.manual ? '' : `<span class="m">${esc(money(j.totals?.total))}</span>`}</div>
     <p class="p">${esc([what, dayOf(j.createdAt), j.manual && hours ? `took ${hrs(hours)}` : ''].filter(Boolean).join(' · '))}</p>
     ${j.manual ? `${j.problem || j.vin ? `<p class="small" style="font-weight:600">${esc([j.problem, j.vin && 'VIN ' + j.vin].filter(Boolean).join(' · '))}</p>` : ''}` : `${sample ? '' : `<details class="more">${ocBox(j)}</details>`}
-    <details class="more" data-est><summary>Show the estimate${CHEV}</summary><div class="shots" hidden></div><pre class="jtxt">${esc(txt)}</pre></details>`}
+    <details class="more" data-est><summary>Show the estimate${CHEV}</summary><div class="shots" hidden></div><pre class="jtxt">${esc(txt)}</pre>${ps.length && j.totals ? `<button class="btn" type="button" data-pdf style="width:100%;margin-bottom:16px"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg>Print or save as PDF</button>` : ''}</details>`}
     <div class="btns">${j.manual ? '' : `<a class="btn" href="${esc(smsHref(txt))}">Text again</a>`}<button class="btn" type="button" data-del>Delete</button></div></div>`;
 }
 function renderList() {
@@ -1474,10 +1484,15 @@ function renderList() {
 }
 // Photos are only read from storage when someone opens the estimate.
 const shotUrls = new Map();
+const shotsOf = id => hist('shots', 'readonly', o => o.get(id)).then(x => x || [], () => []);
+$('#jobList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-pdf]'); if (!b) return; const j = jobs.find(x => x.id === b.closest('.job').dataset.id);
+  if (j) await handOver(pdfFile({ ...j, sample: isSample(j) }, await shotsOf(j.id)));
+});
 $('#jobList').addEventListener('toggle', async e => {
   const d = e.target; if (!d.matches?.('[data-est]') || !d.open) return;
   const id = d.closest('.job').dataset.id, box = d.querySelector('.shots'); if (box.childElementCount) return;
-  if (!shotUrls.has(id)) { const shots = await hist('shots', 'readonly', o => o.get(id)).catch(() => null); shotUrls.set(id, (shots || []).map(x => URL.createObjectURL(new Blob([x.bytes], { type: 'image/jpeg' })))); }
+  if (!shotUrls.has(id)) { shotUrls.set(id, (await shotsOf(id)).map(x => URL.createObjectURL(new Blob([x.bytes], { type: 'image/jpeg' })))); }
   box.innerHTML = shotUrls.get(id).map((u, i) => `<img src="${u}" alt="Marked photo ${i + 1}">`).join(''); box.hidden = !box.childElementCount;
 }, true);
 /* a repair from before the app, or one that never went through it */
